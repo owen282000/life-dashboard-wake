@@ -26,11 +26,64 @@
     --divider-color: rgba(225, 225, 225, 0.12); --primary-text-color: #E1E1E1; --secondary-text-color: #9B9B9B; --primary-color: #03A9F4;
   }
   #results { white-space: pre-wrap; font: 12px monospace; }
+  /* The views for screenshots: tiles and a frame of Home Assistant drawn around the card. */
+  html.view { font-size: 16px; -webkit-font-smoothing: antialiased; }
+  html.view body { padding: 0; }
+  .theme-light { --amber: #B77400; --info: #2F7FB8; --ok: #1E9665; }
+  .theme-dark { --amber: #F2B84B; --info: #6DB6E8; --ok: #4FD19A; }
+  .view svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hasec { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-content: start; min-width: 0; }
+  .c6 { grid-column: span 6; } .c12 { grid-column: span 12; }
+  .hasec > .slot { width: auto !important; }
+  .hahead { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; line-height: 24px; padding: 6px 4px 2px; }
+  .hahead svg { width: 18px; height: 18px; color: var(--secondary-text-color); }
+  .hatile { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 10px; box-sizing: border-box; min-width: 0;
+    background: var(--card-background-color); border: 1px solid var(--ha-card-border-color); border-radius: 12px; }
+  .tic { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    color: var(--c, var(--secondary-text-color)); background: color-mix(in srgb, var(--c, var(--secondary-text-color)) 16%, transparent); }
+  .tic.on { --c: var(--amber); } .tic.info { --c: var(--info); } .tic.ok { --c: var(--ok); }
+  .tt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .tn { font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ts { font-size: 12px; line-height: 16px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .habar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; box-sizing: border-box;
+    border-bottom: 1px solid var(--divider-color); }
+  .hai { width: 40px; height: 40px; display: grid; place-items: center; margin-left: -8px; }
+  .hai.end { margin-left: auto; }
+  .hat { font-size: 20px; margin-right: 20px; }
+  .hatabs { display: flex; gap: 22px; align-self: stretch; font-size: 14px; font-weight: 500; color: var(--secondary-text-color); }
+  .hatabs > * { display: flex; align-items: center; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .hatabs b { color: var(--primary-color); border-color: var(--primary-color); font-weight: 500; }
+  body.phone .screen { width: 360px; height: 780px; overflow: hidden; display: flex; flex-direction: column; }
+  body.phone .view { padding: 8px 8px 24px; display: flex; flex-direction: column; gap: 16px; }
+  body.desktop .screen { width: 1280px; height: 800px; display: flex; overflow: hidden; }
+  .rail { width: 56px; flex: none; border-right: 1px solid var(--divider-color); display: flex; flex-direction: column; align-items: center;
+    gap: 8px; padding-top: 8px; color: var(--secondary-text-color); background: var(--card-background-color); }
+  .rail span { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
+  .rail span.cur { color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .view.wide { display: flex; gap: 28px; padding: 20px 28px; justify-content: center; align-items: flex-start; }
+  .view.wide .hasec { flex: 1 1 0; max-width: 380px; }
+  html.view body.sheet { padding: 20px 24px 24px; }
+  .states { display: flex; gap: 24px; }
+  .states .col { width: 344px; display: flex; flex-direction: column; gap: 16px; }
+  .cap h3 { font-size: 12px; font-weight: 500; line-height: 16px; margin: 0 0 6px 2px; color: var(--secondary-text-color); }
+  .cap .slot { width: 344px; }
+  .pair { display: grid; grid-template-columns: 168px 168px; gap: 8px; }
+  .hero-stage { display: flex; gap: 24px; align-items: flex-start; }
+  html.view body.hero-desktop { width: 900px; height: 742px; box-sizing: border-box; padding: 0 28px; overflow: hidden;
+    display: flex; align-items: center; }
+  body.hero-desktop .hero-stage { flex: 1 1 auto; min-width: 0; }
+  body.hero-desktop .hero-left { width: 360px; flex: none; padding-top: 4px; }
+  body.hero-desktop .hero-right { flex: 1 1 auto; min-width: 0; }
+  html.view body.hero-phone { width: 408px; height: 701px; box-sizing: border-box; padding: 16px 24px 0; overflow: hidden; }
+  body.hero-phone .hero-stage { flex-direction: column; gap: 20px; }
+  body.hero-phone .hero-left { width: 360px; }
+  body.hero-phone .hero-right { width: 408px; margin: 0 -24px; }
 </style>
 </head>
 <body>
 <script type="module">
-  import { DEVICE, IDS, makeWorld } from "./fixtures.mjs";
+  import { DEVICE, IDS, at, makeWorld } from "./fixtures.mjs";
   await import("../../custom_components/life_dashboard_wake/www/life-dashboard-wake-card.js");
 
   class FakeHaCard extends HTMLElement {
@@ -51,7 +104,9 @@
   const theme = params.get("theme") || "light";
   document.documentElement.className = `theme-${theme}`;
 
-  const base = { device_id: DEVICE };
+  // The full card, as display: full and inside the dialog; the small card is the default.
+  const base = { device_id: DEVICE, display: "full" };
+  const small = { device_id: DEVICE };
   const dutch = (params.get("lang") || "").startsWith("nl");
   const presets = [{ name: dutch ? "Vroeg" : "Early", time: "05:45" }, { name: dutch ? "Laat" : "Late", time: "13:00" },
     { name: dutch ? "Nacht" : "Night", time: "21:15" }];
@@ -75,8 +130,23 @@
     holidays: { title: "Two vacations", config: base, world: { scenario: "holidays" } },
     kid: { title: "A child's card while it runs", config: { ...base, controls: "snooze_only" }, world: { scenario: "ramping" } },
     kidweek: { title: "A child's card", config: { ...base, controls: "snooze_only" } },
-    compact: { title: "Compact", config: { ...base, compact: true } },
-    bare: { title: "Found through the status sensor, with none of the attributes", config: { entity: IDS.status }, world: { registry: false, bare: true } },
+    small: { title: "The small card, the evening before", config: small, world: { scenario: "evening" } },
+    smallnow: { title: "The small card, an hour before", config: small },
+    smallskipped: { title: "The next one skipped", config: small, world: { scenario: "skipnext" } },
+    smallramping: { title: "The small card while the light comes on", config: small, world: { scenario: "ramping" } },
+    smallholding: { title: "The light is on", config: small, world: { scenario: "holding" } },
+    smallsnoozed: { title: "Snoozed", config: small, world: { scenario: "snoozed" } },
+    smalloff: { title: "Off", config: small, world: { scenario: "off" } },
+    smallvacation: { title: "In a vacation", config: small, world: { scenario: "away" } },
+    smalldry: { title: "Test mode", config: small, world: { scenario: "dryweek" } },
+    smalllamp: { title: "A lamp that does not respond", config: small, world: { scenario: "lamp" } },
+    smalldown: { title: "Not reachable", config: small, world: { scenario: "unreachable" } },
+    smallroster: { title: "Today skipped, the phone tomorrow", config: { ...small, presets }, world: { scenario: "roster" } },
+    smallkid: { title: "A child's card", config: { ...small, controls: "snooze_only", title: dutch ? "Kinderkamer" : "Kids room" }, world: { scenario: "evening" } },
+    smallcolors: { title: "A sunrise in color", config: small, world: { scenario: "colors" } },
+    tile: { title: "A tile", config: { ...small, display: "tile" }, world: { scenario: "evening" } },
+    tileramping: { title: "A tile while the light comes on", config: { ...small, display: "tile" }, world: { scenario: "ramping" } },
+    bare: { title: "Found through the status sensor, with none of the attributes", config: { entity: IDS.status, display: "full" }, world: { registry: false, bare: true } },
     pick: { title: "Nothing chosen yet", config: {} },
     missing: { title: "A device that does not exist", config: { device_id: "gone" } },
   };
@@ -241,9 +311,12 @@
     check("while the light comes on the card says so, with the step and the end", text(".head .s", rr) === "Lights are coming on" && text(".live .s", rr) === "Step 3 of 5 · off at 08:03", text(".live .s", rr));
     check("the bar shows how far the light is", markBox.left > barBox.left && markBox.left < barBox.left + barBox.width * 0.2 && /linear-gradient/.test(rr.querySelector(".bar-in span").style.background), `${markBox.left - barBox.left}/${barBox.width}`);
     check("Snooze and Turn off are there, big enough to hit half asleep", same(buttons().map((button) => button.textContent), ["Snooze", "Turn offLights off for today"]) && buttons()[1].getAttribute("aria-label") === "Turn off, Lights off for today" && /coming days too/.test(text(".hint", rr)) && buttons().every((button) => button.getBoundingClientRect().height >= 44));
+    check("Snooze is the big one, Turn off the quiet one", buttons()[0].classList.contains("primary") && !buttons()[1].classList.contains("primary"));
     check("the now mark is inside today's light", (() => { const mark = rr.querySelector(".track .now").getBoundingClientRect(); const light = rr.querySelector(".row.today .blk").getBoundingClientRect(); return mark.left >= light.left && mark.right <= light.right; })());
     buttons()[0].click();
     check("Snooze calls snooze, and only Turn off is left", ramping.world.calls[0].service === "snooze" && ramping.world.calls[0].data.device_id === DEVICE && buttons().length === 1 && buttons()[0].querySelector("span").textContent === "Turn off" && /Snoozed until 07:28/.test(text(".head .s", rr)), text(".head .s", rr));
+    buttons()[0].click();
+    check("Turn off asks for a second tap first", ramping.world.calls.length === 1 && buttons()[0].textContent === "Tap again to turn it off" && buttons()[0].classList.contains("armed"));
     buttons()[0].click();
     check("Turn off calls stop, and the week is back", ramping.world.calls[1].service === "stop" && !rr.querySelector(".live") && rr.querySelector(".hero"));
 
@@ -319,7 +392,7 @@
     const Card = customElements.get(TAG);
     check("getStubConfig finds the alarm", same(Card.getStubConfig(card.world.hass()), { device_id: DEVICE }), JSON.stringify(Card.getStubConfig(card.world.hass())));
     check("registered in window.customCards", window.customCards.some((entry) => entry.type === TAG && entry.name === "Life Dashboard Wake"));
-    check("grid options are auto height", card.getGridOptions().rows === "auto" && card.getCardSize() > 0);
+    check("grid options are auto height", card.getGridOptions().rows === "auto" && card.getCardSize() === 8);
     let threw = false;
     try { document.createElement(TAG).setConfig({ device_id: 5 }); } catch { threw = true; }
     check("setConfig rejects a device that is not text", threw);
@@ -329,25 +402,29 @@
     customElements.define("ha-form", FakeHaForm);
     const editor = Card.getConfigElement();
     document.body.append(editor);
-    editor.setConfig(base);
+    editor.setConfig(small);
     editor.hass = card.world.hass();
     editor.addEventListener("config-changed", (event) => { changed = event.detail.config; });
     const haForm = editor.shadowRoot.querySelector("ha-form");
-    check("editor offers the device, the status sensor and the title", haForm.schema.map((item) => item.name).join() === "device_id,entity,title,days,controls,compact,presets" && haForm.schema[0].selector.device.filter.integration === DOMAIN && haForm.schema[1].selector.entity.filter.integration === DOMAIN);
+    check("editor offers the device, the status sensor, the title and the display", haForm.schema.map((item) => item.name).join() === "device_id,entity,title,display,days,controls,presets" && haForm.schema[0].selector.device.filter.integration === DOMAIN && haForm.schema[1].selector.entity.filter.integration === DOMAIN && haForm.schema[3].selector.select.options.map((option) => option.value).join() === "summary,tile,full");
     check("editor labels are words", haForm.computeLabel({ name: "device_id" }) === "Alarm" && haForm.computeLabel({ name: "entity" }) === "Or its status sensor");
     haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { title: "Bedroom", entity: "" } } }));
     check("editor emits config-changed without empty values", same(changed, { device_id: DEVICE, title: "Bedroom" }), JSON.stringify(changed));
-    check("editor labels the new options in words", haForm.computeLabel({ name: "days" }) === "Days shown" && haForm.computeLabel({ name: "presets" }) === "Quick times for one date" && haForm.computeLabel({ name: "controls" }) === "Controls" && haForm.schema[4].selector.select.options[1].label === "Only snooze and turn off (for a child)" && haForm.schema[6].selector.object.fields.time.label === "Time");
-    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { days: "14", controls: "snooze_only", compact: true, presets: [{ name: "Early", time: "05:45:00" }] } } }));
-    check("editor gives days as a number and keeps what is set", same(changed, { device_id: DEVICE, title: "Bedroom", days: 14, controls: "snooze_only", compact: true, presets: [{ name: "Early", time: "05:45:00" }] }), JSON.stringify(changed));
-    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { days: "7", controls: "full", compact: false, presets: [] } } }));
+    check("editor labels the new options in words", haForm.computeLabel({ name: "days" }) === "Days shown" && haForm.computeLabel({ name: "presets" }) === "Quick times for one date" && haForm.computeLabel({ name: "controls" }) === "Controls" && haForm.computeLabel({ name: "display" }) === "Display" && haForm.schema[3].selector.select.options[1].label === "Tile, one line" && haForm.schema[5].selector.select.options[1].label === "Only snooze and turn off (for a child)" && haForm.schema[6].selector.object.fields.time.label === "Time");
+    check("editor explains the display, and that days count in the schedule", haForm.computeHelper({ name: "display" }) === "Small and Tile open the schedule in a dialog" && haForm.computeHelper({ name: "days" }) === "Counts in the schedule" && haForm.computeHelper({ name: "title" }) === undefined);
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { display: "tile", days: "14", controls: "snooze_only", presets: [{ name: "Early", time: "05:45:00" }] } } }));
+    check("editor gives days as a number and keeps what is set", same(changed, { device_id: DEVICE, title: "Bedroom", display: "tile", days: 14, controls: "snooze_only", presets: [{ name: "Early", time: "05:45:00" }] }), JSON.stringify(changed));
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { display: "summary", days: "7", controls: "full", presets: [] } } }));
     check("editor leaves the defaults out of the YAML", same(changed, { device_id: DEVICE, title: "Bedroom" }), JSON.stringify(changed));
+    editor.setConfig({ ...base, compact: true });
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { title: "Bedroom" } } }));
+    check("editor drops compact of 0.2.0", !("compact" in changed) && haForm.data.display === "full", JSON.stringify(changed));
     const dutchEditor = Card.getConfigElement();
     document.body.append(dutchEditor);
     dutchEditor.setConfig(base);
     dutchEditor.hass = makeWorld({ language: "nl" }).hass();
     const dutchForm = dutchEditor.shadowRoot.querySelector("ha-form");
-    check("editor speaks the user's language", dutchForm.computeLabel({ name: "compact" }) === "Compacte weergave" && dutchForm.schema[3].selector.select.options[1].label === "Twee weken");
+    check("editor speaks the user's language", dutchForm.computeLabel({ name: "display" }) === "Weergave" && dutchForm.schema[4].selector.select.options[1].label === "Twee weken" && dutchForm.schema[3].selector.select.options[0].label === "Klein, met de week");
 
     // ---- round 2: test mode, unreachable, mistaps, presets, paging, vacations, child, compact, large text
     const tapSize = (root) => [...root.querySelectorAll("button")].filter((button) => button.getBoundingClientRect().width)
@@ -465,15 +542,11 @@
     const kr = kid.shadowRoot;
     check("the child's card has no switch, no day panel, no start and no vacation", !kr.querySelector('[role="switch"]') && !kr.querySelector("button.row") && kr.querySelectorAll('[role="listitem"]').length === 7 && !kr.querySelector(".foot") && !kr.querySelector(".nav") && !kr.querySelector(".hint"));
     check("while it runs only Snooze and Turn off", [...kr.querySelectorAll("button")].map((button) => button.querySelector("span")?.textContent ?? button.textContent).join() === "Snooze,Turn off");
+    kr.querySelectorAll(".live .btn")[1].click();
+    kr.querySelectorAll(".live .btn")[1].click();
+    check("and the child turns it off with two taps too", kid.world.calls.length === 1 && kid.world.calls[0].service === "stop");
     kr.querySelector('[role="listitem"]').click();
     check("a day in the child's card opens nothing", !kr.querySelector(".panel"));
-
-    const small = place("compact", 360);
-    const cr = small.shadowRoot;
-    check("the compact card is a strip of days under the next alarm", cr.querySelectorAll("button.cell").length === 7 && !cr.querySelector(".tl") && !cr.querySelector(".hero") && text(".head .s", cr) === "Next 07:15, today", text(".head .s", cr));
-    cr.querySelectorAll("button.cell")[1].click();
-    check("a day in the strip opens its panel under the strip", cr.querySelector(".panel.below") && cr.querySelector("button.cell").parentElement.nextElementSibling === cr.querySelector(".panel") && text(".p-title", cr) === "Friday 4 December");
-    check("compact fits a phone", cr.querySelector(".root").scrollWidth <= cr.querySelector(".root").clientWidth + 1 && small.getBoundingClientRect().height < 700, small.getBoundingClientRect().height);
 
     // 200% text, as a phone with large text gives it.
     document.documentElement.style.fontSize = "200%";
@@ -497,6 +570,191 @@
     check("Schlummern is whole at 200%", [...lrr.querySelectorAll(".live .btn")].every((button) => button.scrollWidth <= button.clientWidth + 1 && button.getBoundingClientRect().right <= lrr.querySelector(".live").getBoundingClientRect().right));
     document.documentElement.style.fontSize = "";
 
+    // ---- round 4: the small card, the tile and the dialog
+    const height = (node) => Math.round(node.getBoundingClientRect().height);
+    const visible = (node) => Boolean(node) && getComputedStyle(node).display !== "none" && node.getBoundingClientRect().width > 0;
+    const smallCard = place("small", 344);
+    const sm = smallCard.shadowRoot;
+    const days = () => [...sm.querySelectorAll(".days .day")];
+    const quick = () => sm.querySelector(".quick");
+    const wide = (root) => text(".s .wide", root) || text(".s", root);
+    const line2 = () => wide(sm);
+    check("the small card is two rows of a section: 120px at 344px", height(smallCard) === 120 && sm.querySelector("ha-card.small"), height(smallCard));
+    check("the next wake-up leads, with its day and its tag", text(".p .time", sm) === "05:15" && text(".p .when", sm) === "tomorrow" && text(".p .tag", sm) === "-2h", text(".p", sm));
+    check("the second line counts to the light", line2() === "Lights on in 7h 35m", line2());
+    check("the card says it all in one name, and opens a dialog", sm.querySelector(".open").getAttribute("aria-haspopup") === "dialog" && sm.querySelector(".open").getAttribute("aria-label") === "05:15 tomorrow, 2 hours earlier, lights on in 7 hours, 35 minutes. Open the schedule", sm.querySelector(".open").getAttribute("aria-label"));
+    check("one alarm and no title: no name on the small card", !/Bedroom/.test(text(".txt", sm)));
+    check("the week is seven days from today", days().length === 7 && text(".d", days()[0]) === "Thu" && days()[0].classList.contains("today") && days()[0].classList.contains("past") && sm.querySelector(".days").getAttribute("aria-label") === "The coming week");
+    check("the next day has a field, a moved day its color, a skipped one is struck through", days()[1].classList.contains("next") && text("b", days()[1]) === "05:15" && days()[2].classList.contains("skipped") && text("b", days()[2]) === "09:00" && getComputedStyle(days()[2].querySelector("b")).textDecorationLine === "line-through", days().map((day) => day.className).join("|"));
+    check("a day off is a dash, a vacation a suitcase", days()[3].querySelector(".dash") && days()[6].classList.contains("vacation") && days()[6].classList.contains("first") && days()[6].classList.contains("last") && days()[6].querySelector("svg"));
+    check("every day says itself and what a tap does", /^Friday 4 December: alarm at 05:15, 2 hours earlier, only this date\. Open this day$/.test(days()[1].getAttribute("aria-label")), days()[1].getAttribute("aria-label"));
+    check("the one button skips, as a pill with room for a thumb", text(".quick", sm) === "Skip" && quick().getAttribute("aria-label") === "Skip the alarm at 05:15 tomorrow" && height(quick()) >= 44, quick().getAttribute("aria-label"));
+    check("everything to tap is at least 44px high", [...sm.querySelectorAll("button")].every((button) => height(button) >= 44), [...sm.querySelectorAll("button")].map(height).join());
+    quick().click();
+    check("the first tap asks, and sends nothing", smallCard.world.calls.length === 0 && text(".quick", sm) === "Tap again" && quick().classList.contains("armed") && line2() === "Skip tomorrow?" && text('.sum > [aria-live="polite"]', sm) === "Tap again to skip tomorrow", `${line2()} / ${text('.sum > [aria-live="polite"]', sm)}`);
+    quick().click();
+    check("the second tap skips the next wake-up", same(last(smallCard), { domain: DOMAIN, service: "skip_next", data: { device_id: DEVICE } }), JSON.stringify(last(smallCard)));
+    check("then the card shows the wake-up after it, and says what was skipped", text(".p .time", sm) === "07:15" && text(".p .when", sm) === "Mon 7 Dec" && line2() === "Skipped tomorrow at 05:15" && days()[1].classList.contains("skipped") && text("b", days()[1]) === "05:15" && days()[4].classList.contains("next"), `${text(".p", sm)} / ${line2()}`);
+    check("and the button brings it back, with one tap", text(".quick", sm) === "Bring back" && quick().classList.contains("accent") && quick().getAttribute("aria-label") === "Wake me tomorrow after all" && sm.activeElement === null || sm.activeElement === quick());
+    quick().click();
+    check("bring back is one tap and gives Friday its two hours back", last(smallCard).service === "unskip_next" && smallCard.world.calls.length === 2 && text(".p .time", sm) === "05:15" && text(".p .tag", sm) === "-2h" && text(".quick", sm) === "Skip");
+
+    const skipped = place("smallskipped", 344).shadowRoot;
+    check("after a reload the skip is still there, read from skipped_next", text(".quick", skipped) === "Bring back" && text(".s", skipped) === "Skipped tomorrow at 05:15");
+
+    const offSmall = place("smalloff", 344);
+    const os = offSmall.shadowRoot;
+    check("an alarm that is off says so, with a grey week", text(".p.words", os) === "Alarm is off" && text(".s", os) === "Nothing will go off" && os.querySelector(".days.disabled") && !os.querySelector(".day.next") && os.querySelector(".chip.idle"));
+    os.querySelector(".quick").click();
+    check("Turn on is one tap", same(last(offSmall), { domain: "switch", service: "turn_on", data: { entity_id: IDS.main } }) && text(".p .time", os) !== "", text(".p", os));
+
+    const runSmall = place("smallramping", 344);
+    const ru = runSmall.shadowRoot;
+    const acts = () => [...ru.querySelectorAll(".run .act")];
+    check("while the light comes on the week makes way, and the card stays 120px", height(runSmall) === 120 && !ru.querySelector(".days") && ru.querySelector(".run .bar") && !ru.querySelector(".quick"), height(runSmall));
+    check("it says how far it is", text(".p.words", ru) === "Lights are coming on" && text(".s", ru) === "Step 3 of 5, off at 08:03" && ru.querySelector(".chip.lit"), text(".s", ru));
+    check("Snooze is large and first, Turn off small", same(acts().map((button) => button.textContent), ["Snooze", "Turn off"]) && acts()[0].classList.contains("primary") && acts()[0].getBoundingClientRect().width > acts()[1].getBoundingClientRect().width * 1.4);
+    acts()[1].click();
+    check("Turn off asks first", runSmall.world.calls.length === 0 && acts()[1].textContent === "Tap again" && text(".s", ru) === "Tap again to turn it off");
+    acts()[1].click();
+    check("and stops on the second tap", last(runSmall).service === "stop");
+    const snoozeSmall = place("smallramping", 344);
+    snoozeSmall.shadowRoot.querySelector(".act.primary").click();
+    const sn = snoozeSmall.shadowRoot;
+    check("Snooze is one tap, then only Turn off for today is left", last(snoozeSmall).service === "snooze" && same([...sn.querySelectorAll(".act")].map((button) => button.textContent), ["Turn off for today"]) && text(".s", sn) === "The lights come back after that" && height(snoozeSmall) === 120, height(snoozeSmall));
+
+    const vacationSmall = place("smallvacation", 344).shadowRoot;
+    check("in a vacation the card says until when and what comes after", text(".p.words", vacationSmall) === "Vacation through 23 Dec" && text(".s", vacationSmall) === "Then Thu 24 Dec at 07:15" && !vacationSmall.querySelector(".quick") && vacationSmall.querySelectorAll(".day.vacation").length === 7 && vacationSmall.querySelectorAll(".day.vacation.first").length === 1, text(".s", vacationSmall));
+    const drySmall = place("smalldry", 344).shadowRoot;
+    check("test mode is said on the second line", wide(drySmall) === "Test mode · starts in 1h 5m" && text(".s .dry", drySmall) === "Test mode", wide(drySmall));
+    const lampSmall = place("smalllamp", 344).shadowRoot;
+    check("a lamp that does not respond is said in the warning color, with a dot", text(".s", lampSmall) === "Bedside lamp left is not responding" && lampSmall.querySelector(".s .warnt") && lampSmall.querySelector(".chip .dot"));
+    const downSmall = place("smalldown", 344).shadowRoot;
+    check("an alarm that does not answer says so, with nothing to press but the card", text(".p.words", downSmall) === "Not reachable" && text(".s", downSmall) === "The alarm does not answer" && /Check that the integration is running/.test(text(".body", downSmall)) && !downSmall.querySelector(".quick") && !downSmall.querySelector(".days"));
+    const rosterSmall = place("smallroster", 344).shadowRoot;
+    check("today skipped and the phone tomorrow: with more than half a day to go, why today was skipped", text(".p .tag", rosterSmall) === "Phone" && wide(rosterSmall) === "Skipped, you weren't home" && rosterSmall.querySelectorAll(".day")[0].classList.contains("skipped"), `${text(".p", rosterSmall)} / ${wide(rosterSmall)}`);
+    const kidSmall = place("smallkid", 344).shadowRoot;
+    check("the child's card has no button and a week to read, and says its name", !kidSmall.querySelector(".quick") && kidSmall.querySelectorAll('.days [role="listitem"]').length === 7 && !kidSmall.querySelector("button.day") && text(".s .wide", kidSmall).startsWith("Kids room · in "), text(".s", kidSmall));
+    const blocked = place("week", 344, { config: { display: "summary" }, world: { scenario: "blocked" } }).shadowRoot;
+    check("a day held back is crossed out, not an alarm", blocked.querySelector(".day.today.skipped") && /skipped, something held it back/.test(blocked.querySelector(".day.today").getAttribute("aria-label")));
+    const lightOn = place("week", 360, { world: { scenario: "lighton" } }).shadowRoot;
+    check("and in the full card it says why", text(".row.today .m", lightOn) === "Light on" && /a light was already on/.test(lightOn.querySelector(".row.today").getAttribute("aria-label")));
+    const colors = place("smallcolors", 344).shadowRoot;
+    check("a sunrise in color starts red in the bar", /^linear-gradient\(90deg, rgba?\(\d{2,3}, \d, \d/.test(colors.querySelector(".run .bar-in span").style.background), colors.querySelector(".run .bar-in span").style.background);
+
+    const tile = place("tile", 344);
+    check("a tile is one row of 56px, with the button and no week", height(tile) === 56 && !tile.shadowRoot.querySelector(".days") && text(".quick", tile.shadowRoot) === "Skip" && tile.getGridOptions().columns === 6 && tile.getCardSize() === 1, height(tile));
+    const tileRun = place("tileramping", 344);
+    check("while the light comes on a tile grows to two rows", height(tileRun) === 120 && tileRun.shadowRoot.querySelector(".run .act.primary"), height(tileRun));
+    check("the small card asks for two rows, the full one for eight", smallCard.getCardSize() === 2 && smallCard.getGridOptions().columns === 12 && smallCard.getGridOptions().rows === "auto");
+
+    const titled = place("small", 344, { config: { title: "Bedroom" } }).shadowRoot;
+    check("a title of its own goes in front of the short count", text(".s .wide", titled) === "Bedroom · in 7h 35m", text(".s .wide", titled));
+    const narrowSmall = place("small", 240, { config: { title: "Bedroom" } });
+    const ns = narrowSmall.shadowRoot;
+    check("six columns: no button, no week, the time and the name", !visible(ns.querySelector(".quick")) && !visible(ns.querySelector(".days")) && !visible(ns.querySelector(".p .tag")) && visible(ns.querySelector(".s .slim")) && text(".s .slim", ns) === "Bedroom" && height(narrowSmall) === 56, height(narrowSmall));
+
+    // ---- the dialog, without Home Assistant around it: a <dialog> of its own
+    const opener = place("small", 344);
+    const op = opener.shadowRoot;
+    // A tap focuses what it hits, which the <dialog> gives the focus back to when it closes.
+    const tap = (node) => { node.focus(); node.click(); };
+    tap(op.querySelector(".open"));
+    await settle(40);
+    let host = () => opener._own;
+    const frame = () => host()?.shadowRoot.querySelector("dialog");
+    const inner = () => host()?.shadowRoot.querySelector("life-dashboard-wake-card")?.shadowRoot;
+    check("a tap on the card opens the schedule in a dialog", frame()?.open && frame().matches(":modal") && inner()?.querySelectorAll("button.row").length === 7 && !inner().querySelector(".head"), frame()?.open);
+    check("the dialog has the name, the status and the switch in its head", host().shadowRoot.querySelector(".ht").textContent === "Bedroom" && host().shadowRoot.querySelector(".hs").textContent === "Alarm is on" && host().shadowRoot.querySelector(".sw").getAttribute("aria-checked") === "true" && host().shadowRoot.querySelector(".dx").getAttribute("aria-label") === "Close" && frame().getAttribute("aria-labelledby") === "wake-dialog-title");
+    check("the card inside has no frame of its own", getComputedStyle(inner().querySelector("ha-card")).borderTopWidth === "0px" && getComputedStyle(inner().querySelector(".root")).paddingTop === "0px");
+    host().shadowRoot.querySelector(".sw").click();
+    await settle(20);
+    check("the switch in the head turns the alarm off, and both say so", last(opener).service === "turn_off" && host().shadowRoot.querySelector(".hs").textContent === "Alarm is off" && host().shadowRoot.querySelector(".sw").getAttribute("aria-checked") === "false" && text(".p.words", op) === "Alarm is off");
+    host().shadowRoot.querySelector(".sw").click();
+    await settle(20);
+    inner().querySelector("button.row").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true }));
+    await settle(90);
+    check("Escape closes the dialog, and the focus goes back to the card", !frame().open && op.activeElement === op.querySelector(".open"), `${frame().open} ${op.activeElement?.className} ${document.activeElement?.localName}`);
+
+    tap(op.querySelectorAll(".day")[4]);
+    await settle(120);
+    check("a day in the week opens the dialog on that date", frame().open && inner().querySelector(".panel") && text(".p-title", inner()) === "Monday 7 December" && inner().activeElement?.getAttribute("data-focus") === "row:2026-12-07", inner().activeElement?.getAttribute("data-focus"));
+    inner().querySelector(".panel .pick").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true }));
+    await settle(20);
+    check("Escape closes the panel first, the dialog stays", frame().open && !inner().querySelector(".panel"));
+    host().shadowRoot.querySelector(".dx").click();
+    await settle(90);
+    check("the cross closes it, and the focus goes back to that day", !frame().open && op.activeElement?.getAttribute("data-focus") === "day:2026-12-07" && !inner(), op.activeElement?.getAttribute("data-focus"));
+
+    opener.world.store.now = at(2026, 12, 3, 21, 40);
+    tap(op.querySelector(".open"));
+    await settle(20);
+    opener.world.store.live = { status: "ramping", start: opener.world.store.now - 3 * 60000, step: 2 };
+    opener.hass = opener.world.hass();
+    await settle(20);
+    check("a change of state shows in the dialog while it is open", host().shadowRoot.querySelector(".hs").textContent === "Lights are coming on" && inner().querySelector(".live .btn.primary"), host().shadowRoot.querySelector(".hs").textContent);
+    host().closeDialog();
+    await settle(20);
+    const dryDialog = place("smalldry", 344);
+    tap(dryDialog.shadowRoot.querySelector(".open"));
+    await settle(20);
+    host = () => dryDialog._own;
+    check("test mode puts the chip next to the name in the dialog", !host().shadowRoot.querySelector(".badge").hidden && host().shadowRoot.querySelector(".badge").textContent === "Test mode");
+    host().closeDialog();
+    await settle(20);
+
+    // ---- with Home Assistant around it: show-dialog, ha-adaptive-dialog and dialog-closed
+    class FakeAdaptiveDialog extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: "open" }).innerHTML = '<slot name="headerTitle"></slot><slot name="headerSubtitle"></slot><slot name="headerActionItems"></slot><slot></slot>';
+        this.open = false;
+      }
+    }
+    customElements.define("ha-adaptive-dialog", FakeAdaptiveDialog);
+    const ha = document.createElement("home-assistant");
+    document.body.append(ha);
+    const asked = [];
+    const closedEvents = [];
+    let made = null;
+    ha.addEventListener("show-dialog", async (event) => {
+      asked.push(event.detail);
+      await event.detail.dialogImport();
+      made ??= document.createElement(event.detail.dialogTag);
+      made.addEventListener("dialog-closed", (closed) => closedEvents.push(closed.detail));
+      made.hass = haCard.hass;
+      made.showDialog(event.detail.dialogParams);
+      ha.append(made);
+    });
+    const haSlot = mount("small", 344);
+    ha.append(haSlot);
+    const haCard = haSlot.firstChild;
+    tap(haCard.shadowRoot.querySelector(".open"));
+    await settle(40);
+    const adaptive = () => made?.shadowRoot.querySelector("ha-adaptive-dialog");
+    check("in Home Assistant the card asks for its dialog with show-dialog", asked.length === 1 && asked[0].dialogTag === "life-dashboard-wake-dialog" && asked[0].dialogParams.config.device_id === DEVICE && !document.body.querySelector(":scope > life-dashboard-wake-dialog:not([inline])")?.shadowRoot.querySelector("dialog[open]"));
+    check("and lays it out in ha-adaptive-dialog, with its head in the slots", adaptive()?.open === true && adaptive().getAttribute("width") === "medium" && adaptive().querySelector('[slot="headerTitle"]').textContent === "Bedroom" && adaptive().querySelector('[slot="headerSubtitle"]').textContent === "Alarm is on" && adaptive().querySelector('[slot="headerActionItems"] [role="switch"]') && adaptive().accessibleLabel === "Bedroom" && adaptive().querySelector(":scope > life-dashboard-wake-card[embedded]"));
+    // As after a tap on an iPhone, where nothing kept the focus.
+    let focused = document.activeElement;
+    while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+    focused?.blur?.();
+    adaptive().open = false;
+    adaptive().dispatchEvent(new CustomEvent("closed", { bubbles: true, composed: true }));
+    await settle(90);
+    check("closed tells Home Assistant, which takes the history back", closedEvents.length === 1 && closedEvents[0].dialog === "life-dashboard-wake-dialog" && !adaptive().querySelector("life-dashboard-wake-card") && haCard.shadowRoot.activeElement === haCard.shadowRoot.querySelector(".open"), `${JSON.stringify(closedEvents)} ${Boolean(adaptive().querySelector("life-dashboard-wake-card"))} ${haCard.shadowRoot.activeElement?.className} ${document.activeElement?.localName}`);
+    check("closeDialog, the back button, says yes", made.closeDialog() === true);
+
+    document.documentElement.style.fontSize = "200%";
+    const bigSmall = place("small", 360);
+    const bs = bigSmall.shadowRoot;
+    await settle(30);
+    const openBox = bs.querySelector(".open").getBoundingClientRect();
+    const quickBox = bs.querySelector(".quick").getBoundingClientRect();
+    check("200% text: the button gets its own line, and nothing goes", quickBox.top >= openBox.bottom - 1 && visible(bs.querySelector(".quick")) && bs.querySelectorAll(".day").length === 7 && [...bs.querySelectorAll(".day")].every(visible) && bs.querySelector(".sum").scrollWidth <= bs.querySelector(".sum").clientWidth + 1, `${quickBox.top} ${openBox.bottom}`);
+    const firstLine = bs.querySelector(".p").getBoundingClientRect();
+    check("200% text: the time and its day stay on one line", bs.querySelector(".p .when").getBoundingClientRect().top < firstLine.top + firstLine.height / 2 && Math.round(bs.querySelector(".days").getBoundingClientRect().height) < 3 * 54 * 2, `${bs.querySelector(".p .when").getBoundingClientRect().top} ${firstLine.top}`);
+    document.documentElement.style.fontSize = "";
+
     const fails = out.filter((result) => !result.ok);
     const pre = document.createElement("pre");
     pre.id = "results";
@@ -504,7 +762,19 @@
     document.body.replaceChildren(pre);
   }
 
-  if (params.has("check")) {
+  if (params.has("frame")) {
+    // Headless Chrome has no window under 500px wide: a phone gets a frame of its own size, so
+    // the media queries of the dialog see a phone.
+    const [width, height] = params.get("frame").split("x").map(Number);
+    const inner = new URLSearchParams(location.search);
+    inner.delete("frame");
+    document.body.style.cssText = "margin: 0; padding: 0;";
+    const frame = document.createElement("iframe");
+    frame.style.cssText = `display: block; border: 0; width: ${width}px; height: ${height}px;`;
+    frame.src = `${location.pathname}?${inner}`;
+    document.body.append(frame);
+    document.body.dataset.height = String(height);
+  } else if (params.has("check")) {
     runChecks().catch((error) => {
       const pre = document.createElement("pre");
       pre.id = "results";
@@ -518,6 +788,7 @@
     const slots = ids.map((id, index) => mount(id, Number(params.get("width") || 360), titles[index] ? { config: { title: titles[index] } } : {}));
     const column = document.createElement("div");
     column.style.cssText = "display: grid; gap: 12px;";
+    if (params.has("pad")) document.body.style.padding = `${params.get("pad")}px`;
     column.append(...slots);
     document.body.append(column);
     await settle(60);
@@ -532,6 +803,167 @@
     }
     await settle(60);
     // For the renderer, which makes the screenshot as tall as the page.
+    document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
+  } else if (params.has("sheet") || params.has("dash") || params.has("hero")) {
+    // Pictures for the screenshots and the README: the small card in every state, a dashboard
+    // with the dialog open, and the hero. The tiles around the card are drawn here; they stand
+    // in for the tiles of Home Assistant to show the sizes, they are not the real ones.
+    document.documentElement.classList.add("view");
+    const nl = dutch;
+    const say = (en, nlText) => (nl ? nlText : en);
+    const ICON = {
+      bulb: ["M9.5 18h5", "M10.5 21h3", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"],
+      lamp: ["M8 3h8l3 8H5z", "M12 11v9", "M8.5 20h7"],
+      thermo: ["M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z", "M12 9v7"],
+      blinds: ["M4 4h16", "M6 4v15", "M18 4v15", "M6 9h12", "M6 14h12", "M4 19h16"],
+      drop: ["M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"],
+      bed: ["M3 18V7", "M3 14h18v4", "M21 15v-2a3 3 0 0 0-3-3h-7v4", "M6 11.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0"],
+      sofa: ["M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3", "M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v5H3z", "M6 17v2", "M18 17v2"],
+      tv: ["M4 6h16v11H4z", "M9 20.5h6"],
+      lock: ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
+      speaker: ["M7 3h10v18H7z", "M9.5 14.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0", "M12 7h.01"],
+      menu: ["M4 7h16", "M4 12h16", "M4 17h16"],
+      dots: ["M12 5h.01", "M12 12h.01", "M12 19h.01"],
+      grid: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"],
+      bolt: ["M13 3L5 14h6l-1 7 8-11h-6z"],
+      chart: ["M4 20V10", "M10 20V4", "M16 20v-7", "M21 20H3"],
+      gear: ["M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", "M12 3v3", "M12 18v3", "M3 12h3", "M18 12h3", "M5.6 5.6l2.1 2.1", "M16.3 16.3l2.1 2.1", "M5.6 18.4l2.1-2.1", "M16.3 7.7l2.1-2.1"],
+      shield: ["M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"],
+      kid: ["M12 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6", "M6 20v-2a6 6 0 0 1 12 0v2"],
+    };
+    const svgOf = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name].map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+    const html = (markup) => { const box = document.createElement("div"); box.innerHTML = markup.trim(); return box.firstElementChild; };
+    const tileOf = (icon, name, state, tone = "") => html(`<div class="hatile c6"><span class="tic ${tone}">${svgOf(icon)}</span><span class="tt"><span class="tn">${name}</span><span class="ts">${state}</span></span></div>`);
+    const headingOf = (icon, text) => html(`<div class="hahead c12">${svgOf(icon)}<span>${text}</span></div>`);
+    const wake = (id, width, extra = {}) => { const slot = mount(id, width, extra); slot.classList.add("c12"); slot.style.width = ""; return slot; };
+    const section = (...nodes) => { const box = document.createElement("section"); box.className = "hasec"; box.append(...nodes.flat()); return box; };
+    const bedroom = (card, morning = false) => section(headingOf("bed", say("Bedroom", "Slaapkamer")),
+      tileOf("bulb", say("Ceiling light", "Plafondlamp"), say("Off", "Uit")),
+      tileOf("lamp", say("Bedside lamp", "Bedlamp"), morning ? say("On, 15%", "Aan, 15%") : say("On, 35%", "Aan, 35%"), "on"),
+      tileOf("blinds", say("Curtains", "Gordijnen"), say("Closed", "Dicht")),
+      tileOf("thermo", say("Temperature", "Temperatuur"), "18,4 °C".replace(",", nl ? "," : "."), "info"),
+      card,
+      tileOf("blinds", say("Window", "Raam"), say("Closed", "Dicht")),
+      tileOf("drop", say("Humidity", "Vochtigheid"), "52 %", "info"));
+    const kidsroom = (card) => section(headingOf("kid", say("Kids room", "Kinderkamer")), card,
+      tileOf("lamp", say("Night light", "Nachtlampje"), say("Off", "Uit")));
+    const living = () => section(headingOf("sofa", say("Living room", "Woonkamer")),
+      tileOf("lamp", say("Floor lamp", "Staande lamp"), say("On, 60%", "Aan, 60%"), "on"), tileOf("tv", say("Television", "Televisie"), say("Off", "Uit")),
+      tileOf("speaker", "Sonos", say("Paused", "Gepauzeerd")), tileOf("lock", say("Front door", "Voordeur"), say("Locked", "Op slot"), "ok"),
+      tileOf("shield", say("Alarm", "Alarm"), say("Disarmed", "Uitgeschakeld")), tileOf("bolt", say("Charger", "Laadpaal"), say("Not connected", "Niet verbonden")));
+    const appbar = (wide) => html(`<div class="habar">${wide ? "" : `<span class="hai">${svgOf("menu")}</span>`}<span class="hat">${say("Home", "Thuis")}</span><span class="hatabs"><b>${say("Overview", "Overzicht")}</b><span>${say("Energy", "Energie")}</span>${wide ? `<span>Media</span>` : ""}</span><span class="hai end">${svgOf("dots")}</span></div>`);
+    const scenario = params.get("scenario") || "evening";
+    const config = params.get("cfg") ? JSON.parse(params.get("cfg")) : {};
+    const mainCard = () => wake("small", 344, { config, world: { scenario } });
+    const openIt = async (slot) => {
+      await settle(60);
+      const card = slot.firstChild;
+      if (params.has("date")) card.shadowRoot.querySelector(`[data-focus="day:${params.get("date")}"]`)?.click();
+      else if (params.has("open")) card.shadowRoot.querySelector(".open").click();
+      await settle(120);
+      card._own?.shadowRoot.querySelector(".db")?.scrollTo(0, Number(params.get("scroll") || 0));
+      document.activeElement?.blur?.();
+    };
+
+    if (params.get("sheet") === "states") {
+      // Every state of the small card, two columns of 344px, as the design shows them.
+      document.body.classList.add("sheet");
+      const items = [
+        [say("Planned, the evening before", "Gepland, de avond ervoor"), "small"],
+        [say("Skip, after the first tap", "Overslaan, na de eerste tik"), "small", { arm: "quick" }],
+        [say("The next one skipped", "De eerstvolgende overgeslagen"), "smallskipped"],
+        [say("Today skipped, the phone tomorrow", "Vandaag overgeslagen, morgen de telefoon"), "smallroster"],
+        [say("Off", "Uit"), "smalloff"],
+        [say("In a vacation", "In een vakantie"), "smallvacation"],
+        [say("Test mode", "Proefstand"), "smalldry"],
+        [say("With a title", "Met een titel"), "small", { config: { title: say("Bedroom", "Slaapkamer") } }],
+        [say("The light comes on", "Het licht gaat aan"), "smallramping"],
+        [say("Turn off, after the first tap", "Uitzetten, na de eerste tik"), "smallramping", { arm: "stop" }],
+        [say("The light is on", "Het licht is aan"), "smallholding"],
+        [say("Snoozed", "Snooze"), "smallsnoozed"],
+        [say("A sunrise in color", "Zonsopkomst in kleur"), "smallcolors"],
+        [say("A lamp that does not respond", "Een lamp die niet reageert"), "smalllamp"],
+        [say("Not reachable", "Niet bereikbaar"), "smalldown"],
+        [say("display: tile", "display: tile"), "tile"],
+        [say("A tile while the light comes on", "Een tegel tijdens de opbouw"), "tileramping"],
+      ];
+      const columns = [document.createElement("div"), document.createElement("div")];
+      columns.forEach((column) => { column.className = "col"; });
+      const armed = [];
+      items.forEach(([caption, id, extra = {}], index) => {
+        const box = document.createElement("div");
+        box.className = "cap";
+        const title = document.createElement("h3");
+        title.textContent = caption;
+        const slot = mount(id, 344, extra);
+        box.append(title, slot);
+        if (extra.arm) armed.push([slot.firstChild, extra.arm]);
+        columns[index < 8 ? 0 : 1].append(box);
+      });
+      const pairBox = document.createElement("div");
+      pairBox.className = "cap";
+      const pairTitle = document.createElement("h3");
+      pairTitle.textContent = say("Two alarms side by side, six columns each", "Twee wekkers naast elkaar, elk zes kolommen");
+      const pair = document.createElement("div");
+      pair.className = "pair";
+      pair.append(mount("small", 168, { config: { title: say("Bedroom", "Slaapkamer") } }), mount("smallkid", 168));
+      pairBox.append(pairTitle, pair);
+      columns[1].append(pairBox);
+      const grid = document.createElement("div");
+      grid.className = "states";
+      grid.append(...columns);
+      document.body.append(grid);
+      await settle(60);
+      for (const [card, key] of armed) {
+        card.shadowRoot.querySelector(`[data-focus="${key}"]`)?.click();
+        clearTimeout(card._armTimer);
+      }
+    } else if (params.has("dash")) {
+      const kind = params.get("dash");
+      const slot = mainCard();
+      if (kind === "phone") {
+        document.body.classList.add("phone");
+        const screen = html(`<div class="screen"></div>`);
+        screen.append(appbar(false), html(`<div class="view"></div>`));
+        screen.lastChild.append(bedroom(slot), kidsroom(wake("tile", 344, { config: { title: say("Kids room", "Kinderkamer"), controls: "snooze_only" }, world: { scenario } })));
+        document.body.append(screen);
+      } else {
+        document.body.classList.add("desktop");
+        const screen = html(`<div class="screen"><div class="rail"><span class="cur">${svgOf("grid")}</span><span>${svgOf("bolt")}</span><span>${svgOf("chart")}</span><span>${svgOf("gear")}</span></div><div class="main"></div></div>`);
+        const view = html(`<div class="view wide"></div>`);
+        view.append(bedroom(slot), kidsroom(wake("tile", 344, { config: { title: say("Kids room", "Kinderkamer"), controls: "snooze_only" }, world: { scenario } })), living());
+        screen.lastChild.append(appbar(true), view);
+        document.body.append(screen);
+      }
+      await openIt(slot);
+    } else {
+      // The README hero: the small card among tiles on the left, the open schedule on the right.
+      const kind = params.get("hero");
+      document.body.classList.add(`hero-${kind}`);
+      const slot = mainCard();
+      const left = html(`<div class="hero-left"></div>`);
+      if (kind === "phone") left.append(section(headingOf("bed", say("Bedroom", "Slaapkamer")), slot));
+      else {
+        left.append(bedroom(slot), kidsroom(wake("tile", 344, { config: { title: say("Kids room", "Kinderkamer"), controls: "snooze_only" },
+          world: { scenario } })));
+        left.style.cssText = "display: flex; flex-direction: column; gap: 20px;";
+      }
+      const right = html(`<div class="hero-right"></div>`);
+      const stage = html(`<div class="hero-stage"></div>`);
+      stage.append(left, right);
+      document.body.append(stage);
+      await settle(60);
+      const dialog = document.createElement("life-dashboard-wake-dialog");
+      right.append(dialog);
+      const card = slot.firstChild;
+      dialog.hass = card.hass;
+      dialog.showDialog({ config: { device_id: DEVICE, ...config }, date: params.get("date"), now: () => card.world.now, inline: true });
+      card.world.listen(() => { dialog.hass = card.world.hass(); });
+      await settle(120);
+      document.activeElement?.blur?.();
+      dialog.shadowRoot.querySelector("life-dashboard-wake-card")?.shadowRoot.activeElement?.blur();
+    }
+    await settle(60);
     document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
   } else {
     for (const [id, item] of Object.entries(cases)) {

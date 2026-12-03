@@ -6,7 +6,7 @@ While the lights come on, the wake-up light can put a notification on your phone
 - [What you see](#what-you-see)
 - [Android and iPhone](#android-and-iphone)
 - [When it goes away](#when-it-goes-away)
-- [Trial mode](#trial-mode)
+- [Test mode](#test-mode)
 - [The alarm of the phone itself](#the-alarm-of-the-phone-itself)
 - [Your own notification](#your-own-notification)
 
@@ -72,9 +72,9 @@ Every notification of a wake-up light has the same tag, so a new one replaces th
 
 The phone may only clear it when the app has been in use recently, so an old notification can stay now and then. Its buttons do nothing then.
 
-## Trial mode
+## Test mode
 
-In [trial mode](settings.md#trial-mode) the notification comes as usual, with "Trial mode:" before the name in the title. The buttons work: they snooze and stop the trial.
+In [test mode](settings.md#test-mode) the notification comes as usual, with "Test mode:" before the name in the title. The buttons work: they snooze and stop the test.
 
 ## The alarm of the phone itself
 

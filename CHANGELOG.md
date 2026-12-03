@@ -13,7 +13,7 @@ All notable changes to this integration are documented here. The format follows
   notify services of the Home Assistant app chosen under Configure, works on Android and
   an iPhone without a sound, is replaced and cleared by its tag, goes away when the
   wake-up ends or snoozes and comes back after a snooze. English, Dutch and German, and
-  in trial mode with Trial mode in the title. A snooze or stop from it has the reason
+  in test mode with Test mode in the title. A snooze or stop from it has the reason
   `notification`.
 - Skipping the next wake-up with one tap: the services `skip_next` and `unskip_next`, the
   switch `switch.<name>_skip_next`, and `skipped_next` on the next sensor with the date
@@ -26,6 +26,12 @@ All notable changes to this integration are documented here. The format follows
   orange to warm white in the first half of the steps, starting dim, and follow the
   color temperature after that. `ramp_steps`, the status and the step event carry
   `hs_color`, and the next sensor `sunrise_color`.
+- A small card by default, `display: summary`: the next wake-up with its day, the time
+  until the light, the week and one button that skips the next wake-up after a second tap
+  and brings it back with one. A tap opens the full schedule in the dialog of Home
+  Assistant, a sheet on a phone. `display: tile` is one line, `display: full` the card as
+  before. The card shows days held back by Not when or a light that was on, and the colors
+  of a sunrise.
 
 - A wake-up light per config entry: a name, one or more lights, and optionally who or what
   has to be there (a person, a device tracker, a zone or a binary sensor, anyone or all of
@@ -53,7 +59,7 @@ All notable changes to this integration are documented here. The format follows
   going.
 - A light without color temperature only gets a brightness, and a color temperature is
   kept within the range each light reports.
-- Trial mode: everything runs, but the lights are left alone.
+- Test mode: everything runs, but the lights are left alone.
 - The card `custom:life-dashboard-wake-card` is served and loaded by the integration when
   it is installed with it.
 - English, Dutch and German.
@@ -70,7 +76,7 @@ All notable changes to this integration are documented here. The format follows
   one time.
 - Events `life_dashboard_wake_step` for every step and `life_dashboard_wake_skipped` when
   a wake-up does not go. Every event carries the device, the entry, the name and whether
-  trial mode is on, and one that answers a call or a light switched off by hand has the
+  test mode is on, and one that answers a call or a light switched off by hand has the
   caller as its parent, so the logbook and automations see who did it. The logbook
   describes them.
 - Options: leave the lights to an automation and only send the events, skip when a light
@@ -93,6 +99,10 @@ All notable changes to this integration are documented here. The format follows
 - Switching the wake-up light off during a wake-up ends it.
 - A time set for one date goes before an appointment in the calendar.
 - The snooze length is called `duration`; `minutes` still works.
+- On the card, Snooze is the big button while the light comes on, and Turn off asks for a
+  second tap.
+- Trial mode is called Test mode, as on the card.
+- The `compact` option of the card is gone; the week of the small card took its place.
 
 ### Fixed
 

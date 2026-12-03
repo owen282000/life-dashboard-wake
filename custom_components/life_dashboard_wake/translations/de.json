@@ -60,7 +60,7 @@
           "lights": "Lampen",
           "ramp_mode": "Wie das Licht aufbaut",
           "ramp_timing": "Wann es beginnt",
-          "dry_run": "Probemodus"
+          "dry_run": "Testmodus"
         },
         "data_description": {
           "lights": "Die Lampen, die angehen. Eine Lampe ohne Farbtemperatur bekommt nur eine Helligkeit.",

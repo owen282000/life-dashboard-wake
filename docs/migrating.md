@@ -23,8 +23,8 @@ If you built your wake-up light from helpers, a script and an automation, or wit
 
 ## Moving over
 
-1. Add the integration with the same times and turn **Trial mode** on. It plans, runs and fires its events, and leaves the lights alone.
+1. Add the integration with the same times and turn **Test mode** on. It plans, runs and fires its events, and leaves the lights alone.
 2. Let both run for a few days and compare: does `sensor.<name>_status` go to `ramping` at the moment your script starts?
-3. Turn trial mode off and disable your automation or blueprint.
+3. Turn test mode off and disable your automation or blueprint.
 4. Point your remote and anything that read your helpers at the actions and the sensors.
 5. Remove the helpers and the script once it has run well for a while.

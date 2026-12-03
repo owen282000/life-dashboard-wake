@@ -1,11 +1,13 @@
-// Wake for Home Assistant dashboards: the coming days of a Life Dashboard Wake alarm, with
-// the light of each morning on one timeline, and the controls to change a day.
+// Wake for Home Assistant dashboards: the next wake-up of a Life Dashboard Wake alarm at a
+// glance, with the week and one button, and the full schedule in a dialog: the light of each
+// morning on one timeline, and the controls to change a day.
 // A single ES module with no dependencies and no build step. The pure data functions are
 // exported so card/test/data.test.mjs can run them under Node.
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 const TAG = "life-dashboard-wake-card";
+const DIALOG_TAG = "life-dashboard-wake-dialog";
 export const DOMAIN = "life_dashboard_wake";
 const MIN = 60000;
 const DAY_MINUTES = 1440;
@@ -90,7 +92,6 @@ const STRINGS = {
     edTitle: "Title (optional)",
     offWould: "Turn it on and it wakes you {when} at {time}.",
     nextAlarm: "Next alarm",
-    nextShort: "Next {time}, {when}",
     dryRun: "Test mode",
     statusDry: "In test mode the lights stay off",
     statusRunning: "The alarm is running",
@@ -132,7 +133,44 @@ const STRINGS = {
     edControls: "Controls",
     edFull: "Everything",
     edSnoozeOnly: "Only snooze and turn off (for a child)",
-    edCompact: "Compact view",
+    lightIn: "Lights on in {duration}",
+    startIn: "Starts in {duration}",
+    inShort: "in {duration}",
+    lightSoon: "The lights come on any moment",
+    skipAsk: "Skip {when}?",
+    skippedWhen: "Skipped {when}",
+    skippedAt: "Skipped {when} at {time}",
+    confirmSkip: "Tap again to skip {when}",
+    again: "Tap again",
+    restore: "Bring back",
+    restoreLabel: "Wake me {when} after all",
+    skipLabel: "Skip the alarm at {time} {when}",
+    turnOn: "Turn on",
+    turnOnLabel: "Turn the alarm on",
+    offShort: "Nothing will go off",
+    afterVacation: "Then {when} at {time}",
+    nobodyNow: "Nobody is home right now",
+    snoozeBack: "The lights come back after that",
+    snoozeBackQuiet: "The alarm goes on after that",
+    stopToday: "Turn off for today",
+    confirmStop: "Tap again to turn it off",
+    downShort: "Not reachable",
+    downLine: "The alarm does not answer",
+    openSchedule: "Open the schedule",
+    openDay: "Open this day",
+    weekLabel: "The coming week",
+    tagBlocked: "Held back",
+    tagLightOn: "Light on",
+    skipBlocked: "Skipped, something held it back",
+    skipLightOn: "Skipped, a light was already on",
+    rowBlocked: "{date}: skipped, something held it back",
+    rowLightOn: "{date}: skipped, a light was already on",
+    edDisplay: "Display",
+    edSummary: "Small, with the week",
+    edTile: "Tile, one line",
+    edFullView: "Everything on the dashboard",
+    edDisplayHelp: "Small and Tile open the schedule in a dialog",
+    edDaysHelp: "Counts in the schedule",
   },
   nl: {
     title: "Wakker worden",
@@ -193,7 +231,6 @@ const STRINGS = {
     edTitle: "Titel (optioneel)",
     offWould: "Zet je hem aan, dan wekt hij je {when} om {time}.",
     nextAlarm: "Volgende wekker",
-    nextShort: "Volgende {time}, {when}",
     dryRun: "Proefstand",
     statusDry: "In de proefstand blijven de lampen uit",
     statusRunning: "De wekker loopt",
@@ -235,7 +272,44 @@ const STRINGS = {
     edControls: "Bediening",
     edFull: "Alles",
     edSnoozeOnly: "Alleen snooze en uitzetten (kindstand)",
-    edCompact: "Compacte weergave",
+    lightIn: "Licht aan over {duration}",
+    startIn: "Begint over {duration}",
+    inShort: "over {duration}",
+    lightSoon: "Het licht gaat zo aan",
+    skipAsk: "{when} overslaan?",
+    skippedWhen: "{when} overgeslagen",
+    skippedAt: "{when} {time} overgeslagen",
+    confirmSkip: "Tik nogmaals om {when} over te slaan",
+    again: "Tik nogmaals",
+    restore: "Terugzetten",
+    restoreLabel: "{when} toch wekken",
+    skipLabel: "Wekker van {when} {time} overslaan",
+    turnOn: "Aanzetten",
+    turnOnLabel: "Wekker aanzetten",
+    offShort: "Er gaat niets af",
+    afterVacation: "Daarna {when} om {time}",
+    nobodyNow: "Nu is er niemand thuis",
+    snoozeBack: "Daarna komt het licht terug",
+    snoozeBackQuiet: "Daarna gaat de wekker verder",
+    stopToday: "Uitzetten voor vandaag",
+    confirmStop: "Tik nogmaals om uit te zetten",
+    downShort: "Niet bereikbaar",
+    downLine: "De wekker antwoordt niet",
+    openSchedule: "Schema openen",
+    openDay: "Open deze dag",
+    weekLabel: "De komende week",
+    tagBlocked: "Tegengehouden",
+    tagLightOn: "Lamp aan",
+    skipBlocked: "Overgeslagen, iets hield de wekker tegen",
+    skipLightOn: "Overgeslagen, er was al een lamp aan",
+    rowBlocked: "{date}: overgeslagen, iets hield de wekker tegen",
+    rowLightOn: "{date}: overgeslagen, er was al een lamp aan",
+    edDisplay: "Weergave",
+    edSummary: "Klein, met de week",
+    edTile: "Tegel, één regel",
+    edFullView: "Alles op het dashboard",
+    edDisplayHelp: "Klein en Tegel openen het schema in een venster",
+    edDaysHelp: "Geldt in het schema",
   },
   de: {
     title: "Aufwachen",
@@ -296,7 +370,6 @@ const STRINGS = {
     edTitle: "Titel (optional)",
     offWould: "Schaltest du ihn ein, weckt er dich {when} um {time}.",
     nextAlarm: "Nächster Wecker",
-    nextShort: "Nächster {time}, {when}",
     dryRun: "Testmodus",
     statusDry: "Im Testmodus bleiben die Lampen aus",
     statusRunning: "Der Wecker läuft",
@@ -338,7 +411,44 @@ const STRINGS = {
     edControls: "Bedienung",
     edFull: "Alles",
     edSnoozeOnly: "Nur Schlummern und Ausschalten (für Kinder)",
-    edCompact: "Kompakte Ansicht",
+    lightIn: "Licht an in {duration}",
+    startIn: "Startet in {duration}",
+    inShort: "in {duration}",
+    lightSoon: "Das Licht geht gleich an",
+    skipAsk: "{when} überspringen?",
+    skippedWhen: "{when} übersprungen",
+    skippedAt: "{when} {time} übersprungen",
+    confirmSkip: "Erneut tippen, um {when} zu überspringen",
+    again: "Erneut tippen",
+    restore: "Zurückholen",
+    restoreLabel: "{when} doch wecken",
+    skipLabel: "Wecker {when} um {time} überspringen",
+    turnOn: "Einschalten",
+    turnOnLabel: "Wecker einschalten",
+    offShort: "Es geht nichts los",
+    afterVacation: "Danach {when} um {time}",
+    nobodyNow: "Gerade ist niemand zu Hause",
+    snoozeBack: "Danach kommt das Licht zurück",
+    snoozeBackQuiet: "Danach läuft der Wecker weiter",
+    stopToday: "Für heute ausschalten",
+    confirmStop: "Zum Ausschalten erneut tippen",
+    downShort: "Nicht erreichbar",
+    downLine: "Der Wecker antwortet nicht",
+    openSchedule: "Plan öffnen",
+    openDay: "Diesen Tag öffnen",
+    weekLabel: "Die nächste Woche",
+    tagBlocked: "Zurückgehalten",
+    tagLightOn: "Lampe an",
+    skipBlocked: "Übersprungen, etwas hat den Wecker zurückgehalten",
+    skipLightOn: "Übersprungen, eine Lampe war schon an",
+    rowBlocked: "{date}: übersprungen, etwas hat den Wecker zurückgehalten",
+    rowLightOn: "{date}: übersprungen, eine Lampe war schon an",
+    edDisplay: "Ansicht",
+    edSummary: "Klein, mit der Woche",
+    edTile: "Kachel, eine Zeile",
+    edFullView: "Alles auf dem Dashboard",
+    edDisplayHelp: "Klein und Kachel öffnen den Plan in einem Fenster",
+    edDaysHelp: "Gilt im Plan",
   },
   es: {
     title: "Despertar",
@@ -399,7 +509,6 @@ const STRINGS = {
     edTitle: "Título (opcional)",
     offWould: "Si la activas, te despierta {when} a las {time}.",
     nextAlarm: "Próxima alarma",
-    nextShort: "Próxima {time}, {when}",
     dryRun: "Modo de prueba",
     statusDry: "En modo de prueba las luces siguen apagadas",
     statusRunning: "La alarma está en marcha",
@@ -441,7 +550,44 @@ const STRINGS = {
     edControls: "Controles",
     edFull: "Todo",
     edSnoozeOnly: "Solo posponer y apagar (para niños)",
-    edCompact: "Vista compacta",
+    lightIn: "Luz encendida en {duration}",
+    startIn: "Empieza en {duration}",
+    inShort: "en {duration}",
+    lightSoon: "La luz se enciende enseguida",
+    skipAsk: "¿Omitir {when}?",
+    skippedWhen: "Omitida {when}",
+    skippedAt: "Omitida {when} a las {time}",
+    confirmSkip: "Toca otra vez para omitir {when}",
+    again: "Toca otra vez",
+    restore: "Recuperar",
+    restoreLabel: "Despertarme {when} de todos modos",
+    skipLabel: "Omitir la alarma de {when} a las {time}",
+    turnOn: "Activar",
+    turnOnLabel: "Activar la alarma",
+    offShort: "No sonará nada",
+    afterVacation: "Después, {when} a las {time}",
+    nobodyNow: "Ahora no hay nadie en casa",
+    snoozeBack: "Después vuelve la luz",
+    snoozeBackQuiet: "Después la alarma continúa",
+    stopToday: "Apagar por hoy",
+    confirmStop: "Toca otra vez para apagar",
+    downShort: "No disponible",
+    downLine: "La alarma no responde",
+    openSchedule: "Abrir el horario",
+    openDay: "Abrir este día",
+    weekLabel: "La próxima semana",
+    tagBlocked: "Retenida",
+    tagLightOn: "Luz encendida",
+    skipBlocked: "Omitida, algo la retuvo",
+    skipLightOn: "Omitida, ya había una luz encendida",
+    rowBlocked: "{date}: omitida, algo la retuvo",
+    rowLightOn: "{date}: omitida, ya había una luz encendida",
+    edDisplay: "Vista",
+    edSummary: "Pequeña, con la semana",
+    edTile: "Mosaico, una línea",
+    edFullView: "Todo en el panel",
+    edDisplayHelp: "Pequeña y Mosaico abren el horario en una ventana",
+    edDaysHelp: "Se aplica en el horario",
   },
   fr: {
     title: "Réveil",
@@ -502,7 +648,6 @@ const STRINGS = {
     edTitle: "Titre (facultatif)",
     offWould: "Activez-le et il vous réveille {when} à {time}.",
     nextAlarm: "Prochain réveil",
-    nextShort: "Prochain {time}, {when}",
     dryRun: "Mode test",
     statusDry: "En mode test, les lampes restent éteintes",
     statusRunning: "Le réveil est en cours",
@@ -544,7 +689,44 @@ const STRINGS = {
     edControls: "Commandes",
     edFull: "Tout",
     edSnoozeOnly: "Seulement répéter et éteindre (pour un enfant)",
-    edCompact: "Vue compacte",
+    lightIn: "Lumière dans {duration}",
+    startIn: "Commence dans {duration}",
+    inShort: "dans {duration}",
+    lightSoon: "La lumière s'allume dans un instant",
+    skipAsk: "Ignorer {when} ?",
+    skippedWhen: "{when} ignoré",
+    skippedAt: "{when} à {time} ignoré",
+    confirmSkip: "Touchez encore pour ignorer {when}",
+    again: "Touchez encore",
+    restore: "Rétablir",
+    restoreLabel: "Me réveiller {when} quand même",
+    skipLabel: "Ignorer le réveil de {time} {when}",
+    turnOn: "Activer",
+    turnOnLabel: "Activer le réveil",
+    offShort: "Rien ne se déclenchera",
+    afterVacation: "Ensuite {when} à {time}",
+    nobodyNow: "Personne n'est à la maison",
+    snoozeBack: "La lumière revient ensuite",
+    snoozeBackQuiet: "Le réveil reprend ensuite",
+    stopToday: "Éteindre pour aujourd'hui",
+    confirmStop: "Touchez encore pour éteindre",
+    downShort: "Injoignable",
+    downLine: "Le réveil ne répond pas",
+    openSchedule: "Ouvrir l'horaire",
+    openDay: "Ouvrir ce jour",
+    weekLabel: "La semaine à venir",
+    tagBlocked: "Retenu",
+    tagLightOn: "Lampe allumée",
+    skipBlocked: "Ignoré, quelque chose l'a retenu",
+    skipLightOn: "Ignoré, une lampe était déjà allumée",
+    rowBlocked: "{date} : ignoré, quelque chose l'a retenu",
+    rowLightOn: "{date} : ignoré, une lampe était déjà allumée",
+    edDisplay: "Affichage",
+    edSummary: "Petite, avec la semaine",
+    edTile: "Tuile, une ligne",
+    edFullView: "Tout sur le tableau de bord",
+    edDisplayHelp: "Petite et Tuile ouvrent l'horaire dans une fenêtre",
+    edDaysHelp: "S'applique à l'horaire",
   },
   it: {
     title: "Risveglio",
@@ -605,7 +787,6 @@ const STRINGS = {
     edTitle: "Titolo (facoltativo)",
     offWould: "Se la attivi, ti sveglia {when} alle {time}.",
     nextAlarm: "Prossima sveglia",
-    nextShort: "Prossima {time}, {when}",
     dryRun: "Modalità prova",
     statusDry: "In modalità prova le luci restano spente",
     statusRunning: "La sveglia è in corso",
@@ -647,7 +828,44 @@ const STRINGS = {
     edControls: "Comandi",
     edFull: "Tutto",
     edSnoozeOnly: "Solo posticipa e spegni (per bambini)",
-    edCompact: "Vista compatta",
+    lightIn: "Luce accesa tra {duration}",
+    startIn: "Parte tra {duration}",
+    inShort: "tra {duration}",
+    lightSoon: "La luce si accende a momenti",
+    skipAsk: "Saltare {when}?",
+    skippedWhen: "{when} saltata",
+    skippedAt: "{when} alle {time} saltata",
+    confirmSkip: "Tocca di nuovo per saltare {when}",
+    again: "Tocca di nuovo",
+    restore: "Ripristina",
+    restoreLabel: "Svegliami {when} comunque",
+    skipLabel: "Salta la sveglia delle {time} {when}",
+    turnOn: "Attiva",
+    turnOnLabel: "Attiva la sveglia",
+    offShort: "Non suonerà nulla",
+    afterVacation: "Poi {when} alle {time}",
+    nobodyNow: "Ora non c'è nessuno in casa",
+    snoozeBack: "Poi la luce torna",
+    snoozeBackQuiet: "Poi la sveglia riprende",
+    stopToday: "Spegni per oggi",
+    confirmStop: "Tocca di nuovo per spegnere",
+    downShort: "Non raggiungibile",
+    downLine: "La sveglia non risponde",
+    openSchedule: "Apri il programma",
+    openDay: "Apri questo giorno",
+    weekLabel: "La prossima settimana",
+    tagBlocked: "Trattenuta",
+    tagLightOn: "Luce accesa",
+    skipBlocked: "Saltata, qualcosa l'ha trattenuta",
+    skipLightOn: "Saltata, una luce era già accesa",
+    rowBlocked: "{date}: saltata, qualcosa l'ha trattenuta",
+    rowLightOn: "{date}: saltata, una luce era già accesa",
+    edDisplay: "Vista",
+    edSummary: "Piccola, con la settimana",
+    edTile: "Riquadro, una riga",
+    edFullView: "Tutto nella dashboard",
+    edDisplayHelp: "Piccola e Riquadro aprono il programma in una finestra",
+    edDaysHelp: "Vale nel programma",
   },
   pt: {
     title: "Despertar",
@@ -708,7 +926,6 @@ const STRINGS = {
     edTitle: "Título (opcional)",
     offWould: "Se o ligar, acorda-o {when} às {time}.",
     nextAlarm: "Próximo alarme",
-    nextShort: "Próximo {time}, {when}",
     dryRun: "Modo de teste",
     statusDry: "No modo de teste as luzes ficam apagadas",
     statusRunning: "O alarme está a decorrer",
@@ -750,7 +967,44 @@ const STRINGS = {
     edControls: "Controlos",
     edFull: "Tudo",
     edSnoozeOnly: "Só adiar e desligar (para crianças)",
-    edCompact: "Vista compacta",
+    lightIn: "Luz acesa daqui a {duration}",
+    startIn: "Começa daqui a {duration}",
+    inShort: "daqui a {duration}",
+    lightSoon: "A luz acende já a seguir",
+    skipAsk: "Ignorar {when}?",
+    skippedWhen: "{when} ignorado",
+    skippedAt: "{when} às {time} ignorado",
+    confirmSkip: "Toque de novo para ignorar {when}",
+    again: "Toque de novo",
+    restore: "Repor",
+    restoreLabel: "Acordar-me {when} na mesma",
+    skipLabel: "Ignorar o alarme das {time} {when}",
+    turnOn: "Ligar",
+    turnOnLabel: "Ligar o alarme",
+    offShort: "Nada vai disparar",
+    afterVacation: "Depois, {when} às {time}",
+    nobodyNow: "Agora não está ninguém em casa",
+    snoozeBack: "Depois a luz volta",
+    snoozeBackQuiet: "Depois o alarme continua",
+    stopToday: "Desligar por hoje",
+    confirmStop: "Toque de novo para desligar",
+    downShort: "Indisponível",
+    downLine: "O alarme não responde",
+    openSchedule: "Abrir o horário",
+    openDay: "Abrir este dia",
+    weekLabel: "A próxima semana",
+    tagBlocked: "Retido",
+    tagLightOn: "Luz acesa",
+    skipBlocked: "Ignorado, algo o reteve",
+    skipLightOn: "Ignorado, já havia uma luz acesa",
+    rowBlocked: "{date}: ignorado, algo o reteve",
+    rowLightOn: "{date}: ignorado, já havia uma luz acesa",
+    edDisplay: "Vista",
+    edSummary: "Pequeno, com a semana",
+    edTile: "Mosaico, uma linha",
+    edFullView: "Tudo no painel",
+    edDisplayHelp: "Pequeno e Mosaico abrem o horário numa janela",
+    edDaysHelp: "Aplica-se no horário",
   },
   ja: {
     title: "目覚まし",
@@ -811,7 +1065,6 @@ const STRINGS = {
     edTitle: "タイトル(任意)",
     offWould: "オンにすると{when}の{time}に起こします。",
     nextAlarm: "次のアラーム",
-    nextShort: "次は{when} {time}",
     dryRun: "テストモード",
     statusDry: "テストモードのためライトは点きません",
     statusRunning: "アラーム作動中",
@@ -853,7 +1106,44 @@ const STRINGS = {
     edControls: "操作",
     edFull: "すべて",
     edSnoozeOnly: "スヌーズと停止のみ(子ども用)",
-    edCompact: "コンパクト表示",
+    lightIn: "{duration}後に点灯",
+    startIn: "{duration}後に開始",
+    inShort: "{duration}後",
+    lightSoon: "まもなく点灯します",
+    skipAsk: "{when}をスキップしますか?",
+    skippedWhen: "{when}はスキップ済み",
+    skippedAt: "{when} {time}はスキップ済み",
+    confirmSkip: "もう一度タップで{when}をスキップ",
+    again: "もう一度タップ",
+    restore: "元に戻す",
+    restoreLabel: "{when}はやはり起こす",
+    skipLabel: "{when} {time}のアラームをスキップ",
+    turnOn: "オンにする",
+    turnOnLabel: "アラームをオンにする",
+    offShort: "何も鳴りません",
+    afterVacation: "その後は{when} {time}",
+    nobodyNow: "今は誰も家にいません",
+    snoozeBack: "その後また点灯します",
+    snoozeBackQuiet: "その後アラームが再開します",
+    stopToday: "今日はオフにする",
+    confirmStop: "もう一度タップで止める",
+    downShort: "接続できません",
+    downLine: "アラームが応答しません",
+    openSchedule: "スケジュールを開く",
+    openDay: "この日を開く",
+    weekLabel: "これからの1週間",
+    tagBlocked: "保留",
+    tagLightOn: "点灯中",
+    skipBlocked: "条件により保留されたためスキップ",
+    skipLightOn: "すでにライトが点灯していたためスキップ",
+    rowBlocked: "{date}: 条件により保留されたためスキップ",
+    rowLightOn: "{date}: すでにライトが点灯していたためスキップ",
+    edDisplay: "表示",
+    edSummary: "小、1週間つき",
+    edTile: "タイル、1行",
+    edFullView: "すべてダッシュボードに表示",
+    edDisplayHelp: "小とタイルはスケジュールをダイアログで開きます",
+    edDaysHelp: "スケジュールに適用",
   },
   zh: {
     title: "唤醒",
@@ -914,7 +1204,6 @@ const STRINGS = {
     edTitle: "标题(可选)",
     offWould: "开启后将在{when}{time}叫醒你。",
     nextAlarm: "下一个闹钟",
-    nextShort: "下一个 {when} {time}",
     dryRun: "测试模式",
     statusDry: "测试模式下灯不会亮",
     statusRunning: "闹钟正在运行",
@@ -956,7 +1245,44 @@ const STRINGS = {
     edControls: "控制",
     edFull: "全部",
     edSnoozeOnly: "仅贪睡和关闭(儿童)",
-    edCompact: "紧凑视图",
+    lightIn: "{duration}后开灯",
+    startIn: "{duration}后开始",
+    inShort: "{duration}后",
+    lightSoon: "马上开灯",
+    skipAsk: "跳过{when}?",
+    skippedWhen: "{when}已跳过",
+    skippedAt: "{when} {time} 已跳过",
+    confirmSkip: "再点一次跳过{when}",
+    again: "再点一次",
+    restore: "恢复",
+    restoreLabel: "{when}还是叫醒我",
+    skipLabel: "跳过{when} {time}的闹钟",
+    turnOn: "打开",
+    turnOnLabel: "打开闹钟",
+    offShort: "不会响",
+    afterVacation: "之后是{when} {time}",
+    nobodyNow: "现在家里没人",
+    snoozeBack: "之后灯会再亮",
+    snoozeBackQuiet: "之后闹钟继续",
+    stopToday: "今天关掉",
+    confirmStop: "再点一次关掉",
+    downShort: "无法连接",
+    downLine: "闹钟没有响应",
+    openSchedule: "打开日程",
+    openDay: "打开这一天",
+    weekLabel: "接下来一周",
+    tagBlocked: "被拦下",
+    tagLightOn: "灯已开",
+    skipBlocked: "已跳过,被条件拦下",
+    skipLightOn: "已跳过,灯已经开着",
+    rowBlocked: "{date}:已跳过,被条件拦下",
+    rowLightOn: "{date}:已跳过,灯已经开着",
+    edDisplay: "显示",
+    edSummary: "小卡片,带一周",
+    edTile: "磁贴,一行",
+    edFullView: "全部显示在仪表板上",
+    edDisplayHelp: "小卡片和磁贴在对话框中打开日程",
+    edDaysHelp: "用于日程",
   },
   hi: {
     title: "जागना",
@@ -1017,7 +1343,6 @@ const STRINGS = {
     edTitle: "शीर्षक (वैकल्पिक)",
     offWould: "चालू करने पर यह आपको {when} {time} पर जगाएगा।",
     nextAlarm: "अगला अलार्म",
-    nextShort: "अगला {when} {time}",
     dryRun: "परीक्षण मोड",
     statusDry: "परीक्षण मोड में लाइटें बंद रहती हैं",
     statusRunning: "अलार्म चल रहा है",
@@ -1059,7 +1384,44 @@ const STRINGS = {
     edControls: "नियंत्रण",
     edFull: "सब कुछ",
     edSnoozeOnly: "सिर्फ़ स्नूज़ और बंद (बच्चों के लिए)",
-    edCompact: "कॉम्पैक्ट दृश्य",
+    lightIn: "{duration} में लाइट जलेगी",
+    startIn: "{duration} में शुरू होगा",
+    inShort: "{duration} में",
+    lightSoon: "लाइट बस जलने वाली है",
+    skipAsk: "{when} छोड़ें?",
+    skippedWhen: "{when} छोड़ा गया",
+    skippedAt: "{when} {time} छोड़ा गया",
+    confirmSkip: "{when} छोड़ने के लिए फिर टैप करें",
+    again: "फिर टैप करें",
+    restore: "वापस लाएं",
+    restoreLabel: "{when} फिर भी जगाएं",
+    skipLabel: "{when} {time} का अलार्म छोड़ें",
+    turnOn: "चालू करें",
+    turnOnLabel: "अलार्म चालू करें",
+    offShort: "कुछ नहीं बजेगा",
+    afterVacation: "उसके बाद {when} {time} पर",
+    nobodyNow: "अभी घर पर कोई नहीं है",
+    snoozeBack: "उसके बाद लाइट फिर जलेगी",
+    snoozeBackQuiet: "उसके बाद अलार्म फिर चलेगा",
+    stopToday: "आज के लिए बंद करें",
+    confirmStop: "बंद करने के लिए फिर टैप करें",
+    downShort: "पहुंच से बाहर",
+    downLine: "अलार्म जवाब नहीं दे रहा",
+    openSchedule: "शेड्यूल खोलें",
+    openDay: "यह दिन खोलें",
+    weekLabel: "आने वाला हफ़्ता",
+    tagBlocked: "रोका गया",
+    tagLightOn: "लाइट जली",
+    skipBlocked: "छोड़ा गया, किसी चीज़ ने रोका",
+    skipLightOn: "छोड़ा गया, एक लाइट पहले से जली थी",
+    rowBlocked: "{date}: छोड़ा गया, किसी चीज़ ने रोका",
+    rowLightOn: "{date}: छोड़ा गया, एक लाइट पहले से जली थी",
+    edDisplay: "दिखावट",
+    edSummary: "छोटा, हफ़्ते के साथ",
+    edTile: "टाइल, एक पंक्ति",
+    edFullView: "सब कुछ डैशबोर्ड पर",
+    edDisplayHelp: "छोटा और टाइल शेड्यूल को एक विंडो में खोलते हैं",
+    edDaysHelp: "शेड्यूल में लागू",
   },
   ar: {
     title: "الاستيقاظ",
@@ -1120,7 +1482,6 @@ const STRINGS = {
     edTitle: "العنوان (اختياري)",
     offWould: "إذا فعّلته فسيوقظك {when} في {time}.",
     nextAlarm: "المنبّه التالي",
-    nextShort: "التالي {when} {time}",
     dryRun: "وضع التجربة",
     statusDry: "في وضع التجربة تبقى الأضواء مطفأة",
     statusRunning: "المنبّه يعمل",
@@ -1162,7 +1523,44 @@ const STRINGS = {
     edControls: "التحكم",
     edFull: "الكل",
     edSnoozeOnly: "الغفوة والإيقاف فقط (للأطفال)",
-    edCompact: "عرض مضغوط",
+    lightIn: "تضيء الأنوار بعد {duration}",
+    startIn: "يبدأ بعد {duration}",
+    inShort: "بعد {duration}",
+    lightSoon: "ستضيء الأنوار بعد لحظات",
+    skipAsk: "تخطي {when}؟",
+    skippedWhen: "تم تخطي {when}",
+    skippedAt: "تم تخطي {when} في {time}",
+    confirmSkip: "اضغط مرة أخرى لتخطي {when}",
+    again: "اضغط مرة أخرى",
+    restore: "استعادة",
+    restoreLabel: "أيقظني {when} على أي حال",
+    skipLabel: "تخطي منبه {when} في {time}",
+    turnOn: "تشغيل",
+    turnOnLabel: "تشغيل المنبه",
+    offShort: "لن يرن شيء",
+    afterVacation: "بعدها {when} في {time}",
+    nobodyNow: "لا أحد في المنزل الآن",
+    snoozeBack: "بعدها تعود الأنوار",
+    snoozeBackQuiet: "بعدها يستمر المنبه",
+    stopToday: "إيقاف لليوم",
+    confirmStop: "اضغط مرة أخرى للإيقاف",
+    downShort: "غير متاح",
+    downLine: "المنبه لا يستجيب",
+    openSchedule: "فتح الجدول",
+    openDay: "فتح هذا اليوم",
+    weekLabel: "الأسبوع القادم",
+    tagBlocked: "موقوف",
+    tagLightOn: "ضوء مضاء",
+    skipBlocked: "تم التخطي، شيء ما أوقفه",
+    skipLightOn: "تم التخطي، كان هناك ضوء مضاء",
+    rowBlocked: "{date}: تم التخطي، شيء ما أوقفه",
+    rowLightOn: "{date}: تم التخطي، كان هناك ضوء مضاء",
+    edDisplay: "العرض",
+    edSummary: "صغيرة، مع الأسبوع",
+    edTile: "مربع، سطر واحد",
+    edFullView: "كل شيء على اللوحة",
+    edDisplayHelp: "الصغيرة والمربع يفتحان الجدول في نافذة",
+    edDaysHelp: "ينطبق على الجدول",
   },
 };
 
@@ -1254,14 +1652,17 @@ export function clockText(minutes, seconds = true) {
 
 export const DAY_COUNTS = [7, 14];
 export const CONTROLS = ["full", "snooze_only"];
+// summary: the next wake-up, one button and the week; tile: one line; full: the whole schedule.
+export const DISPLAYS = ["summary", "tile", "full"];
 // How far ahead the card can page, in days: as far as get_schedule looks.
 export const REACH = 31;
 const MAX_PRESETS = 6;
 
 /**
- * The card configuration, checked and with its defaults: `days` 7 or 14, `controls` full or
- * snooze_only, `compact` and `presets` as { name, minutes }. A preset without a name or a
- * time is left out, as the editor has it while it is being typed.
+ * The card configuration, checked and with its defaults: `display` summary, tile or full,
+ * `days` 7 or 14, `controls` full or snooze_only, and `presets` as { name, minutes }. A preset
+ * without a name or a time is left out, as the editor has it while it is being typed. The
+ * `compact` of 0.2.0 is gone: the week of the small card took its place, so it is ignored.
  */
 export function readConfig(config) {
   if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("Invalid configuration");
@@ -1275,7 +1676,8 @@ export function readConfig(config) {
   if (!DAY_COUNTS.includes(days)) throw new Error("`days` must be 7 or 14");
   const controls = unset(config.controls) ? "full" : config.controls;
   if (!CONTROLS.includes(controls)) throw new Error("`controls` must be full or snooze_only");
-  if (!unset(config.compact) && typeof config.compact !== "boolean") throw new Error("`compact` must be true or false");
+  const display = unset(config.display) ? "summary" : config.display;
+  if (!DISPLAYS.includes(display)) throw new Error("`display` must be summary, tile or full");
   if (!unset(config.presets) && !Array.isArray(config.presets)) throw new Error("`presets` must be a list of names and times");
   const presets = (Array.isArray(config.presets) ? config.presets : [])
     .map((item) => ({
@@ -1284,7 +1686,8 @@ export function readConfig(config) {
     }))
     .filter((item) => item.name && item.minutes !== null)
     .slice(0, MAX_PRESETS);
-  return { ...config, days, controls, compact: config.compact === true, presets };
+  const { compact, ...rest } = config;
+  return { ...rest, display, days, controls, presets };
 }
 
 /** The furthest the window of `count` days can be paged on, in whole weeks. */
@@ -1339,8 +1742,9 @@ export function readVacations(list) {
   return merged;
 }
 
-// Why the integration can leave out a day the schedule has.
-export const SKIP_REASONS = ["away", "calendar"];
+// Why the integration can leave out a day the schedule has: nobody home, the calendar, an
+// entity of "Not when" that held it back, or a light that was on already.
+export const SKIP_REASONS = ["away", "calendar", "blocked", "light_on"];
 
 /**
  * The answer of get_schedule, { days: [{ date, wake, source, skipped_reason }] }, as a map
@@ -1361,16 +1765,18 @@ export function readSchedule(response, timeZone) {
 }
 
 /**
- * How the light comes on: `ramp_minutes`, `ramp_steps` ({ brightness in percent, kelvin }),
+ * How the light comes on: `ramp_minutes`, `ramp_steps` ({ brightness in percent, kelvin, and
+ * `hs_color` [hue, saturation] for the red and orange of a sunrise, or null}),
  * `hold_minutes` until it goes off (0 is never) and `ramp_lead_minutes`, how long before the
  * wake time the ramp begins. Without the last, it is the distance from `ramp_start` to the
  * next wake moment.
  */
 export function readRamp(attributes = {}, next = null) {
   const steps = (Array.isArray(attributes.ramp_steps) ? attributes.ramp_steps : [])
-    .map((step) => ({ brightness: finite(step?.brightness), kelvin: finite(step?.kelvin) }))
+    .map((step) => ({ brightness: finite(step?.brightness), kelvin: finite(step?.kelvin), hs: readHs(step?.hs_color) }))
     .filter((step) => step.brightness !== null)
-    .map((step) => ({ brightness: Math.min(Math.max(step.brightness, 0), 100), kelvin: step.kelvin }));
+    .map((step) => ({ brightness: Math.min(Math.max(step.brightness, 0), 100), kelvin: step.kelvin,
+      ...(step.hs ? { hs: step.hs } : {}) }));
   const minutes = finite(attributes.ramp_minutes);
   const hold = finite(attributes.hold_minutes);
   const rampStart = toInstant(attributes.ramp_start);
@@ -1385,7 +1791,27 @@ export function readRamp(attributes = {}, next = null) {
   };
 }
 
+/** An `hs_color` as [hue 0-360, saturation 0-100]; null when it is not one. */
+function readHs(value) {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const hue = finite(value[0]);
+  const saturation = finite(value[1]);
+  if (hue === null || saturation === null) return null;
+  return [((hue % 360) + 360) % 360, Math.min(Math.max(saturation, 0), 100)];
+}
+
 // ---------------------------------------------------------------- color
+
+/** A hue and a saturation at full value, as [r, g, b]. */
+export function hsRgb(hs) {
+  const [hue, saturation] = hs;
+  const s = saturation / 100;
+  const channel = (n) => {
+    const k = (n + hue / 60) % 6;
+    return Math.round(255 * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return [channel(5), channel(3), channel(1)];
+}
 
 /** The color of a black body at a temperature, as [r, g, b]. */
 export function kelvinRgb(kelvin) {
@@ -1398,13 +1824,14 @@ export function kelvinRgb(kelvin) {
 }
 
 /**
- * A step of the ramp as a color: the kelvin gives the hue, the brightness lifts it. On a dark
+ * A step of the ramp as a color: its sunrise color or its kelvin gives the hue, the brightness lifts it. On a dark
  * card a dim step lets the card show through; on a light card that would read as bright, so
  * there a dim step is a deeper color instead.
  */
 export function stepColor(step, fade = 1, dark = true) {
   const level = Math.min(Math.max((finite(step?.brightness) ?? 100) / 100, 0), 1);
-  const hue = kelvinRgb(step?.kelvin);
+  const hs = readHs(step?.hs);
+  const hue = hs ? hsRgb(hs) : kelvinRgb(step?.kelvin);
   const lifted = (channel) => channel + (255 - channel) * 0.45;
   const [r, g, b] = hue.map((channel) => Math.round(dark
     ? channel + (lifted(channel) - channel) * level
@@ -1579,8 +2006,10 @@ export function resolveEntities(hass, config = {}) {
     const find = (domain, key) => entries.find((entry) => domainOf(entry.entity_id) === domain &&
       (entry.translation_key === key || entry.entity_id.endsWith(`_${key}`)))?.entity_id ?? null;
     for (const day of DAYS) days[day] = { time: find("time", day), switch: find("switch", day) };
-    const daySwitches = new Set(DAYS.map((day) => days[day].switch));
-    const main = entries.find((entry) => domainOf(entry.entity_id) === "switch" && !daySwitches.has(entry.entity_id))?.entity_id ?? null;
+    // The main switch is the switch that is neither a day nor the one of skip_next.
+    const others = new Set([...DAYS.map((day) => days[day].switch), find("switch", "skip_next")]);
+    const main = find("switch", "enabled") ?? entries.find((entry) => domainOf(entry.entity_id) === "switch" &&
+      !others.has(entry.entity_id))?.entity_id ?? null;
     const ids = { deviceId, main, status: find("sensor", "status"), next: find("sensor", "next"), today: find("sensor", "today"), days };
     if (ids.status || ids.next || ids.main || DAYS.some((day) => days[day].time)) return ids;
   }
@@ -1619,6 +2048,13 @@ export function alarmName(hass, ids) {
   const device = ids?.deviceId ? hass?.devices?.[ids.deviceId] : null;
   const name = device?.name_by_user || device?.name || hass?.states?.[ids?.main]?.attributes?.friendly_name;
   return typeof name === "string" && name.trim() ? name.trim() : null;
+}
+
+/** How many alarms of this integration Home Assistant has: with more than one, a small card says its name. */
+export function alarmCount(hass) {
+  const devices = Object.values(hass?.entities ?? {}).filter((entry) => entry?.platform === DOMAIN && entry.device_id)
+    .map((entry) => entry.device_id);
+  return new Set(devices).size;
 }
 
 const GONE = ["unavailable", "unknown"];
@@ -1685,6 +2121,10 @@ export function readModel(hass, ids, now = Date.now(), view = {}) {
     };
   }
   const lights = Array.isArray(statusAttributes.unavailable_lights) ? statusAttributes.unavailable_lights : [];
+  // The morning skip_next took out, while that still lies ahead.
+  const skipped = attributes.skipped_next;
+  const skippedNext = skipped && typeof skipped === "object" && dateValue(skipped.date) !== null && skipped.date >= today
+    ? { date: skipped.date, wake: toInstant(skipped.wake) } : null;
   return {
     ids,
     name: alarmName(hass, ids),
@@ -1698,8 +2138,11 @@ export function readModel(hass, ids, now = Date.now(), view = {}) {
     controlLights: attributes.control_lights !== false,
     source,
     next,
+    nextDate: next === null ? null : dayKey(next, timeZone),
     rampStart: toInstant(attributes.ramp_start) ?? (next === null ? null : next - ramp.lead * MIN),
     presenceOk: attributes.presence_ok !== false,
+    skippedNext,
+    sunriseColor: attributes.sunrise_color === true,
     ramp,
     vacations,
     vacation: vacations.find((period) => today >= period.start && today <= period.end) ?? null,
@@ -1796,21 +2239,55 @@ const DAY_STYLES = {
   date: { day: "numeric", month: "long" },
   medium: { day: "numeric", month: "short" },
   weekday: { weekday: "long" },
+  wd: { weekday: "short" },
+  brief: { weekday: "short", day: "numeric", month: "short" },
 };
 
-/** A date key in words: "Fri 4", "Friday 4 December", "4 December", "4 Dec" or "Friday". */
+/** A date key in words: "Fri 4", "Friday 4 December", "4 December", "4 Dec", "Friday", "Fri" or "Fri 4 Dec". */
 export function formatDay(key, language = "en", style = "short") {
   const value = dateValue(key);
   if (value === null) return "";
   return new Intl.DateTimeFormat(language, { ...DAY_STYLES[style], timeZone: "UTC" }).format(new Date(value));
 }
 
-/** "today", "tomorrow, Friday 4 December" or "Monday 7 December"; `short` gives "Mon 7". */
+/**
+ * "today", "tomorrow, Friday 4 December" or "Monday 7 December"; `short` gives "Mon 7", and
+ * "brief" gives "Mon 7 Dec".
+ */
 export function formatWhen(key, today, language = "en", short = false) {
   const distance = daysBetween(today, key);
-  if (distance !== 0 && distance !== 1) return formatDay(key, language, short ? "short" : "long");
+  if (distance !== 0 && distance !== 1) return formatDay(key, language, short === "brief" ? "brief" : short ? "short" : "long");
   const relative = new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(distance, "day");
   return distance === 0 || short ? relative : `${relative}, ${formatDay(key, language, "long")}`;
+}
+
+/** The first letter in capitals, for a word that starts a line: "tomorrow" becomes "Tomorrow". */
+export function capitalize(text, language = "en") {
+  const value = String(text ?? "");
+  return value ? value.charAt(0).toLocaleUpperCase(language) + value.slice(1) : value;
+}
+
+/** The first letter small again, for a line that goes on after something else. */
+function lowerFirst(text, language = "en") {
+  const value = String(text ?? "");
+  return value ? value.charAt(0).toLocaleLowerCase(language) + value.slice(1) : value;
+}
+
+// ---------------------------------------------------------------- the one button
+
+/**
+ * What the one button of the small card does, or null when it has none: in the child's card,
+ * while it cannot be reached, while the light is on, in a vacation and without a main switch.
+ * `on` turns the alarm on when it is off; `undo` takes back the morning skip_next took out;
+ * `skip` skips the next wake-up. All three are one service call; skip asks for a second tap.
+ */
+export function quickAction(model, { kid = false } = {}) {
+  if (!model || kid || model.unreachable || model.live || !model.ids?.main || !model.mainKnown) return null;
+  if (!model.enabled) return { kind: "on" };
+  if (model.status === "vacation" || model.vacation) return null;
+  if (model.skippedNext) return { kind: "undo", date: model.skippedNext.date, wake: model.skippedNext.wake };
+  if (model.next === null) return null;
+  return { kind: "skip", date: model.nextDate, wake: model.next };
 }
 
 // ---------------------------------------------------------------- DOM
@@ -1866,7 +2343,23 @@ const SUITCASE = ["M4 8.5h16v10H4z", "M9 8.5V6h6v2.5"];
 // The time a pressed button waits for its second tap.
 const CONFIRM_MS = 3000;
 
-const STYLE = `
+// The words for a day the integration left out, per reason.
+const REASONS = {
+  away: { row: "rowAway", tag: "tagAway", text: "skipAway" },
+  calendar: { row: "rowCalendar", tag: "tagCalendar", text: "skipCalendar" },
+  blocked: { row: "rowBlocked", tag: "tagBlocked", text: "skipBlocked" },
+  light_on: { row: "rowLightOn", tag: "tagLightOn", text: "skipLightOn" },
+};
+
+/** The element that has the focus, through every shadow root. */
+function deepActive() {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+// The colors of the card, from the theme, shared with the dialog.
+const TOKENS = `
   :host {
     --_warm: var(--life-dashboard-wake-warm, #955200);
     --_vacation: var(--life-dashboard-wake-vacation, #1f6f8b);
@@ -1877,8 +2370,6 @@ const STYLE = `
     --_raised: color-mix(in srgb, var(--_ink) 6%, transparent);
     --_accent: var(--primary-color, #03a9f4);
     --_surface: var(--ha-card-background, var(--card-background-color, #fff));
-    display: block;
-    height: 100%;
   }
   :host([dark]) {
     --_warm: var(--life-dashboard-wake-warm, #f7b955);
@@ -1886,29 +2377,15 @@ const STYLE = `
     --_warn: var(--life-dashboard-wake-warn, #ff9f80);
     color-scheme: dark;
   }
-  ha-card { height: 100%; box-sizing: border-box; }
-  .root { container-type: inline-size; padding: 16px; color: var(--_ink); font-size: var(--ha-font-size-m, 0.875rem); }
   button, input { font: inherit; color: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
   [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed !important; }
   svg { width: 1.43em; height: 1.43em; display: block; fill: none; stroke: currentColor; stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; }
-
-  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-height: 44px; }
-  .chip { width: 2.6em; height: 2.6em; border-radius: var(--ha-tile-icon-border-radius, 12px); flex: none;
-    display: grid; place-items: center; color: var(--_warm);
-    background: color-mix(in srgb, var(--_warm) 18%, transparent); }
-  .head .names { min-width: 0; flex: 1 1 auto; }
-  .head .t { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 500; font-size: 1.07em;
-    line-height: 1.3; overflow-wrap: anywhere; }
   .badge { font-size: 0.74em; font-weight: 700; line-height: 1.2; padding: 0.25em 0.7em; border-radius: 999px;
     white-space: nowrap; color: var(--_vacation); background: color-mix(in srgb, var(--_vacation) 14%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_vacation) 55%, transparent); }
-  .head .s { color: var(--_muted); font-size: 0.9em; }
-  .head.down .s { color: var(--_warn); font-weight: 600; }
-  .head.down .chip { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 16%, transparent); }
-
   .sw { flex: none; width: 52px; height: 44px; padding: 0; margin-inline-end: -6px; border: 0; background: none;
     cursor: pointer; display: grid; place-items: center; border-radius: 12px; }
   .sw i { display: block; position: relative; width: 40px; height: 24px; border-radius: 999px;
@@ -1918,6 +2395,26 @@ const STYLE = `
     transition: inset-inline-start 140ms ease; }
   .sw[aria-checked="true"] i { background: var(--_accent); }
   .sw[aria-checked="true"] i::after { inset-inline-start: 19px; }
+  @media (prefers-reduced-motion: reduce) { .sw i, .sw i::after { transition: none; } }
+`;
+
+const STYLE = `${TOKENS}
+  :host { display: block; height: 100%; }
+  ha-card { height: 100%; box-sizing: border-box; }
+  :host([embedded]) ha-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+  :host([embedded]) .root { padding: 0; }
+  .root { container-type: inline-size; padding: 16px; color: var(--_ink); font-size: var(--ha-font-size-m, 0.875rem); }
+
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-height: 44px; }
+  .chip { width: 2.6em; height: 2.6em; border-radius: var(--ha-tile-icon-border-radius, 12px); flex: none;
+    display: grid; place-items: center; color: var(--_warm);
+    background: color-mix(in srgb, var(--_warm) 18%, transparent); }
+  .head .names { min-width: 0; flex: 1 1 auto; }
+  .head .t { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 500; font-size: 1.07em;
+    line-height: 1.3; overflow-wrap: anywhere; }
+  .head .s { color: var(--_muted); font-size: 0.9em; }
+  .head.down .s { color: var(--_warn); font-weight: 600; }
+  .head.down .chip { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 16%, transparent); }
 
   .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
   .hero.one { grid-template-columns: minmax(0, 1fr); }
@@ -2030,25 +2527,6 @@ const STYLE = `
     .vac, .vac.first, .vac.last { top: 0; bottom: 0; border-radius: 7px; }
   }
 
-  .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -4px; }
-  @container (max-width: 21.5em) { .strip { grid-template-columns: repeat(auto-fill, minmax(4.2em, 1fr)); } }
-  .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px;
-    min-width: 0; padding: 6px 2px; margin: 0; border: 0; border-radius: 10px; background: none; text-align: center;
-    box-sizing: border-box; }
-  button.cell { cursor: pointer; }
-  .cell .cd { font-size: 0.79em; color: var(--_muted); white-space: nowrap; }
-  .cell b { font-size: 0.86em; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
-  .cell svg { width: 1.2em; height: 1.2em; }
-  .cell.on { background: color-mix(in srgb, var(--_warm) 13%, transparent); }
-  .cell.moved b { color: var(--_warm); }
-  .cell.skipped { outline: 1px dashed color-mix(in srgb, var(--_muted) 70%, transparent); outline-offset: -1px; }
-  .cell.skipped b { color: var(--_muted); font-weight: 500; text-decoration: line-through; }
-  .cell.off b { display: block; width: 12px; height: 2px; border-radius: 1px; background: var(--_hairline); }
-  .cell.vacation { color: var(--_vacation); background: color-mix(in srgb, var(--_vacation) 14%, transparent); }
-  .cell.today .cd { color: var(--_ink); font-weight: 700; }
-  .cell[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--_accent); }
-  .panel.below { margin: 8px 0 0; }
-
   .panel { background: var(--_raised); border-radius: 14px; padding: 12px; margin: 2px 8px 8px; display: grid; gap: 10px; }
   .panel.wide { margin: 8px 0 0; }
   .p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline-start: 2px; }
@@ -2080,7 +2558,7 @@ const STYLE = `
   .pick.primary { background: var(--_accent); color: var(--text-primary-color, #fff); }
   .pick.quiet { background: none; color: var(--_accent); padding: 4px 10px; }
   .pick .pt { font-weight: 500; opacity: 0.75; margin-inline-start: 0.35em; }
-  .pick.armed, .link.armed, .btn.armed { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 14%, transparent);
+  .pick.armed, .link.armed, .btn.armed, .act.armed { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 14%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warn) 55%, transparent); }
 
   .vlist { display: grid; gap: 8px; }
@@ -2106,7 +2584,111 @@ const STYLE = `
   .empty-figure { font-size: 1.14em; font-weight: 500; }
   .empty-body { margin: 6px 0 0; color: var(--_muted); font-size: 0.93em; overflow-wrap: anywhere; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (prefers-reduced-motion: reduce) { .sw i, .sw i::after { transition: none; } }
+
+  /* The small card: two rows of a section, 120px with the border of ha-card, and one of 56px for a tile.
+     The whole card is the button that opens the schedule; the one button, the week and the
+     buttons of a running wake-up lie on top of it. */
+  ha-card.small { position: relative; overflow: hidden; isolation: isolate; }
+  .sum { container-type: inline-size; color: var(--_ink); font-size: var(--ha-font-size-m, 0.875rem);
+    transition: background-color 120ms ease; }
+  @media (hover: hover) { .sum:has(.open:hover) { background: color-mix(in srgb, var(--_ink) 4%, transparent); } }
+  .sum:has(.open:focus-visible) { outline: 2px solid var(--_accent); outline-offset: -2px;
+    border-radius: var(--ha-card-border-radius, 12px); }
+  .top { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 10px; box-sizing: border-box; }
+  .open { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 0; margin: 0;
+    border: 0; background: none; text-align: start; cursor: pointer; }
+  .open:focus-visible { outline: none; }
+  .open::after { content: ""; position: absolute; inset: 0; }
+  .sum .chip { position: relative; width: 36px; height: 36px; }
+  .sum .chip svg { width: 20px; height: 20px; }
+  .chip.lit { color: #3b2200; background: linear-gradient(135deg, #efa552, #f8d9ae); }
+  :host([dark]) .chip.lit { box-shadow: 0 0 14px rgb(255 180 100 / 0.3); }
+  .chip.idle { color: var(--_muted); background: var(--_raised); }
+  .chip.vacation { color: var(--_vacation); background: color-mix(in srgb, var(--_vacation) 16%, transparent); }
+  .chip.down { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 16%, transparent); }
+  .chip .dot { position: absolute; top: -3px; inset-inline-end: -3px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--_warn); box-shadow: 0 0 0 2px var(--_surface); }
+  .txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+  .p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; height: 1.72em;
+    line-height: 1.72em; overflow: hidden; white-space: nowrap; }
+  .p .time { font-size: 1.43em; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .p .when { font-weight: 500; }
+  .p .tag { align-self: center; line-height: 1.4; padding: 0.06em 0.6em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .p.words { display: block; height: auto; font-size: 1.14em; line-height: 1.5; font-weight: 600; text-overflow: ellipsis; }
+  .p.words.quiet { color: var(--_muted); }
+  .p.words.warnw { color: var(--_warn); }
+  .s { font-size: 0.86em; line-height: 1.33; color: var(--_muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s .warnt { color: var(--_warn); font-weight: 600; }
+  .s .strong { color: var(--_ink); font-weight: 600; }
+  .s .dry { color: var(--_vacation); font-weight: 700; }
+  .s .slim { display: none; }
+  .quick { position: relative; z-index: 1; flex: none; max-width: 46%; min-height: 44px; padding: 0 14px; border: 0;
+    border-radius: 999px; background: none; cursor: pointer; font-size: 0.93em; font-weight: 600; line-height: 1.2; }
+  .quick::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: 999px;
+    background: color-mix(in srgb, var(--_ink) 8%, transparent); }
+  .quick > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quick.accent { color: var(--_accent); }
+  .quick.accent::before { background: color-mix(in srgb, var(--_accent) 13%, transparent); }
+  .quick.armed { color: var(--_warn); }
+  .quick.armed::before { background: color-mix(in srgb, var(--_warn) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warn) 55%, transparent); }
+  .quick:focus-visible { outline: none; }
+  .quick:focus-visible::before { outline: 2px solid var(--_accent); outline-offset: 2px; }
+
+  .days { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
+    padding: 0 8px 10px; }
+  .day { min-height: 54px; min-width: 0; padding: 2px 0; margin: 0; border: 0; border-radius: 10px; background: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; }
+  button.day { cursor: pointer; }
+  @media (hover: hover) { button.day:hover:not(.next):not(.vacation) { background: color-mix(in srgb, var(--_ink) 5%, transparent); } }
+  .day .d { font-size: 0.79em; line-height: 1.27; color: var(--_muted); white-space: nowrap; }
+  .day b { font-size: 0.89em; line-height: 1.28; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .day svg { width: 16px; height: 16px; }
+  .day.today .d { color: var(--_ink); font-weight: 700; }
+  .day.past b { color: var(--_muted); font-weight: 500; }
+  .day.next { background: color-mix(in srgb, var(--_warm) 15%, transparent); }
+  .day.next b { color: var(--_warm); font-weight: 700; }
+  .day.moved b { color: var(--_warm); }
+  .day.skipped b { color: var(--_muted); font-weight: 500; text-decoration: line-through; }
+  .day .dash { display: block; width: 10px; height: 2px; margin: 0.45em 0; border-radius: 1px;
+    background: color-mix(in srgb, var(--_muted) 55%, transparent); }
+  .day.vacation { color: var(--_vacation); background: color-mix(in srgb, var(--_vacation) 13%, transparent); border-radius: 0;
+    margin-inline: -1px; }
+  .day.vacation .d { color: var(--_vacation); }
+  .day.vacation.first { border-start-start-radius: 10px; border-end-start-radius: 10px; margin-inline-start: 0; }
+  .day.vacation.last { border-start-end-radius: 10px; border-end-end-radius: 10px; margin-inline-end: 0; }
+  .days.disabled b { color: var(--_muted); font-weight: 500; }
+
+  .run { position: relative; z-index: 1; padding: 0 10px 8px; }
+  .run .bar { height: 6px; margin: 0 2px 6px; }
+  .run .bar-in { border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warm) 35%, transparent); }
+  .run .bar .now { top: -3px; bottom: -3px; }
+  .acts { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
+  .acts.one { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+  .act { min-height: 44px; padding: 4px 12px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 600;
+    line-height: 1.2; overflow-wrap: anywhere; background: color-mix(in srgb, var(--_ink) 8%, transparent); }
+  .act.primary { background: var(--_accent); color: var(--text-primary-color, #fff); font-size: 1.07em; }
+  .body { position: relative; z-index: 1; margin: 0; min-height: 52px; padding: 0 12px 12px; padding-inline-start: 56px;
+    font-size: 0.93em; line-height: 1.4; }
+
+  /* Six columns of a section: the time and the name, nothing to press but the card itself. */
+  @container (max-width: 279px) {
+    .quick, .days, .p .tag { display: none; }
+    .p .time { font-size: 1.14em; }
+    .p .when { font-size: 0.93em; }
+    .s .wide { display: none; }
+    .s .slim { display: inline; }
+    .acts { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Large text on a phone: the button gets a line of its own and the week two, nothing goes. */
+  @container (min-width: 280px) and (max-width: 21em) {
+    .top { flex-wrap: wrap; padding-bottom: 8px; }
+    .quick { flex: 1 1 100%; max-width: none; }
+    .p.words, .s { white-space: normal; }
+    .p.words { line-height: 1.25; }
+    .days { grid-template-columns: repeat(auto-fill, minmax(2.7em, 1fr)); row-gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sum { transition: none; } }
 `;
 
 // ---------------------------------------------------------------- card
@@ -2123,7 +2705,6 @@ class WakeCard extends Base {
     this._card.append(this._root);
     this.shadowRoot.append(this._card);
     this._list = el("div", { class: "tl", role: "group" });
-    this._strip = el("div", { class: "strip", role: "group" });
     // Said aloud when a button asks for its second tap.
     this._said = el("div", { class: "vh", "aria-live": "polite" });
     this._open = null;
@@ -2135,6 +2716,18 @@ class WakeCard extends Base {
     this._schedule = null;
     this._scheduleKey = null;
     this._renders = 0;
+    this._embedded = false;
+    this._returnFocus = "open";
+  }
+
+  /** Set by the dialog: the full card inside it, without its own head and frame. */
+  set embedded(value) {
+    this._embedded = Boolean(value);
+    this.toggleAttribute("embedded", this._embedded);
+  }
+
+  get embedded() {
+    return this._embedded;
   }
 
   static getConfigElement() {
@@ -2161,6 +2754,7 @@ class WakeCard extends Base {
 
   set hass(hass) {
     this._hass = hass;
+    if (this._own) this._own.hass = hass;
     if (this._config) this._update();
   }
 
@@ -2186,11 +2780,19 @@ class WakeCard extends Base {
   }
 
   getCardSize() {
-    return this._options?.compact ? 4 : 8;
+    const display = this._options?.display;
+    return display === "full" ? 8 : display === "tile" ? 1 : 2;
   }
 
+  // The height stays automatic: the small card grows with large text, and a tile while the light comes on.
   getGridOptions() {
+    if (this._options?.display === "tile") return { columns: 6, rows: "auto", min_columns: 6 };
     return { columns: 12, rows: "auto", min_columns: 6 };
+  }
+
+  /** The small card or the tile: everything but the full schedule, which opens in a dialog. */
+  get _small() {
+    return !this._embedded && this._options?.display !== "full";
   }
 
   _now() {
@@ -2231,7 +2833,7 @@ class WakeCard extends Base {
     const ids = this._ids;
     const next = hass?.states?.[ids?.next];
     if (!ids || (!ids.deviceId && !ids.status) || !next || next.state === "unavailable" || typeof hass.callService !== "function") return;
-    const reach = Math.min(REACH, this._offset + this._options.days);
+    const reach = this._small ? 7 : Math.min(REACH, this._offset + this._options.days);
     const key = JSON.stringify([ids.deviceId ?? ids.status, reach, next.state, next.attributes?.exceptions,
       next.attributes?.vacations, next.attributes?.source, hass.states?.[ids.today]?.state, hass.states?.[ids.main]?.state,
       Math.floor(this._now() / (15 * MIN))]);
@@ -2255,24 +2857,47 @@ class WakeCard extends Base {
     if (!this._hass || !this._config) return;
     this._renders += 1;
     this._fetchSchedule();
-    const model = readModel(this._hass, this._ids, this._now(),
-      { count: this._options.days, offset: this._offset, schedule: this._schedule });
+    const small = this._small;
+    // The small card always shows this week, whatever the schedule shows.
+    const view = small ? { count: 7, offset: 0 } : { count: this._options.days, offset: this._offset };
+    const model = readModel(this._hass, this._ids, this._now(), { ...view, schedule: this._schedule });
     this._model = model;
+    this._card.classList.toggle("small", Boolean(model) && small);
     if (!model) {
       this._panel = null;
       this._vacationForm = null;
+      this._root.className = "root";
       const picked = this._config.device_id || this._config.entity;
       this._root.replaceChildren(...this._empty(this._t(picked ? "missingTitle" : "pickTitle"), this._t(picked ? "missingBody" : "pickBody")));
+      this.onRender?.();
       return;
     }
-    if (this._open && (!this._editable(model) || !model.rows.some((row) => row.date === this._open))) this._open = null;
-    if (!this._editable(model)) this._vacationOpen = false;
     const held = this.shadowRoot.activeElement?.getAttribute?.("data-focus");
-    sync(this._root, this._build(model));
+    if (small) {
+      this._root.className = this._options.display === "tile" ? "sum tile" : "sum";
+      sync(this._root, this._summary(model, localeSettings(this._hass)).filter(Boolean));
+    } else {
+      this._root.className = "root";
+      if (this._open && (!this._editable(model) || !model.rows.some((row) => row.date === this._open))) this._open = null;
+      if (!this._editable(model)) this._vacationOpen = false;
+      sync(this._root, this._build(model));
+    }
     if (held && this.shadowRoot.activeElement?.getAttribute?.("data-focus") !== held) {
       [...this.shadowRoot.querySelectorAll("[data-focus]")].find((node) => node.getAttribute("data-focus") === held)?.focus();
     }
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => this._fitTicks());
+    if (!small) {
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => this._fitTicks());
+      // In the dialog a panel that opens is scrolled into view, the way a sheet should.
+      const shown = this._open ? `day:${this._open}` : this._vacationOpen ? "vacation" : null;
+      if (this._embedded && shown && shown !== this._shown) {
+        const node = this._open ? this._panel?.node : this._vacationForm?.node;
+        const scroll = () => node?.scrollIntoView?.({ block: "nearest" });
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(scroll);
+        else scroll();
+      }
+      this._shown = shown;
+    }
+    this.onRender?.();
   }
 
   /** Days can be changed: not in the child's card, and not while the alarm cannot be reached. */
@@ -2328,14 +2953,14 @@ class WakeCard extends Base {
    * A button that asks for a second tap within three seconds, for what a sleepy thumb should
    * not do by accident.
    */
-  _confirm(cls, label, ask, key, action, attributes = {}, off = false) {
+  _confirm(cls, label, ask, key, action, attributes = {}, off = false, said = null) {
     const armed = this._armed === key;
     return this._button(`${cls}${armed ? " armed" : ""}`, armed ? ask : label, key, () => {
       if (this._armed === key) {
         this._disarm();
         action();
         this._render();
-      } else this._arm(key, ask);
+      } else this._arm(key, said ?? ask);
     }, armed ? { ...attributes, "aria-label": null } : attributes, off);
   }
 
@@ -2383,10 +3008,6 @@ class WakeCard extends Base {
     }
     if (status === "vacation") return this._t("vacation");
     if (status === "off" || !model.enabled) return this._t("statusOff");
-    if (this._options.compact && model.next !== null) {
-      return this._t("nextShort", { time: formatClock(model.next, settings),
-        when: formatWhen(dayKey(model.next, settings.timeZone), model.today, settings.language, true) });
-    }
     return this._t("statusScheduled");
   }
 
@@ -2397,35 +3018,302 @@ class WakeCard extends Base {
 
   _build(model) {
     const settings = localeSettings(this._hass);
-    const { compact } = this._options;
     const editable = this._editable(model);
-    const nodes = [this._head(model, settings)];
+    // In the dialog the head is the dialog's own: the name, the status and the main switch.
+    const nodes = this._embedded ? [] : [this._head(model, settings)];
     if (model.unreachable) nodes.push(this._down());
     else if (model.live) nodes.push(this._live(model, settings));
-    else if (!compact) nodes.push(this._hero(model, settings));
+    else nodes.push(this._hero(model, settings));
     nodes.push(...this._notes(model, settings));
     if (model.timesKnown || !model.unreachable) {
       if (editable) nodes.push(this._nav(model, settings));
       const range = this._t("range", { from: formatDay(model.rows[0].date, settings.language, "long"),
         to: formatDay(model.rows[model.rows.length - 1].date, settings.language, "long") });
-      if (compact) {
-        sync(this._strip, this._cells(model, settings));
-        this._strip.setAttribute("aria-label", range);
-        nodes.push(this._strip);
-        const row = model.rows.find((item) => item.date === this._open);
-        if (row) nodes.push(this._dayPanel(row, model, settings));
-        else this._panel = null;
-      } else {
-        sync(this._list, this._rows(model, settings));
-        this._list.classList.toggle("disabled", !model.enabled);
-        this._list.setAttribute("aria-label", range);
-        nodes.push(this._list, this._key(model, settings));
-      }
+      sync(this._list, this._rows(model, settings));
+      this._list.classList.toggle("disabled", !model.enabled);
+      this._list.setAttribute("aria-label", range);
+      nodes.push(this._list, this._key(model, settings));
     }
     if (!this._kid) nodes.push(this._foot(model));
     if (this._vacationOpen) nodes.push(this._vacation(model, settings));
     nodes.push(this._said);
     return nodes;
+  }
+
+  // ---------------------------------------------------------------- the small card
+
+  /**
+   * The small card: the next wake-up with its day, how long until the light, one button and
+   * the week. While the light comes on the week makes way for the bar, Snooze and Turn off.
+   */
+  _summary(model, settings) {
+    const { language } = settings;
+    const t = (key, values) => this._t(key, values);
+    const tile = this._options.display === "tile";
+    const action = quickAction(model, { kid: this._kid });
+    const name = this._showName ? (this._config.title || model.name || t("title")) : null;
+    const quiet = model.dryRun || !model.controlLights;
+    const brief = (date) => formatWhen(date, model.today, language, "brief");
+    const line = { wide: null, slim: null, cls: null, spoken: null };
+    let chip = "";
+    let symbol = SUNRISE;
+    let dot = false;
+    let first;
+    let firstSpoken;
+    let rest = null;
+    const words = (text, cls = "") => {
+      firstSpoken = text;
+      return el("div", { class: `p words${cls ? ` ${cls}` : ""}` }, text);
+    };
+    if (model.unreachable) {
+      chip = " down";
+      symbol = ALERT;
+      first = words(t("downShort"), "warnw");
+      line.wide = t("downLine");
+      rest = el("p", { class: "body" }, t("unreachableBody"));
+    } else if (model.live) {
+      const { live, status } = model;
+      if (status !== "snoozed") chip = " lit";
+      first = words(this._statusText(model, settings));
+      if (this._armed === "stop") {
+        line.wide = t("confirmStop");
+        line.cls = "warnt";
+      } else if (status === "snoozed") line.wide = t(quiet ? "snoozeBackQuiet" : "snoozeBack");
+      else {
+        const facts = [];
+        if (status === "ramping" && live.step !== null) facts.push(t("stepOf", { n: live.step, total: live.stepCount }));
+        if (live.endsAt !== null) facts.push(t("offAt", { time: formatClock(live.endsAt, settings) }));
+        line.wide = facts.length ? capitalize(facts.join(", "), language) : null;
+      }
+      rest = this._run(model);
+    } else if (!model.enabled) {
+      chip = " idle";
+      first = words(t("statusOff"), "quiet");
+      line.wide = t("offShort");
+    } else if (model.status === "vacation") {
+      chip = " vacation";
+      symbol = SUITCASE;
+      first = words(model.vacation ? t("vacationThrough", { date: formatDay(model.vacation.end, language, "medium") }) : t("vacation"));
+      if (model.next !== null) line.wide = t("afterVacation", { when: brief(model.nextDate), time: formatClock(model.next, settings) });
+    } else if (model.next === null) {
+      chip = " idle";
+      first = words(t("noAlarm"));
+      line.wide = t("noAlarmBody");
+    } else {
+      // A wake-up is planned: the time is the largest text of the card.
+      const when = brief(model.nextDate);
+      const row = model.rows.find((item) => item.date === model.nextDate && item.kind === "on");
+      const tag = row ? this._tagOf(row, settings) : null;
+      const time = formatClock(model.next, settings);
+      first = el("div", { class: "p" }, el("span", { class: "time" }, time), el("span", { class: "when" }, when),
+        tag ? el("span", { class: "tag" }, tag.text) : null);
+      firstSpoken = [`${time} ${when}`, tag?.spoken].filter(Boolean).join(", ");
+      const left = ((model.rampStart ?? model.next) - this._now()) / MIN;
+      const todayRow = model.rows.find((item) => item.today);
+      const lights = model.unavailableLights.map((light) => light.name);
+      const duration = formatDuration(Math.max(1, left), language);
+      const durationLong = formatDuration(Math.max(1, left), language, "long");
+      const countdown = (key) => ({ text: t(key, { duration }), spoken: t(key, { duration: durationLong }) });
+      let said = null;
+      if (this._armed === "quick" && action?.kind === "skip") {
+        said = { text: capitalize(t("skipAsk", { when: brief(action.date) }), language) };
+        line.cls = "warnt";
+      } else if (lights.length) {
+        said = { text: lights.length === 1 ? t("lightDown", { name: lights[0] }) : t("lightsDown", { names: formatList(lights, language) }) };
+        line.cls = "warnt";
+        dot = true;
+      } else if (model.skippedNext) {
+        const { date, wake } = model.skippedNext;
+        said = { text: capitalize(wake === null ? t("skippedWhen", { when: brief(date) })
+          : t("skippedAt", { when: brief(date), time: formatClock(wake, settings) }), language) };
+        line.cls = "strong";
+      } else if (!model.presenceOk && left < 720) said = { text: t("nobodyNow") };
+      else if (todayRow?.kind === "skipped" && REASONS[todayRow.reason] && left > 720) said = { text: t(REASONS[todayRow.reason].text) };
+      if (said) {
+        line.wide = said.text;
+      } else if (left < 1 && model.controlLights && !model.dryRun) {
+        line.wide = t("lightSoon");
+        line.slim = line.wide;
+      } else {
+        // After a name or the test mode chip the short form, "in 7h 35m", is enough.
+        const count = name ? countdown("inShort") : model.dryRun
+          ? { text: lowerFirst(t("startIn", { duration }), language), spoken: lowerFirst(t("startIn", { duration: durationLong }), language) }
+          : countdown(model.controlLights ? "lightIn" : "startIn");
+        line.wide = model.dryRun ? [el("b", { class: "dry" }, t("dryRun")), ` · ${count.text}`] : count.text;
+        line.spoken = model.dryRun ? `${t("dryRun")}, ${count.spoken}` : count.spoken;
+        line.slim = countdown("inShort").text;
+      }
+    }
+    if (!model.live && !model.unreachable) rest = tile ? null : this._days(model, settings);
+    if (tile && !model.live) rest = null;
+
+    // The second line: the name first when it says something, and a shorter form for a narrow card.
+    const text = line.wide === null ? null : el("span", { class: line.cls }, line.wide);
+    const wide = name ? [name, text ? [" · ", text] : null] : text;
+    const slim = name ?? line.slim;
+    const second = el("div", { class: "s" },
+      slim ? [el("span", { class: "wide" }, wide), el("span", { class: "slim" }, slim)] : wide);
+    const spoken = [name, firstSpoken, lowerFirst(line.spoken ?? text?.textContent ?? "", language)].filter(Boolean).join(", ");
+    const open = el("button", { type: "button", class: "open", "aria-haspopup": "dialog", "data-focus": "open",
+      "aria-label": `${spoken}. ${t("openSchedule")}` },
+      el("span", { class: `chip${chip}`, "aria-hidden": "true" }, icon(symbol), dot ? el("i", { class: "dot" }) : null),
+      el("span", { class: "txt", "aria-hidden": "true" }, first, second));
+    open.addEventListener("click", () => this._openDialog());
+
+    // A change of state is said aloud, as the first line says it.
+    if (this._spokenStatus !== undefined && this._spokenStatus !== model.status && this._armed === null) {
+      this._said.textContent = firstSpoken;
+    }
+    this._spokenStatus = model.status;
+    return [el("div", { class: "top" }, open, this._quick(model, action, settings)), rest, this._said];
+  }
+
+  /** The one button: skip the next wake-up, bring it back, or turn the alarm on. */
+  _quick(model, action, settings) {
+    if (!action) return null;
+    const { language } = settings;
+    const t = (key, values) => this._t(key, values);
+    if (action.kind === "on") {
+      return this._button("quick accent", el("span", {}, t("turnOn")), "quick",
+        () => this._call("switch", "turn_on", { entity_id: model.ids.main }), { "aria-label": t("turnOnLabel") });
+    }
+    const when = formatWhen(action.date, model.today, language, "brief");
+    if (action.kind === "undo") {
+      return this._button("quick accent", el("span", {}, t("restore")), "quick", () => this._wake("unskip_next"),
+        { "aria-label": capitalize(t("restoreLabel", { when }), language) });
+    }
+    return this._confirm("quick", el("span", {}, t("skip")), el("span", {}, t("again")), "quick", () => this._wake("skip_next"),
+      { "aria-label": capitalize(t("skipLabel", { when, time: formatClock(action.wake, settings) }), language) }, false,
+      capitalize(t("confirmSkip", { when }), language));
+  }
+
+  /** The bar, Snooze and Turn off in place of the week, while the light comes on. */
+  _run(model) {
+    const snoozed = model.status === "snoozed";
+    const stop = this._t(snoozed ? "stopToday" : "stop");
+    const today = this._t(model.dryRun || !model.controlLights ? "stopNoteQuiet" : "stopNote");
+    return el("div", { class: "run" },
+      this._bar(model),
+      el("div", { class: snoozed ? "acts one" : "acts" },
+        snoozed ? null : this._button("act primary", this._t("snooze"), "snooze", () => this._wake("snooze")),
+        this._confirm("act", stop, this._t("again"), "stop", () => this._wake("stop"),
+          { "aria-label": snoozed ? stop : `${stop}, ${today}` }, false, this._t("confirmStop"))));
+  }
+
+  /** The seven days from today, each with its time; a tap opens the schedule on that date. */
+  _days(model, settings) {
+    const { language } = settings;
+    const { rows } = model;
+    const next = model.enabled ? model.nextDate : null;
+    const cells = rows.map((row, index) => {
+      const { words } = this._describe(row, model, settings);
+      let value;
+      if (row.kind === "vacation") value = icon(SUITCASE);
+      else if (row.kind === "off") value = el("i", { class: "dash" });
+      else if (row.kind === "skipped") {
+        // The time it would have had: what skip_next took out, else the schedule's.
+        const was = model.skippedNext?.date === row.date && model.skippedNext.wake !== null
+          ? formatClock(model.skippedNext.wake, settings) : row.start === null ? "" : formatMinutes(row.start + model.ramp.lead, settings);
+        value = el("b", {}, was);
+      } else value = el("b", {}, formatMinutes(row.wake, settings));
+      const isNext = row.kind === "on" && row.date === next;
+      const moved = row.kind === "on" && !isNext && Boolean(row.shift || row.once || row.phone ||
+        (row.exception?.time !== null && row.exception?.time !== undefined));
+      const vacation = row.kind === "vacation";
+      const cls = ["day", row.kind, row.today && "today", row.past && "past", isNext && "next", moved && "moved",
+        vacation && rows[index - 1]?.vacation !== row.vacation && "first",
+        vacation && rows[index + 1]?.vacation !== row.vacation && "last"].filter(Boolean).join(" ");
+      const children = [el("span", { class: "d" }, formatDay(row.date, language, "wd")), value];
+      if (this._kid) return el("div", { class: cls, role: "listitem", "aria-label": words }, children);
+      const button = el("button", { type: "button", class: cls, "aria-haspopup": "dialog", "data-focus": `day:${row.date}`,
+        "aria-label": `${words}. ${this._t("openDay")}` }, children);
+      button.addEventListener("click", () => this._openDialog(row.date, `day:${row.date}`));
+      return button;
+    });
+    return el("div", { class: model.enabled ? "days" : "days disabled", role: this._kid ? "list" : "group",
+      "aria-label": this._t("weekLabel") }, cells);
+  }
+
+  /** The tag of a date that differs from the schedule, short and in words: "-2h", "2 hours earlier". */
+  _tagOf(row, settings) {
+    const { language } = settings;
+    if (row.phone) return { text: this._t("tagPhone"), spoken: this._t("fromPhone") };
+    const preset = row.exception?.time !== null && row.exception?.time !== undefined
+      ? this._options.presets.find((item) => item.minutes === row.wake) : null;
+    if (preset) return { text: preset.name, spoken: preset.name };
+    if (row.shift) {
+      return { text: formatShift(row.shift, language),
+        spoken: this._t(row.shift < 0 ? "earlier" : "later", { duration: formatDuration(Math.abs(row.shift), language, "long") }) };
+    }
+    if (row.once) return { text: this._t("once"), spoken: this._t("once") };
+    return null;
+  }
+
+  /** The name is on the small card when it says something: a title of its own, or more than one alarm. */
+  get _showName() {
+    return Boolean(this._config.title) || alarmCount(this._hass) > 1;
+  }
+
+  // ---------------------------------------------------------------- the dialog
+
+  /**
+   * Opens the full schedule in the dialog of Home Assistant: a sheet from below on a phone, a
+   * dialog on a desktop, with the back button and the focus taken care of. Without Home
+   * Assistant around it, the dialog is the card's own.
+   */
+  _openDialog(date = null, focus = "open") {
+    this._disarm();
+    this._returnFocus = focus;
+    const params = { config: this._config, date, now: () => this._now(), onClosed: () => this._dialogClosed() };
+    if (document.querySelector("home-assistant")) {
+      this.dispatchEvent(new CustomEvent("show-dialog", { bubbles: true, composed: true, detail: {
+        dialogTag: DIALOG_TAG, dialogImport: () => customElements.whenDefined(DIALOG_TAG), dialogParams: params } }));
+      return;
+    }
+    if (!this._own) this._own = document.body.appendChild(document.createElement(DIALOG_TAG));
+    this._own.hass = this._hass;
+    this._own.showDialog(params);
+  }
+
+  /**
+   * Home Assistant gives the focus back; where it could not, such as after a tap on an iPhone,
+   * the card does: when the focus is nowhere, or still in the dialog that just closed.
+   */
+  _dialogClosed() {
+    setTimeout(() => {
+      const active = deepActive();
+      const lost = !active || active === document.body || active === document.documentElement ||
+        document.activeElement?.localName === DIALOG_TAG;
+      if (!lost) return;
+      const find = (key) => [...this.shadowRoot.querySelectorAll("[data-focus]")].find((node) => node.getAttribute("data-focus") === key);
+      (find(this._returnFocus) ?? find("open"))?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  /** What the dialog puts in its head: the name, the status, the test mode chip and the main switch. */
+  headParts() {
+    const model = this._model;
+    const settings = localeSettings(this._hass);
+    return {
+      title: this._config.title || model?.name || this._t("title"),
+      status: model ? this._statusText(model, settings) : "",
+      down: model?.unreachable === true,
+      badge: model?.dryRun ? this._t("dryRun") : null,
+      main: model?.ids.main && model.mainKnown && !this._kid
+        ? { checked: model.enabled, label: this._t(model.live ? "mainSwitchRun" : "mainSwitch"), off: model.unreachable } : null,
+      close: this._t("close"),
+      dark: this._hass?.themes?.darkMode === true,
+    };
+  }
+
+  toggleMain(on) {
+    const main = this._model?.ids.main;
+    if (main) this._call("switch", on ? "turn_on" : "turn_off", { entity_id: main });
+  }
+
+  focusDay(date) {
+    [...this.shadowRoot.querySelectorAll("[data-focus]")].find((node) => node.getAttribute("data-focus") === `row:${date}`)
+      ?.focus({ preventScroll: true });
   }
 
   _down() {
@@ -2469,34 +3357,40 @@ class WakeCard extends Base {
         el("div", { class: "k" }, this._t(quiet ? "untilStart" : "untilLight"))) : null);
   }
 
+  /** How far the light is: the ramp, the time it stays on, and a mark for now. Null in a snooze. */
+  _bar(model) {
+    const { live } = model;
+    const end = live.endsAt ?? live.rampEnd;
+    if (model.status === "snoozed" || live.rampStart === null || end === null || end <= live.rampStart) return null;
+    const light = this._ramp(model);
+    const span = end - live.rampStart;
+    const share = Math.min(1, Math.max(0, (live.rampEnd - live.rampStart) / span));
+    const at = Math.min(1, Math.max(0, (this._now() - live.rampStart) / span));
+    return el("div", { class: "bar", "aria-hidden": "true" },
+      el("div", { class: "bar-in" },
+        el("span", { style: { flex: `0 0 ${(share * 100).toFixed(2)}%`, background: light.ramp } }),
+        el("span", { class: "hold", style: { background: light.hold } })),
+      el("span", { class: "now", style: { left: `${(at * 100).toFixed(2)}%` } }));
+  }
+
+  /**
+   * While the light comes on: Snooze is the big button and takes one tap. Turn off ends the
+   * morning and asks for a second tap, so a sleepy thumb snoozes rather than stops.
+   */
   _live(model, settings) {
     const { live, status } = model;
-    const light = this._ramp(model);
-    const now = this._now();
     const snoozed = status === "snoozed";
-    const end = live.endsAt ?? live.rampEnd;
-    let bar = null;
-    if (!snoozed && live.rampStart !== null && end !== null && end > live.rampStart) {
-      const span = end - live.rampStart;
-      const share = Math.min(1, Math.max(0, (live.rampEnd - live.rampStart) / span));
-      const at = Math.min(1, Math.max(0, (now - live.rampStart) / span));
-      bar = el("div", { class: "bar", "aria-hidden": "true" },
-        el("div", { class: "bar-in" },
-          el("span", { style: { flex: `0 0 ${(share * 100).toFixed(2)}%`, background: light.ramp } }),
-          el("span", { class: "hold", style: { background: light.hold } })),
-        el("span", { class: "now", style: { left: `${(at * 100).toFixed(2)}%` } }));
-    }
     const facts = [];
     if (status === "ramping" && live.step !== null) facts.push(this._t("stepOf", { n: live.step, total: live.stepCount }));
     if (live.endsAt !== null) facts.push(this._t(snoozed ? "backAt" : "offAt", { time: formatClock(live.endsAt, settings) }));
     const stop = this._t("stop");
     const today = this._t(model.dryRun || !model.controlLights ? "stopNoteQuiet" : "stopNote");
     return el("div", { class: "live" },
-      bar,
+      this._bar(model),
       facts.length ? el("div", { class: "s" }, facts.join(" · ")) : null,
       el("div", { class: "actions" },
-        snoozed ? null : this._button("btn", this._t("snooze"), "snooze", () => this._wake("snooze")),
-        this._button("btn primary", [el("span", {}, stop), el("span", { class: "l2" }, today)], "stop",
+        snoozed ? null : this._button("btn primary", this._t("snooze"), "snooze", () => this._wake("snooze")),
+        this._confirm("btn", [el("span", {}, stop), el("span", { class: "l2" }, today)], this._t("confirmStop"), "stop",
           () => this._wake("stop"), { "aria-label": `${stop}, ${today}` })),
       model.ids.main && model.mainKnown && !this._kid ? el("p", { class: "hint" }, this._t("mainDuringRun")) : null);
   }
@@ -2526,9 +3420,9 @@ class WakeCard extends Base {
     const long = formatDay(row.date, language, "long");
     const time = row.wake === null ? null : formatMinutes(row.wake, settings);
     if (row.kind === "vacation") return { words: this._t("rowVacation", { date: long }), value: null };
-    if (row.kind === "skipped" && row.reason) {
-      return { words: this._t(row.reason === "away" ? "rowAway" : "rowCalendar", { date: long }),
-        value: el("span", { class: "tag away" }, this._t(row.reason === "away" ? "tagAway" : "tagCalendar")) };
+    if (row.kind === "skipped" && REASONS[row.reason]) {
+      const why = REASONS[row.reason];
+      return { words: this._t(why.row, { date: long }), value: el("span", { class: "tag away" }, this._t(why.tag)) };
     }
     if (row.kind === "skipped") return { words: this._t("rowSkipped", { date: long }), value: el("span", { class: "st" }, this._t("skipped")) };
     if (row.kind === "off") return { words: this._t("rowOff", { date: long }), value: el("span", { class: "st" }, this._t("dayOff")) };
@@ -2608,30 +3502,11 @@ class WakeCard extends Base {
     return nodes;
   }
 
-  /** The compact card: a strip of days, each a time to tap. */
-  _cells(model, settings) {
-    const { language } = settings;
-    this._strip.setAttribute("role", this._kid ? "list" : "group");
-    return model.rows.map((row) => {
-      const { words } = this._describe(row, model, settings);
-      let value;
-      if (row.kind === "vacation") value = icon(SUITCASE);
-      else if (row.kind === "off") value = el("b", { "aria-hidden": "true" });
-      else if (row.kind === "skipped") value = el("b", {}, row.start === null ? "" : formatMinutes(row.start + model.ramp.lead, settings));
-      else value = el("b", {}, formatMinutes(row.wake, settings));
-      const moved = row.kind === "on" && (row.shift || row.once || row.phone);
-      return this._dayNode("cell", `cell ${row.kind}${row.today ? " today" : ""}${moved ? " moved" : ""}`, row, model, words, [
-        el("span", { class: "cd", "aria-hidden": "true" }, formatDay(row.date, language, "short")),
-        el("span", { "aria-hidden": "true" }, value)]);
-    });
-  }
-
   _dayPanel(row, model, settings) {
     const { language } = settings;
     if (!this._panel || this._panel.date !== row.date) this._panel = this._makePanel(row.date);
     const panel = this._panel;
     panel.row = row;
-    panel.node.classList.toggle("below", this._options.compact);
     const ids = model.ids.days[row.weekday];
     const weekday = formatDay(row.date, language, "weekday");
     const long = formatDay(row.date, language, "long");
@@ -2667,7 +3542,7 @@ class WakeCard extends Base {
       this._fill(panel.dateInput, panel.dirty.date, row.kind === "on" ? row.wake : null);
       const time = row.wake === null ? null : formatMinutes(row.wake, settings);
       let now = null;
-      if (row.kind === "skipped") now = this._t(row.reason === "away" ? "skipAway" : row.reason === "calendar" ? "skipCalendar" : "skipped");
+      if (row.kind === "skipped") now = this._t(REASONS[row.reason]?.text ?? "skipped");
       else if (row.kind === "on") {
         let why = this._t("asScheduled");
         if (row.phone) why = this._t("fromPhone");
@@ -2728,7 +3603,13 @@ class WakeCard extends Base {
       el("div", { class: "p-head" }, title, close),
       el("div", { class: "p-sec" }, every, el("div", { class: "p-line" }, el("label", { class: "field" }, everyLabel, input), toggle)),
       dateSection, live);
-    node.addEventListener("keydown", (event) => { if (event.key === "Escape") close.click(); });
+    // Escape closes the panel first, and only then the dialog around it.
+    node.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      close.click();
+    });
     const panel = { date, node, input, dateInput, everyLabel, onlyLabel, title, every, only, toggle, dateLine, section: dateSection,
       close, live, timeId: null, row: null, dirty: { every: false, date: false }, timers: [] };
     // A picker with wheels reports every turn; a time is sent once it rests.
@@ -2830,8 +3711,211 @@ class WakeCard extends Base {
           el("label", { class: "field stack" }, el("span", {}, this._t("vacationFrom")), from),
           el("label", { class: "field stack" }, el("span", {}, this._t("vacationTo")), to)),
         el("div", { class: "chips" }, add)));
-    node.addEventListener("keydown", (event) => { if (event.key === "Escape") shut(); });
+    node.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      shut();
+    });
     return { node, list, fresh };
+  }
+}
+
+// ---------------------------------------------------------------- the dialog
+
+const DIALOG_STYLE = `${TOKENS}
+  :host { display: block; }
+  [hidden] { display: none !important; }
+  .ht { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow-wrap: anywhere; }
+  .ht .badge { font-size: 0.6em; }
+  .hs.down { color: var(--_warn); font-weight: 600; }
+  .ha { display: flex; align-items: center; }
+  ha-adaptive-dialog { --dialog-content-padding: 0 24px 24px; }
+  @media (max-width: 450px) { ha-adaptive-dialog { --dialog-content-padding: 0 16px 16px; } }
+
+  /* Without the dialog of Home Assistant: a <dialog> of its own that looks and behaves the same. */
+  dialog.own { box-sizing: border-box; border: 0; padding: 0; color: var(--_ink); overflow: hidden;
+    font-size: var(--ha-font-size-m, 0.875rem); font-family: var(--ha-font-family-body, inherit);
+    background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    box-shadow: var(--dialog-box-shadow, 0 12px 40px rgba(0, 0, 0, 0.28)); }
+  dialog.own[open] { display: flex; flex-direction: column; }
+  dialog.own::backdrop { background: rgba(0, 0, 0, 0.32); }
+  .grip { flex: none; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px;
+    background: color-mix(in srgb, var(--_ink) 28%, transparent); }
+  .dh { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 4px; padding-inline: 4px 16px; }
+  .dx { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+    display: grid; place-items: center; }
+  .dx svg { width: 24px; height: 24px; }
+  .dt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-inline-start: 4px; }
+  .dt .ht { font-size: 1.43em; font-weight: 500; line-height: 1.25; }
+  .dt .hs { color: var(--_muted); font-size: 1em; line-height: 1.4; }
+  .db { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 24px 24px; }
+  @media (min-width: 871px) and (min-height: 501px) {
+    dialog.own { width: min(580px, 95vw); max-width: 95vw; max-height: calc(100dvh - 64px); border-radius: 28px; }
+    dialog.own[open] { animation: wake-fade 200ms ease-out; }
+    .grip { display: none; }
+    .dh { padding-top: 12px; }
+  }
+  @media (max-width: 870px), (max-height: 500px) {
+    dialog.own { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 90dvh; border-radius: 24px 24px 0 0; }
+    dialog.own[open] { animation: wake-rise 300ms cubic-bezier(0.2, 0, 0, 1); }
+  }
+  @media (max-width: 450px) { .db { padding: 0 16px 16px; } }
+  @keyframes wake-fade { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes wake-rise { from { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { dialog.own[open] { animation: none; } }
+  :host([inline]) dialog.own { position: static; margin: 0; width: 100%; max-width: none; max-height: none; animation: none; }
+`;
+
+/**
+ * The full schedule in a dialog. Home Assistant creates it once through `show-dialog`, gives
+ * it `hass`, calls showDialog and closes it on the back button; it lays the card out as a
+ * sheet from below on a phone and as a dialog of 580px on a desktop. Inside is the same card
+ * with `display: full`, and the head of the dialog has its name, its status and its switch.
+ */
+class WakeDialog extends Base {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this.shadowRoot.append(el("style", {}, DIALOG_STYLE));
+    this._params = null;
+    this._body = null;
+    this._frame = null;
+    this._mode = null;
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this.toggleAttribute("dark", hass?.themes?.darkMode === true);
+    if (this._body) this._body.hass = hass;
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  showDialog(params) {
+    this._params = params;
+    this._make(params.inline === true);
+    this._body?.remove();
+    const body = document.createElement(TAG);
+    body.embedded = true;
+    // The clock of the card that opened it, which a test can hold still.
+    if (typeof params.now === "function") body._now = params.now;
+    body.onRender = () => this._head();
+    body.setConfig({ ...params.config, display: "full" });
+    if (params.date) body._open = params.date;
+    this._content.append(body);
+    this._body = body;
+    if (this._hass) body.hass = this._hass;
+    this._head();
+    if (this._mode === "ha") this._frame.open = true;
+    else if (!this._frame.open) {
+      if (this._mode === "inline") this._frame.show();
+      else this._frame.showModal();
+    }
+    // Opened on a date: that day has the focus, with its panel open under it.
+    if (params.date) setTimeout(() => body.focusDay(params.date), 80);
+  }
+
+  closeDialog() {
+    if (!this._frame) return true;
+    if (this._mode === "ha") this._frame.open = false;
+    else {
+      if (this._frame.open) this._frame.close();
+      this._closed();
+    }
+    return true;
+  }
+
+  _closed() {
+    const params = this._params;
+    // A close that arrives after the dialog was opened again belongs to the time before.
+    if (!params || (this._mode !== "ha" && this._frame?.open)) return;
+    this._params = null;
+    if (this._mode === "ha") this._frame.open = false;
+    this._body?.remove();
+    this._body = null;
+    this.dispatchEvent(new CustomEvent("dialog-closed", { detail: { dialog: this.localName }, bubbles: true, composed: true }));
+    params.onClosed?.();
+  }
+
+  /** The dialog of Home Assistant when it is there, else a <dialog> of its own with the same head. */
+  _make(inline) {
+    const mode = inline ? "inline" : customElements.get("ha-adaptive-dialog") ? "ha" : "own";
+    if (this._frame && this._mode === mode) return;
+    this._frame?.remove();
+    this._mode = mode;
+    this._name = el("span", {});
+    this._badge = el("span", { class: "badge", hidden: true });
+    this._title = el("span", { class: "ht", id: "wake-dialog-title" }, this._name, this._badge);
+    this._sub = el("span", { class: "hs" });
+    this._switch = el("button", { type: "button", class: "sw", role: "switch", "data-focus": "main" }, el("i"));
+    this._switch.addEventListener("click", () => {
+      if (this._switch.getAttribute("aria-disabled") === "true") return;
+      this._body?.toggleMain(this._switch.getAttribute("aria-checked") !== "true");
+    });
+    this._actions = el("div", { class: "ha" }, this._switch);
+    if (mode === "ha") {
+      const dialog = document.createElement("ha-adaptive-dialog");
+      dialog.setAttribute("width", "medium");
+      this._title.slot = "headerTitle";
+      this._sub.slot = "headerSubtitle";
+      this._actions.slot = "headerActionItems";
+      dialog.append(this._title, this._sub, this._actions);
+      dialog.addEventListener("closed", (event) => { if (event.target === dialog) this._closed(); });
+      this._frame = dialog;
+      this._content = dialog;
+    } else {
+      this._close = el("button", { type: "button", class: "dx" }, icon(CROSS));
+      this._close.addEventListener("click", () => this.closeDialog());
+      this._content = el("div", { class: "db" });
+      const dialog = el("dialog", { class: "own", "aria-labelledby": "wake-dialog-title" },
+        el("div", { class: "grip", "aria-hidden": "true" }),
+        el("div", { class: "dh" }, this._close, el("div", { class: "dt" }, this._title, this._sub), this._actions),
+        this._content);
+      dialog.addEventListener("close", () => this._closed());
+      // Escape that a panel inside did not take closes the dialog; the panel takes it first.
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        this.closeDialog();
+      });
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        this.closeDialog();
+      });
+      dialog.addEventListener("click", (event) => { if (event.target === dialog && mode === "own") this.closeDialog(); });
+      this._frame = dialog;
+    }
+    this.toggleAttribute("inline", mode === "inline");
+    this.shadowRoot.append(this._frame);
+  }
+
+  /** The head follows the card inside: its name, its status, the test mode chip and the switch. */
+  _head() {
+    const parts = this._body?.headParts?.();
+    if (!parts || !this._frame) return;
+    this.toggleAttribute("dark", parts.dark);
+    this._name.textContent = parts.title;
+    this._badge.textContent = parts.badge ?? "";
+    this._badge.hidden = !parts.badge;
+    this._sub.textContent = parts.status;
+    this._sub.classList.toggle("down", parts.down);
+    if (this._mode === "ha") this._frame.accessibleLabel = parts.title;
+    else {
+      this._close.setAttribute("aria-label", parts.close);
+      this._close.setAttribute("title", parts.close);
+    }
+    const { main } = parts;
+    this._switch.hidden = !main;
+    if (main) {
+      this._switch.setAttribute("aria-checked", String(main.checked));
+      this._switch.setAttribute("aria-label", main.label);
+      this._switch.setAttribute("title", main.label);
+      this._switch.toggleAttribute("aria-disabled", main.off);
+      if (main.off) this._switch.setAttribute("aria-disabled", "true");
+    }
   }
 }
 
@@ -2864,11 +3948,12 @@ class WakeEditor extends Base {
       { name: "device_id", selector: { device: { filter: { integration: DOMAIN } } } },
       { name: "entity", selector: { entity: { filter: { integration: DOMAIN, domain: "sensor" } } } },
       { name: "title", selector: { text: {} } },
+      { name: "display", selector: { select: { mode: "dropdown", options: [
+        { value: "summary", label: t("edSummary") }, { value: "tile", label: t("edTile") }, { value: "full", label: t("edFullView") }] } } },
       { name: "days", selector: { select: { mode: "dropdown", options: [
         { value: "7", label: t("edWeek1") }, { value: "14", label: t("edWeek2") }] } } },
       { name: "controls", selector: { select: { mode: "dropdown", options: [
         { value: "full", label: t("edFull") }, { value: "snooze_only", label: t("edSnoozeOnly") }] } } },
-      { name: "compact", selector: { boolean: {} } },
       { name: "presets", selector: { object: { multiple: true, label_field: "name", description_field: "time", fields: {
         name: { label: t("edPresetName"), required: true, selector: { text: {} } },
         time: { label: t("edPresetTime"), required: true, selector: { time: {} } },
@@ -2877,9 +3962,16 @@ class WakeEditor extends Base {
   }
 
   _label(name) {
-    const key = { device_id: "edDevice", entity: "edEntity", title: "edTitle", days: "edDays", controls: "edControls",
-      compact: "edCompact", presets: "edPresets" }[name];
+    const key = { device_id: "edDevice", entity: "edEntity", title: "edTitle", display: "edDisplay", days: "edDays",
+      controls: "edControls", presets: "edPresets" }[name];
     return translate(localeSettings(this._hass).language, key ?? name);
+  }
+
+  _helper(name) {
+    const language = localeSettings(this._hass).language;
+    if (name === "display") return translate(language, "edDisplayHelp");
+    if (name === "days" && (this._config.display ?? "summary") !== "full") return translate(language, "edDaysHelp");
+    return undefined;
   }
 
   _render() {
@@ -2894,12 +3986,15 @@ class WakeEditor extends Base {
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (item) => this._label(item.name);
+      this._form.computeHelper = (item) => this._helper(item.name);
       this._form.addEventListener("value-changed", (event) => {
         event.stopPropagation();
         const config = { ...this._config, ...event.detail.value };
         if (config.days !== undefined) config.days = Number(config.days);
+        // The option of 0.2.0 that the week of the small card replaced.
+        delete config.compact;
         // What is the default stays out of the YAML.
-        const defaults = { days: 7, controls: "full", compact: false };
+        const defaults = { display: "summary", days: 7, controls: "full" };
         for (const [key, value] of Object.entries(config)) {
           if (value === "" || value === undefined || value === null || defaults[key] === value ||
             (Array.isArray(value) && value.length === 0)) delete config[key];
@@ -2915,14 +4010,16 @@ class WakeEditor extends Base {
       this._language = language;
       this._form.schema = this._schema(language);
     }
-    this._form.data = { ...this._config, days: String(this._config.days ?? 7), controls: this._config.controls ?? "full",
-      compact: this._config.compact === true };
+    const { compact, ...config } = this._config;
+    this._form.data = { ...config, display: config.display ?? "summary", days: String(config.days ?? 7),
+      controls: config.controls ?? "full" };
   }
 }
 
 if (typeof customElements !== "undefined") {
   if (!customElements.get(TAG)) customElements.define(TAG, WakeCard);
   if (!customElements.get(`${TAG}-editor`)) customElements.define(`${TAG}-editor`, WakeEditor);
+  if (!customElements.get(DIALOG_TAG)) customElements.define(DIALOG_TAG, WakeDialog);
 }
 
 if (typeof window !== "undefined") {
@@ -2931,7 +4028,7 @@ if (typeof window !== "undefined") {
     window.customCards.push({
       type: TAG,
       name: "Life Dashboard Wake",
-      description: "The coming days of a wake-up light: each morning on one timeline, with the controls to change a day.",
+      description: "The next wake-up at a glance, with the week and the full schedule one tap away.",
       preview: true,
       documentationURL: "https://github.com/owen282000/life-dashboard-wake",
     });
