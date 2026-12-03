@@ -4,6 +4,9 @@ contact_links:
   - name: Question or setup help
     url: https://github.com/owen282000/life-dashboard-wake/discussions
     about: Setup questions and ideas. Faster than an issue, and findable later.
+  - name: Troubleshooting
+    url: https://github.com/owen282000/life-dashboard-wake#troubleshooting
+    about: A lamp that does not react, a wake-up that did not go off, trial mode.
   - name: Security vulnerability
     url: https://github.com/owen282000/life-dashboard-wake/security/advisories/new
     about: Please report security vulnerabilities privately, not as a public issue.

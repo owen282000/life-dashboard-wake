@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!--
+    Source for the integration's icon and logo (custom_components/life_dashboard_wake/brand/)
+    and docs/readme-icon.png. render-brand.sh in this folder turns it into the PNGs.
+
+    The Life Dashboard icon's background, grid, line width and glow, with a sunrise instead of
+    the pulse: the sun and its rays in the amber of the card's ramp, the horizon in the
+    Life Dashboard green.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161b1f"/>
+      <stop offset="1" stop-color="#111a1c"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.3" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" x="16" y="16" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0V32M0 0H32" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fade" cx="1" cy="1" r="0.42">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+    <mask id="corner"><rect width="512" height="512" fill="url(#fade)"/></mask>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+      <feComponentTransfer in="blur" result="soft"><feFuncA type="linear" slope="0.75"/></feComponentTransfer>
+      <feMerge><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#light)"/>
+  <rect width="512" height="512" fill="url(#grid)" mask="url(#corner)"/>
+  <g fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <!-- The sun, half over the horizon, and three rays: the card's own sunrise icon. -->
+    <path d="M356 354A100 100 0 0 0 156 354" stroke="#f7b955"/>
+    <path d="M256 204V154" stroke="#f7b955"/>
+    <path d="M374.2 261.7L410.5 233.3" stroke="#f7b955"/>
+    <path d="M137.8 261.7L101.5 233.3" stroke="#f7b955"/>
+    <!-- The horizon goes last, so the sun rises from behind it. -->
+    <path d="M72 354H440" stroke="#32b77e"/>
+  </g>
+</svg>

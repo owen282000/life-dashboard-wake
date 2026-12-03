@@ -1,156 +1,248 @@
-# Life Dashboard Wake
+<p align="center">
+  <img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-icon.png" alt="Life Dashboard Wake icon" width="128" height="128">
+</p>
 
-A wake-up light for Home Assistant: your lights come on slowly at your wake time, from warm and dim to bright, with a time per day, one-off changes, holidays, snooze and a card with your week.
+<h1 align="center">Life Dashboard Wake</h1>
 
-It is a custom integration with its own card. Everything runs inside Home Assistant: no account, no cloud, no YAML.
+<p align="center">
+  <b>A wake-up light for Home Assistant: your lights come on slowly at your wake time, from warm and dim to bright.</b><br>
+  A time per weekday, changes for a single date, vacations, snooze and a card with your week. No account, no cloud, no YAML.
+</p>
 
-- **A time per weekday**, and each day on or off by itself.
-- **One-off changes.** Another time, two hours earlier or no wake-up for a single date, and a vacation from date to date.
-- **Your own ramp.** A list of steps, each a brightness and a color temperature, or an even curve between two ends. It starts at the wake time, or early enough to be done by then.
-- **Snooze and stop.** Switching one of the lights off stops the wake-up, and so does a service call from a button next to your bed.
-- **Only when you are there.** Optionally tied to a person, a zone or a bed sensor.
-- **Events** to hang music, blinds or coffee on.
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=owen282000&repository=life-dashboard-wake&category=integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="HACS custom repository"></a>
+  <a href="https://github.com/owen282000/life-dashboard-wake/releases/latest"><img src="https://img.shields.io/github/v/release/owen282000/life-dashboard-wake?label=Release&color=30b77e" alt="Latest release"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41BDF5" alt="Home Assistant 2026.3 or newer"></a>
+  <a href="https://github.com/owen282000/life-dashboard-wake/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/owen282000/life-dashboard-wake#install"><b>Install</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/owen282000/life-dashboard-wake#configure">Configure</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/owen282000/life-dashboard-wake/blob/main/docs/automations.md">Automations</a>
+  &nbsp;·&nbsp;
+  <a href="https://owen282000.com/life-dashboard/">Website</a>
+</p>
+
+<!-- life-dashboard:nav -->
+<p align="center">
+  <sub>Life Dashboard: <a href="https://github.com/owen282000/life-dashboard-companion-app">Android app</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-companion-app-ios">iPhone app</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-ha">Home Assistant integration</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-stack">Grafana stack</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-sleep-card">Sleep card</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-screen-time-card">Screen time cards</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-year-card">Year card</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-activity-card">Activity card</a> &nbsp;·&nbsp; <a href="https://github.com/owen282000/life-dashboard-before-bed-card">Before bed card</a> &nbsp;·&nbsp; <b>Wake</b></sub>
+</p>
+<!-- /life-dashboard:nav -->
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-phone-light.png">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-phone.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-light.png">
+    <img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero.png" alt="Two Wake cards. On the left the coming week as a timeline per day: 07:15 today, Friday two hours earlier, Saturday skipped, Sunday off and a vacation from Wednesday. On the right the compact card with the panel of Friday open: the time for every Friday, and for only Friday 4 December quick times, shifts and Skip" width="900">
+  </picture>
+  <br><sub>Sample data. Each block is the light of one morning, first brightening and then staying on. Tap a day to change every Friday or only this one.</sub>
+</p>
+
+Pick your lights and a time per weekday. At that time the lights come on at 5% and 2200 K, the warm orange of a candle, and build up to 70% at 3000 K over eight minutes, the way the sun comes up. They go off by themselves 40 minutes later, warm again for the next time you switch them on.
+
+It is a custom integration with its own card. Everything runs inside Home Assistant, and it needs nothing else from Life Dashboard: no phone app and no other integration.
+
+## What you get
+
+- **A time per weekday.** Each day on or off by itself, set on the card or through the time and switch entities you can use anywhere.
+- **The week at a glance.** The card shows the coming 7 or 14 days, with the light of each morning on a timeline, and pages ahead up to 31 days.
+- **Changes for a single date.** Another time, an hour earlier or no wake-up on one date or a run of dates, a single wake-up on a day that is off, quick times of your own, and as many vacations as you like.
+- **Your own ramp.** Steps of brightness and color temperature, or an even curve between two ends. It starts at the wake time, or early enough to be done by then.
+- **Snooze and stop.** From the card, a remote by the bed, or by switching one of the lights off.
+- **Only when it makes sense.** Tied to a person, a zone or a bed sensor if you want, held back by a day off in your calendar, a guest mode or a light that is already on, and following your phone's alarm if you like.
+- **A trial before the first real morning.** Trial mode runs everything but leaves the lights off, so you can check the times or run it next to what you use now.
+- **Events for everything else.** Coffee, music, blinds or a heater on the moment the light starts, or your own lights driven step by step.
+- **Your language and theme.** The card in English, Arabic, Chinese, Dutch, French, German, Hindi, Italian, Japanese, Portuguese and Spanish, with your time format and the colors of your theme in light and dark.
 
 ## Install
 
-You need Home Assistant 2026.2 or newer and [HACS](https://hacs.xyz/docs/use/).
+### What you need
 
-1. In HACS, open the three dots at the top right and choose **Custom repositories**.
+- **Home Assistant 2026.3 or newer.** From 2026.11 the Marketplace is built in; older versions need [HACS](https://hacs.xyz/docs/use/).
+- **One or more lights that can dim.** Color temperature makes the sunrise: a light without it only gets the brightness.
+
+### Through the Home Assistant Marketplace
+
+Wake is not in the Marketplace's own list yet, so you add it as a custom repository first.
+
+1. In **Settings > Marketplace** (HACS before Home Assistant 2026.11), open the three dots at the top right and choose **Custom repositories**.
 2. Add `https://github.com/owen282000/life-dashboard-wake` with the type **Integration**.
-3. Find **Life Dashboard Wake** in HACS, download it and restart Home Assistant.
-4. Go to **Settings > Devices & services > Add integration** and choose **Life Dashboard Wake**.
+3. Search for **Life Dashboard Wake**, download it and restart Home Assistant.
 
-## Set up
+The button opens the repository in your Home Assistant and offers to add it:
 
-Adding the integration asks three things:
+[![Open your Home Assistant instance and open this repository in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=owen282000&repository=life-dashboard-wake&category=integration)
 
-- **Name.** The entities take their names from it; "Wake" gives `switch.wake`.
-- **Lights.** One or more lights. A light without color temperature only gets a brightness, and a color temperature is kept within what each light can do.
-- **Only when present.** Optionally one or more persons, device trackers, zones or binary sensors, and whether anyone or all of them have to be there. It is checked at the moment the ramp starts. Something that is unavailable counts as there.
+### By hand
 
-A new wake-up light is on, set to 07:00 on every day, with Monday to Friday on.
+Download `life_dashboard_wake.zip` from the [latest release](https://github.com/owen282000/life-dashboard-wake/releases/latest), unpack it into `custom_components/life_dashboard_wake` in your Home Assistant configuration folder, and restart Home Assistant.
 
-Add the integration again for a second wake-up light, in another room.
+### Add a wake-up light
 
-Everything else is under **Configure**, with these defaults:
+Go to **Settings > Devices & services > Add integration** and choose **Life Dashboard Wake**. It asks for a name, the lights, and optionally who has to be home. A new wake-up light is on right away, at 07:00 from Monday to Friday.
 
-| Option | Default |
-| --- | --- |
-| Ramp | Steps: 5% at 2200 K, 15% at 2200 K, 30% at 2500 K, 50% at 2800 K, 70% at 3000 K, two minutes apart. Or a curve from one brightness and color temperature to another, over 8 minutes with a step every 30 seconds |
-| Fade per step | 10 seconds |
-| When the ramp begins | At the wake time. Or done at the wake time: the last step is sent then |
-| Lights off after | 40 minutes after the last step. 0 leaves them on |
-| End state | 2200 K at 40% just before the lights go off, so they come on warm the next time. Can be turned off |
-| Switching a light off stops the wake-up | On |
-| Snooze | 9 minutes, then the ramp again in half the time. Or straight back to where the lights were |
-| Trial mode | Off. When on, everything runs but the lights are left alone |
+Add the integration again for a second wake-up light, in another room or for someone else. [Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md#adding-a-wake-up-light) has the details.
 
-## Card
+### Is it working?
 
-The card ships with the integration and loads by itself; there is nothing to add under resources. Its type is `custom:life-dashboard-wake-card`.
+You should now see a device with a main switch, a time and a switch per weekday, and three sensors. With the name "Wake", `sensor.wake_next` shows the next wake moment.
 
-## Entities
+To see the lights without waiting for the morning, press **Start now** on the card and tap again to confirm, or call `life_dashboard_wake.start` in **Developer tools > Actions**. **Turn off** on the card ends it.
 
-Each wake-up light is one device. With the name "Wake":
+If something is off:
 
-| Entity | What it is |
-| --- | --- |
-| `switch.wake` | The master switch. Off means no wake-up on any day |
-| `time.wake_monday` to `time.wake_sunday` | The wake time of each weekday |
-| `switch.wake_monday` to `switch.wake_sunday` | Each weekday on or off |
-| `sensor.wake_next` | The next wake moment, with one-off changes and the vacation counted in |
-| `sensor.wake_today` | Today's wake moment, also after it has passed. Unknown when there is no wake-up today |
-| `sensor.wake_status` | `off`, `scheduled`, `ramping`, `snoozed`, `holding` or `vacation` |
+- **"Custom element doesn't exist: life-dashboard-wake-card"**: refresh the browser after the restart.
+- **The lights stay off**: **Trial mode** is on, or **Send the lights their steps** is off. Otherwise the [troubleshooting page](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/troubleshooting.md#why-does-a-lamp-not-react) goes through the lamp.
+- **The card says the alarm is not reachable**: the integration did not load. Look under **Settings > Devices & services** for an error.
 
-The entity ids are in English whatever language Home Assistant runs in; the names follow your language.
+## Configure
 
-Attributes:
+### The card
 
-- `sensor.wake_next`: `ramp_start`, `reason` (`schedule` or `shifted`), `shift_minutes`, `presence_ok`, `exceptions` (a list, each with a `date` and one of `time`, `shift_minutes` and `skip`), `vacation` (`start` and `end`), and how the light comes on: `ramp_minutes`, `ramp_lead_minutes` (how long before the wake time the ramp starts), `hold_minutes` (0 when the lights stay on) and `ramp_steps`.
-- `sensor.wake_today`: `ramp_start`, `reason`, `shift_minutes`, `source` (`schedule`, `shifted`, `skipped`, `vacation` or `off`) and `presence_ok`.
-- `sensor.wake_status`: `step`, `step_count`, `brightness`, `kelvin`, `ramp_start`, `ramp_end`, `ends_at` (when the lights go off, or when a snooze ends), `wake_time`, `reason` and `dry_run`.
-
-The sensors show the schedule whether you are home or not; `presence_ok` says whether the wake-up would go right now.
-
-## Services
-
-With one wake-up light a service needs no target. With more than one, pass its device or one of its entities as the target, or its config entry as `config_entry`.
-
-| Service | What it does |
-| --- | --- |
-| `life_dashboard_wake.start` | Starts the wake-up now, whatever the schedule, presence and the master switch say |
-| `life_dashboard_wake.stop` | Ends a wake-up that is going: the lights get their end state and go off. Does nothing otherwise |
-| `life_dashboard_wake.snooze` | Lights off, and back after the snooze. `minutes` overrides the duration from Configure |
-| `life_dashboard_wake.set_exception` | Makes one `date` different: a `time`, `shift_minutes` (`-120` is two hours earlier) or `skip: true` |
-| `life_dashboard_wake.clear_exception` | Puts one `date` back on the schedule |
-| `life_dashboard_wake.set_vacation` | No wake-up from `start` up to and including `end` |
-| `life_dashboard_wake.clear_vacation` | Ends the vacation |
+The card comes with the integration and loads by itself, so there is nothing to add under resources. Open a dashboard, choose **Edit dashboard** and **Add card**, search for **Wake** and pick **Life Dashboard Wake**. The visual editor has every option. Or in YAML:
 
 ```yaml
-action: life_dashboard_wake.set_exception
-data:
-  date: "2026-12-24"
-  shift_minutes: -120
+type: custom:life-dashboard-wake-card
+device_id: 0123456789abcdef0123456789abcdef
+title: Bedroom
+days: 14
+presets:
+  - name: Early
+    time: "06:00"
+  - name: Weekend
+    time: "09:00"
 ```
 
-A `time` also works on a day that is switched off. A shift stays within its own date. A vacation goes before exceptions in that period. Exceptions and a vacation that have passed are removed by themselves.
+| Option | Required | Description |
+| --- | --- | --- |
+| `type` | yes | `custom:life-dashboard-wake-card` |
+| `device_id` | no | The wake-up light to show. With only one, the card finds it by itself |
+| `entity` | no | Instead of `device_id`: one of its sensors, such as `sensor.wake_status` |
+| `title` | no | Text at the top of the card, the device's name by default |
+| `days` | no | `7` or `14` days at once, 7 by default, with buttons to page through the weeks |
+| `presets` | no | Up to six quick times in the panel of a day, each a `name` and a `time` |
+| `controls` | no | `snooze_only` shows only Snooze and Turn off while the light comes on: no switch, no panel and no way to start it. For a child's room, or a tablet by the bed |
+| `compact` | no | `true` puts the days in a strip, for a narrow column |
 
-## Events
+Tap a day to open its panel. **Every Friday** changes the weekday, **Only Friday 4 December** changes that one date: another time, a shift, a quick time or Skip. **Vacation** at the bottom sets a period with no wake-up. [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md) goes through all of it.
 
-| Event | When |
-| --- | --- |
-| `life_dashboard_wake_started` | The ramp begins |
-| `life_dashboard_wake_snoozed` | A snooze begins; `until` is when the lights come back |
-| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `light_off`, or `options` when saving the options ended it |
-| `life_dashboard_wake_finished` | The wake-up ran to its end. `reason` is `auto_off`, or `ramp_done` when the lights stay on |
+Language, time format and time zone follow your Home Assistant profile.
 
-Every event carries `config_entry_id`, `device_id`, `name`, `reason`, `wake_time` and `dry_run`. The `reason` of `started` is `schedule`, `shifted` or `service`.
+### The wake-up light
+
+Everything else is under **Configure** on the integration:
+
+- **How the light builds up**: steps or a curve, and whether it begins at the wake time or is done by then.
+- **When it does not go**: who has to be home, entities that hold it back, and a light that is already on.
+- **Phone and calendar**: follow your phone's alarm, or skip days with an appointment.
+- **The lights**: the fade, when they go off, the warm end state, and whether switching one off stops the wake-up.
+- **Snooze**: how long, and how the lights come back.
+- **Trial mode**: everything runs, the lights stay off.
+
+[Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md) has every option with its default, and what kelvin means for your lights.
+
+## Automations
+
+The wake-up light fires an event when the ramp starts, at each step, on a snooze, when it stops or finishes, and when a morning is skipped. `sensor.wake_today` holds today's wake moment, so a time trigger with an offset runs half an hour before, on every day that has a wake-up.
 
 ```yaml
 triggers:
   - trigger: event
     event_type: life_dashboard_wake_started
+conditions:
+  - condition: template
+    value_template: "{{ not trigger.event.data.dry_run }}"
 actions:
-  - action: media_player.play_media
+  - action: switch.turn_on
     target:
-      entity_id: media_player.bedroom
-    data:
-      media_content_id: media-source://radio_browser/your-station
-      media_content_type: music
+      entity_id: switch.coffee_machine
 ```
 
-## How it plans
+[Automations](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/automations.md) has more, such as a remote by the bed and your own color lights on the steps. [Entities, actions and events](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/entities-and-services.md) lists every attribute, the actions with what they answer, and every event.
 
-- One timer on the next start, worked out again at every change and at midnight, in Home Assistant's time zone.
-- When the clocks go forward, a wake time that does not exist moves to the first moment that does. When they go back, a wake time that comes twice goes once.
-- After a restart during a wake-up it carries on at the step it should be on. A start that was missed while Home Assistant was down is made up for only while the ramp would still be going.
-- The integration's own light commands carry their own context, so a light that goes off by any other hand counts as you switching it off.
+## Coming from a YAML script or the sbyx blueprint
 
-## Coming from a YAML wake-up script
+Helpers, a script with a delay per step and a trigger every minute, or the [wake-up light alarm blueprint by sbyx](https://gist.github.com/sbyx/96c43b13b90ae1c35b872313ba1d2d2d): each part has a place here. [Moving over](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/migrating.md) maps them one by one, and runs both side by side in trial mode first, so you never wake up in the dark.
 
-If you built your wake-up light from helpers, a script and an automation, this is how the parts map:
+## Part of Life Dashboard
 
-| In YAML | Here |
-| --- | --- |
-| An `input_boolean` as the main switch | `switch.<name>` |
-| An `input_datetime` per weekday | `time.<name>_<day>` and `switch.<name>_<day>`. A day is on or off, so 00:00 is simply midnight |
-| A `time_pattern` trigger every minute that compares the time | Nothing; the integration sets one timer on the next start |
-| A condition on a person being home | **Only when present** |
-| A script with a `light.turn_on` per step and delays in between | The steps under **Configure** |
-| A delay and a `light.turn_off` at the end | **Lights off after**, with the end state |
-| An `input_boolean` that says the script is running | `sensor.<name>_status` |
-| An automation that stops the script when a light goes off | **Switching a light off stops the wake-up** |
-| A button or remote that stops the script | An automation that calls `life_dashboard_wake.stop`. It does nothing when no wake-up is going |
-| A template that reads today's wake time | `sensor.<name>_today` |
+Wake stands on its own: it needs no phone app and no other part of Life Dashboard. The rest of Life Dashboard brings your sleep, steps and screen time from your phone into Home Assistant, with the Life Dashboard app. It is listed on Google Play and the App Store as Health Data for Home Assistant. More at [owen282000.com/life-dashboard](https://owen282000.com/life-dashboard/).
 
-To move over without a morning in the dark:
+<a href="https://play.google.com/store/apps/details?id=com.owen282000.lifedashboard&referrer=utm_source%3Dgh-wake-readme%26utm_medium%3Dreadme"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="60" align="middle"></a> <a href="https://apps.apple.com/app/apple-store/id6824075761?pt=128699800&ct=gh-wake-readme&mt=8"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/badges/app-store.png" alt="Download on the App Store" height="40" align="middle"></a>
 
-1. Add the integration with the same times and turn **Trial mode** on. It plans, runs and fires its events, and leaves the lights alone.
-2. Let both run for a few days and compare: does `sensor.<name>_status` go to `ramping` at the moment your script starts?
-3. Turn trial mode off and disable your automation.
-4. Point your remote and anything that read your helpers at the service and the sensors.
-5. Remove the helpers and the script once it has run well for a while.
+<p align="center">
+  <b>Start here: the app on your phone</b><br>
+  <a href="https://github.com/owen282000/life-dashboard-companion-app"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/android-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/android-dark.png" alt="Android app: Health Connect and screen time, on Google Play and F-Droid" width="198"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-companion-app-ios"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/ios-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/ios-dark.png" alt="iPhone app: Apple Health, on the App Store, or build it yourself" width="198"></picture></a>
+</p>
 
-## License
+<p align="center">
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/arrow-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/arrow-dark.png" alt="" width="20"></picture><br>
+  <sub>sends your data to</sub>
+</p>
 
-[MIT](LICENSE)
+<p align="center">
+  <b>Where the data goes</b><br>
+  <a href="https://github.com/owen282000/life-dashboard-stack"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/stack-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/stack-dark.png" alt="Grafana stack: Postgres and Grafana dashboards, with Docker Compose or Helm" width="168"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-ha"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/ha-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/ha-dark.png" alt="Home Assistant: the integration, with sensors and all your history, in the Marketplace (HACS)" width="168"></picture></a>
+  <a href="https://owen282000.com/life-dashboard/health-connect-webhook/"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/own-server-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/own-server-dark.png" alt="Your own server: MQTT or any webhook, such as n8n or Node-RED, guide on owen282000.com" width="168"></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/arrow-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/arrow-dark.png" alt="" width="20"></picture>
+</p>
+
+<p align="center">
+  <b>Cards for your Home Assistant dashboard</b><br>
+  <sub>They need Home Assistant; most work with any sensor, and the integration fills them with your history.</sub><br>
+  <a href="https://github.com/owen282000/life-dashboard-sleep-card"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/sleep-card-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/sleep-card-dark.png" alt="Sleep card: one night, stage by stage" width="156"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-screen-time-card"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/screen-time-card-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/screen-time-card-dark.png" alt="Screen time cards: today, the week and the family" width="156"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-year-card"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/year-card-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/year-card-dark.png" alt="Year card: a year of any sensor, one square a day" width="156"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-activity-card"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/activity-card-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/activity-card-dark.png" alt="Activity card: daily goals, the week and your streak" width="156"></picture></a>
+  <a href="https://github.com/owen282000/life-dashboard-before-bed-card"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/before-bed-card-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/before-bed-card-dark.png" alt="Before bed card: your phone in the last hour before sleep" width="156"></picture></a>
+  <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/wake-here-light.png"><img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/family/wake-here-dark.png" alt="Wake, you're here: your lights as a wake-up light, with its own card" width="156"></picture>
+</p>
+
+## Privacy
+
+The integration makes no requests of its own and has no telemetry or analytics. It reads the entities you chose and switches the lights you chose, and its settings, exceptions and vacations stay in Home Assistant's own storage, so your regular backups include them. The card only talks to your own Home Assistant.
+
+<!-- life-dashboard:built -->
+## How this is built
+
+Life Dashboard is a one-person project, and [Claude Code](https://claude.com/claude-code) writes a large part of the code. I decide what gets built, read every change before it is merged, and test it on my own phones and Home Assistant before a release. Automated checks run on every pull request, and the [AI policy](https://github.com/owen282000/life-dashboard-companion-app/blob/main/AI_POLICY.md) explains what the AI does and what I check.
+<!-- /life-dashboard:built -->
+
+## Documentation
+
+- [Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md): everything under Configure, trial mode, driving the lights yourself and removing it
+- [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md): the week, the panel of a day, vacations, the child's card and the compact card
+- [Entities, actions and events](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/entities-and-services.md): every attribute, the actions with their answers, and the events
+- [Automations](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/automations.md): examples to copy
+- [Moving over](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/migrating.md) from a YAML script or the sbyx blueprint
+- [Troubleshooting](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/troubleshooting.md): a lamp that does not react, a morning that did not go, how it plans and known limitations
+- [Changelog](https://github.com/owen282000/life-dashboard-wake/blob/main/CHANGELOG.md)
+
+## Help and contributing
+
+Questions go to [Discussions](https://github.com/owen282000/life-dashboard-wake/discussions), bugs to [issues](https://github.com/owen282000/life-dashboard-wake/issues/new/choose). No GitHub account? Use the [feedback board](https://owen282000.com/life-dashboard/feedback/), which needs no account. Everything on it is public, so leave out logs and anything about your home.
+
+Pull requests are welcome. The integration is Python and the card one JavaScript file with no build step; [CONTRIBUTING.md](https://github.com/owen282000/life-dashboard-wake/blob/main/CONTRIBUTING.md) has the developer setup and the tests. Security problems go through a [private advisory](https://github.com/owen282000/life-dashboard-wake/security/advisories/new).
+
+## Support the project
+
+Stars, shares and good bug reports all help. If you want to chip in for the evenings that go into it, there's [Ko-fi](https://ko-fi.com/owen282000). The integration stays free and open source (MIT) either way.
+
+MIT licensed. See [LICENSE](https://github.com/owen282000/life-dashboard-wake/blob/main/LICENSE).
+
+<!-- life-dashboard:footer -->
+<p align="center">
+  <sub>Made by <a href="https://github.com/owen282000">Owen Vogelaar</a> for the self-hosting and quantified self crowd.</sub><br>
+  <sub>Google Play and the Google Play logo are trademarks of Google LLC.</sub><br>
+  <sub>Apple, the Apple logo and App Store are trademarks of Apple Inc.</sub>
+</p>
+<!-- /life-dashboard:footer -->

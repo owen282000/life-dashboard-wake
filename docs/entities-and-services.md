@@ -1,0 +1,120 @@
+# Entities, actions and events
+
+Each wake-up light is one device with a main switch, a time and a switch per weekday, and three sensors. Actions change single dates and vacations or start and stop a wake-up, and events tell your automations what happens.
+
+- [Entities](#entities)
+- [Attributes](#attributes)
+- [Actions](#actions)
+- [What the actions answer](#what-the-actions-answer)
+- [Events](#events)
+
+## Entities
+
+With the name "Wake":
+
+| Entity | What it is |
+| --- | --- |
+| `switch.wake` | The main switch. Off means no wake-up on any day |
+| `time.wake_monday` to `time.wake_sunday` | The wake time of each weekday |
+| `switch.wake_monday` to `switch.wake_sunday` | Each weekday on or off |
+| `sensor.wake_next` | The next wake moment, with single dates, vacations, the calendar and the phone alarm counted in |
+| `sensor.wake_today` | Today's wake moment, also after it has passed. Unknown when there is no wake-up today |
+| `sensor.wake_status` | `off`, `scheduled`, `ramping`, `snoozed`, `holding` or `vacation` |
+
+The entity ids are in English whatever language Home Assistant runs in; the names follow your language. A new name under **Reconfigure** keeps the ids as they are.
+
+## Attributes
+
+`sensor.wake_next`:
+
+- `ramp_start`: when the ramp begins.
+- `source`: where the time comes from. `schedule`, `exception` (another time or skipped), `shift`, `once` (a single time on a day that is off), `off`, `vacation`, `away`, `calendar` or `phone`.
+- `reason`, `presence_ok` (whether the wake-up would go right now), `dry_run` and `control_lights`.
+- `exceptions`: a list, each with a `date`, one of `time`, `shift_minutes` and `skip`, and `effective`: the wake time it really gives, or `null`.
+- `vacations`: a list of periods, each with a `start` and an `end` date, both included.
+- How the light comes on: `ramp_minutes`, `ramp_lead_minutes` (how long before the wake time the ramp starts), `hold_minutes` (0 when the lights stay on) and `ramp_steps`.
+
+`sensor.wake_today` has the same `source`, `reason`, `ramp_start` and `presence_ok`, for today. Its `source` is `away` or `calendar` when today was skipped for that reason.
+
+`sensor.wake_status` has `step`, `step_count`, `brightness`, `kelvin`, `ramp_start`, `ramp_end`, `ends_at` (when the lights go off, or when a snooze ends), `wake_time`, `reason`, `dry_run` and `unavailable_lights`: lights of this wake-up light that are unavailable or gone right now.
+
+## Actions
+
+With one wake-up light an action needs no target. With more than one, pass its `device_id`, one of its entities as the target, or its config entry as `config_entry`.
+
+| Action | What it does |
+| --- | --- |
+| `life_dashboard_wake.start` | Starts the wake-up now, whatever the schedule, presence and the main switch say. Optional for this time only: `duration` (minutes of the ramp), `lights` and `auto_off` (minutes) |
+| `life_dashboard_wake.stop` | Ends a wake-up that is going: the lights get their end state and go off. Tomorrow goes as usual |
+| `life_dashboard_wake.snooze` | Lights off, and back after the snooze. `duration` overrides the minutes from **Configure** |
+| `life_dashboard_wake.set_exception` | Makes a `date` different, or a run up to and including `end_date`: a `time`, `shift_minutes` (`-120` is two hours earlier) or `skip: true`. A `time` on a day that is off is a single wake-up |
+| `life_dashboard_wake.clear_exception` | Puts a `date`, or a run up to `end_date`, back on the schedule |
+| `life_dashboard_wake.set_vacation` | Adds a vacation from `start` up to and including `end` |
+| `life_dashboard_wake.clear_vacation` | Ends the vacation that contains `start`, or every vacation without it |
+| `life_dashboard_wake.get_schedule` | The coming `days` from today (1 to 31, 14 by default), as an answer |
+
+```yaml
+action: life_dashboard_wake.set_exception
+data:
+  date: "2026-12-24"
+  shift_minutes: -120
+```
+
+The rules for dates:
+
+- `set_exception` takes exactly one of `time`, `shift_minutes` and `skip`, and replaces an earlier exception for those dates. The date has to be today or later, and a run is at most 366 days.
+- A shift stays within its own date: two hours earlier than 01:00 is 00:00, not the evening before. On a day that is off a shift does nothing; give a `time` instead.
+- A vacation goes before exceptions in that period. Vacations that overlap or touch become one.
+- Exceptions and vacations that have passed are removed by themselves.
+
+## What the actions answer
+
+`start`, `stop` and `snooze` answer whether they did something, so a script can tell. `stop` and `snooze` do nothing when no wake-up is going, and answer `false`:
+
+```yaml
+action: life_dashboard_wake.stop
+response_variable: result
+# result: {stopped: true}
+```
+
+`start` answers `{started: true}`, or `{started: false, reason: already_running}` when a wake-up is already going. `snooze` answers `{snoozed: true}` or `false`.
+
+`get_schedule` gives every day with its wake moment, when the ramp starts and where it comes from:
+
+```yaml
+action: life_dashboard_wake.get_schedule
+data:
+  days: 3
+response_variable: schedule
+# schedule:
+#   days:
+#     - date: "2026-12-04"
+#       wake: "2026-12-04T05:15:00+01:00"
+#       ramp_start: "2026-12-04T05:15:00+01:00"
+#       source: shift
+#     - date: "2026-12-05"
+#       wake: null
+#       ramp_start: null
+#       source: exception
+#     - date: "2026-12-06"
+#       wake: null
+#       ramp_start: null
+#       source: off
+```
+
+A day that is skipped for another reason, such as the calendar, has a `skipped_reason` too. `get_schedule` only reads: it adds nothing to the logbook and fires no events.
+
+## Events
+
+| Event | When |
+| --- | --- |
+| `life_dashboard_wake_started` | The ramp begins. `reason` is `schedule`, `shifted`, `phone` or `service`, `wake_time` the wake moment |
+| `life_dashboard_wake_step` | Each step: `step`, `step_count`, `brightness` in percent, `kelvin` and `progress` from 0 to 1 |
+| `life_dashboard_wake_snoozed` | A snooze begins |
+| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `light_off`, `disabled` when the main switch went off, or `options` when saving the options ended it |
+| `life_dashboard_wake_finished` | The wake-up ran to its end. `reason` is `auto_off`, or `ramp_done` when the lights stay on |
+| `life_dashboard_wake_skipped` | A morning that would have gone did not. `reason` is `away`, `blocked`, `light_on` or `calendar` |
+
+Every event carries `device_id`, `entry_id`, `name` and `dry_run`. When an action ends or snoozes a wake-up, the event has that call as its parent context, so the logbook and `trigger.event.context` show who stopped it. The events also show in the logbook in words.
+
+[Automations](automations.md) has examples for each of them.
