@@ -7,7 +7,7 @@ from typing import Any, Final
 DOMAIN: Final = "life_dashboard_wake"
 
 # The same as in manifest.json.
-VERSION: Final = "0.2.0"
+VERSION: Final = "0.3.0"
 
 DEFAULT_NAME: Final = "Wake"
 
