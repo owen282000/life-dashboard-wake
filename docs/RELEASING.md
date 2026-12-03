@@ -1,12 +1,12 @@
 # Releasing
 
-The steps for the first public release, 0.2.0, and what changes for every release after it.
+The steps for the first public release, 0.3.0, and what changes for every release after it.
 
 ## Before the repository goes public
 
-- [ ] `main` has the integration and the card of 0.2.0, and the tests, hassfest and HACS pass on it.
-- [ ] `manifest.json` says `"version": "0.2.0"`, and `CHANGELOG.md` has a `## [0.2.0]` section with the date.
-- [ ] The README screenshots are the ones of 0.2.0 and the README matches the option names in `strings.json`.
+- [ ] `main` has the integration and the card of 0.3.0, and the tests, hassfest and HACS pass on it.
+- [ ] `manifest.json` says `"version": "0.3.0"`, and `CHANGELOG.md` has a `## [0.3.0]` section with the date.
+- [ ] The README screenshots are the ones of 0.3.0 and the README matches the option names in `strings.json`.
 - [ ] Nothing in the history that should stay private: `git log -p` over the README, docs and tests for home network addresses, entity ids of the own house and tokens.
 
 ## Making it public
@@ -23,15 +23,15 @@ The steps for the first public release, 0.2.0, and what changes for every releas
 - [ ] Run **Validate** by hand (Actions > Validate > Run workflow) now that the repository is public. The HACS action reads the description, the topics and the issues setting from GitHub, so it only passes after the steps above.
 - [ ] If the HACS check fails on brands: Home Assistant shows the icon from `custom_components/life_dashboard_wake/brand/`, but an older HACS action may still look in home-assistant/brands. Then add `custom_integrations/life_dashboard_wake/` with `icon.png` and `icon@2x.png` from the brand folder there in a pull request, or wait for the action to accept the brand folder.
 
-## Tag 0.2.0
+## Tag 0.3.0
 
-- [ ] Create a release on GitHub with the tag `0.2.0` (no `v`), the title `0.2.0` and the `## [0.2.0]` section of the changelog as the notes.
+- [ ] Create a release on GitHub with the tag `0.3.0` (no `v`), the title `0.3.0` and the `## [0.3.0]` section of the changelog as the notes.
 - [ ] The **Release zip** workflow attaches `life_dashboard_wake.zip`. Check it is there and holds the integration's files at its root, `brand/` and `www/` included.
-- [ ] Add the repository as a custom repository in your own HACS, install 0.2.0 from it, restart, and check the icon on the integration's page, the card in the card picker and one morning in test mode.
+- [ ] Add the repository as a custom repository in your own HACS, install 0.3.0 from it, restart, and check the icon on the integration's page, the card in the card picker and one morning in test mode.
 
 ## The HACS default list
 
-- [ ] Wait until 0.2.0 is out, the checks are green and the repository has been public for a few days.
+- [ ] Wait until 0.3.0 is out, the checks are green and the repository has been public for a few days.
 - [ ] Fork hacs/default, add `owen282000/life-dashboard-wake` to the `integration` file in alphabetical order, and open the pull request with the template filled in. Their bot runs the same checks.
 - [ ] Once it is merged: change the HACS badge in the README from Custom to Default, and drop the custom repository steps from the install section.
 

@@ -6,6 +6,10 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+The first public release: a wake-up light with a time per weekday, one-off changes, vacations, snooze, notifications on the phone, Assist and a card for your week.
+
 ### Added
 
 - A notification on the phone while the lights come on, with Snooze and More: a longer
@@ -116,3 +120,6 @@ All notable changes to this integration are documented here. The format follows
   adding a light that already belongs to another wake-up light gives a warning.
 - Two names that make the same entity ids, such as Wake and wake, are refused.
 - A weekday time set with seconds is kept on the minute.
+
+[Unreleased]: https://github.com/owen282000/life-dashboard-wake/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/owen282000/life-dashboard-wake/releases/tag/0.3.0
