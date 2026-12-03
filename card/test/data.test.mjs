@@ -4,7 +4,13 @@ import { test } from "node:test";
 import {
   DAYS,
   DEFAULT_RAMP,
+  DISPLAYS,
   DOMAIN,
+  SKIP_REASONS,
+  alarmCount,
+  capitalize,
+  hsRgb,
+  quickAction,
   SHIFTS,
   VERSION,
   addDays,
@@ -620,7 +626,9 @@ test("translate fills placeholders and falls back to English", () => {
 test("no title or label ends in a full stop, and sentences do", () => {
   for (const key of ["title", "statusOff", "statusRamping", "noAlarm", "pickTitle", "missingTitle", "edDevice", "vacationSet", "legendNow",
     "dryRun", "statusDry", "unreachable", "lightDown", "stop", "stopNote", "confirmStart", "nextAlarm", "skipAway", "prevWeek",
-    "vacationNew", "edDays", "edSnoozeOnly", "edCompact"]) {
+    "vacationNew", "edDays", "edSnoozeOnly", "edDisplay", "edSummary", "edTile", "edFullView", "edDisplayHelp", "again",
+    "restore", "turnOn", "downShort", "downLine", "openSchedule", "lightIn", "offShort", "stopToday", "confirmStop",
+    "skipBlocked", "skipLightOn", "tagBlocked"]) {
     assert.doesNotMatch(translate("en", key), /\.$/, key);
     assert.doesNotMatch(translate("nl", key), /\.$/, key);
   }
@@ -686,13 +694,18 @@ test("the configuration has defaults and says what is wrong", () => {
   const read = readConfig({ device_id: DEVICE });
   assert.equal(read.days, 7);
   assert.equal(read.controls, "full");
-  assert.equal(read.compact, false);
+  assert.equal(read.display, "summary");
   assert.deepEqual(read.presets, []);
+  assert.deepEqual(DISPLAYS, ["summary", "tile", "full"]);
+  for (const display of DISPLAYS) assert.equal(readConfig({ display }).display, display);
+  assert.equal(readConfig({ display: "" }).display, "summary");
+  assert.throws(() => readConfig({ display: "big" }), /`display` must be summary, tile or full/);
   assert.equal(readConfig({ days: 14 }).days, 14);
   assert.equal(readConfig({ days: "14" }).days, 14, "the editor's select gives text");
   assert.throws(() => readConfig({ days: 10 }), /days/);
   assert.throws(() => readConfig({ controls: "none" }), /controls/);
-  assert.throws(() => readConfig({ compact: "yes" }), /compact/);
+  assert.doesNotThrow(() => readConfig({ compact: "yes" }), "compact of 0.2.0 is ignored, not an error");
+  assert.equal("compact" in readConfig({ compact: true }), false);
   assert.throws(() => readConfig({ presets: "Early 05:45" }), /presets/);
   assert.throws(() => readConfig({ device_id: 5 }), /device_id/);
   assert.throws(() => readConfig(null));
@@ -812,6 +825,116 @@ test("test mode, lights of its own and lamps that do not answer are read", () =>
   assert.deepEqual(model({ scenario: "lamps", language: "nl" }).unavailableLights.map((light) => light.name), ["Slaapkamerlamp links", "Plafondlamp"]);
   assert.equal(entityName({ states: {} }, "light.bed_side"), "bed side");
   assert.equal(formatList(["A", "B", "C"], "nl"), "A, B en C");
+});
+
+test("the main switch is never the switch of skip_next, whatever the registry gives first", () => {
+  const hass = makeWorld().hass();
+  const ids = resolveEntities(hass, { device_id: DEVICE });
+  assert.equal(ids.main, IDS.main);
+  const entry = (id, key) => [id, { entity_id: id, device_id: "d1", platform: DOMAIN, translation_key: key }];
+  const dutch = { entities: Object.fromEntries([entry("switch.wekker_volgende_overslaan", "skip_next"), entry("switch.wekker", "enabled"),
+    entry("sensor.wekker_toestand", "status")]) };
+  assert.equal(resolveEntities(dutch, { device_id: "d1" }).main, "switch.wekker");
+  assert.equal(alarmCount(hass), 1);
+  hass.entities["sensor.other_next"] = { entity_id: "sensor.other_next", device_id: "other", platform: DOMAIN, translation_key: "next" };
+  assert.equal(alarmCount(hass), 2);
+});
+
+test("skipped_next is read while it lies ahead", () => {
+  const read = model({ scenario: "skipnext" });
+  assert.deepEqual(read.skippedNext, { date: "2026-12-04", wake: at(2026, 12, 4, 5, 15) });
+  assert.equal(read.rows[1].kind, "skipped", "the week crosses the date out");
+  assert.equal(read.nextDate, "2026-12-07", "the next wake-up is the one after");
+  assert.equal(model().skippedNext, null);
+  const world = makeWorld({ scenario: "skipnext" });
+  const hass = world.hass();
+  hass.states[IDS.next].attributes.skipped_next = { date: "2026-12-01", wake: null };
+  assert.equal(readModel(hass, resolveEntities(hass, { device_id: DEVICE }), NOW).skippedNext, null, "a date gone by is not shown");
+  hass.states[IDS.next].attributes.skipped_next = { date: "<b>", wake: "x" };
+  assert.equal(readModel(hass, resolveEntities(hass, { device_id: DEVICE }), NOW).skippedNext, null);
+});
+
+test("the one button skips, brings back or turns on, and is not there when it should not be", () => {
+  assert.deepEqual(quickAction(model()), { kind: "skip", date: "2026-12-03", wake: at(2026, 12, 3, 7, 15) });
+  assert.deepEqual(quickAction(model({ scenario: "skipnext" })), { kind: "undo", date: "2026-12-04", wake: at(2026, 12, 4, 5, 15) });
+  assert.deepEqual(quickAction(model({ scenario: "off" })), { kind: "on" });
+  assert.equal(quickAction(model({ scenario: "away" })), null, "in a vacation");
+  assert.equal(quickAction(model({ scenario: "ramping" })), null, "while the light comes on");
+  assert.equal(quickAction(model({ scenario: "snoozed" })), null);
+  assert.equal(quickAction(model(), { kid: true }), null, "in the child's card");
+  assert.equal(quickAction(model({ scenario: "unreachable" })), null);
+  // Today is past: the button is about tomorrow.
+  const later = makeWorld();
+  later.store.now = at(2026, 12, 3, 9, 0);
+  const laterHass = later.hass();
+  assert.deepEqual(quickAction(readModel(laterHass, resolveEntities(laterHass, { device_id: DEVICE }), later.now)),
+    { kind: "skip", date: "2026-12-04", wake: at(2026, 12, 4, 5, 15) });
+  // The calendar takes Monday out: the next wake-up the integration plans is what gets skipped.
+  const roster = model({ scenario: "roster" });
+  assert.deepEqual(quickAction(roster), { kind: "skip", date: "2026-12-04", wake: roster.next });
+  const none = makeWorld({ scenario: "plain" });
+  none.store.on = Object.fromEntries(DAYS.map((day) => [day, false]));
+  const hass = none.hass();
+  assert.equal(quickAction(readModel(hass, resolveEntities(hass, { device_id: DEVICE }), NOW)), null, "nothing to skip");
+});
+
+test("skip_next and unskip_next of the stand-in give the date back what it had", async () => {
+  const world = makeWorld();
+  const hass = world.hass();
+  await hass.callService(FIXTURE_DOMAIN, "skip_next", { device_id: DEVICE });
+  let read = readModel(world.hass(), resolveEntities(world.hass(), { device_id: DEVICE }), NOW);
+  assert.equal(read.skippedNext.date, "2026-12-03");
+  assert.equal(world.hass().states[IDS.skipNext].state, "on");
+  await hass.callService(FIXTURE_DOMAIN, "skip_next", { device_id: DEVICE });
+  read = readModel(world.hass(), resolveEntities(world.hass(), { device_id: DEVICE }), NOW);
+  assert.equal(read.skippedNext.date, "2026-12-03", "asked again it skips the same morning");
+  await hass.callService(FIXTURE_DOMAIN, "unskip_next", { device_id: DEVICE });
+  read = readModel(world.hass(), resolveEntities(world.hass(), { device_id: DEVICE }), NOW);
+  assert.equal(read.skippedNext, null);
+  assert.equal(read.rows[0].kind, "on");
+  const moved = makeWorld({ scenario: "skipnext" });
+  await moved.hass().callService(FIXTURE_DOMAIN, "unskip_next", { device_id: DEVICE });
+  const back = readModel(moved.hass(), resolveEntities(moved.hass(), { device_id: DEVICE }), NOW);
+  assert.deepEqual([back.rows[1].kind, back.rows[1].shift], ["on", -120], "the shift it had comes back");
+});
+
+test("a day held back by Not when or a light that was on is skipped, not an alarm", async () => {
+  assert.deepEqual(SKIP_REASONS, ["away", "calendar", "blocked", "light_on"]);
+  for (const [scenario, reason] of [["blocked", "blocked"], ["lighton", "light_on"]]) {
+    const read = model({ scenario });
+    assert.deepEqual([read.rows[0].kind, read.rows[0].reason], ["skipped", reason], scenario);
+    const schedule = await scheduleOf({ scenario });
+    assert.equal(schedule.get("2026-12-03").reason, reason);
+    const fromSchedule = weekPlan({ today: "2026-12-03", days: week(), schedule });
+    assert.deepEqual([fromSchedule[0].kind, fromSchedule[0].reason, fromSchedule[0].start], ["skipped", reason, 435]);
+  }
+  assert.equal(translate("nl", "tagBlocked"), "Tegengehouden");
+  assert.equal(translate("en", "skipLightOn"), "Skipped, a light was already on");
+});
+
+test("a sunrise in color goes from deep red by way of orange to warm white", () => {
+  assert.deepEqual(hsRgb([0, 100]), [255, 0, 0]);
+  assert.deepEqual(hsRgb([30, 85]), [255, 147, 38]);
+  assert.deepEqual(hsRgb([0, 0]), [255, 255, 255]);
+  const ramp = readRamp({ ramp_steps: [{ brightness: 1, kelvin: 2000, hs_color: [0, 100] }, { brightness: 30, kelvin: 2500, hs_color: null },
+    { brightness: 40, kelvin: 2500, hs_color: ["red", 1] }] });
+  assert.deepEqual(ramp.steps.map((step) => step.hs ?? null), [[0, 100], null, null]);
+  const channels = (color) => color.match(/\d+/g).slice(0, 3).map(Number);
+  const [r, g, b] = channels(stepColor(ramp.steps[0], 1, false));
+  assert.ok(r > 120 && g < 20 && b < 20, `deep red, not ${r} ${g} ${b}`);
+  const [first] = /rgb\([^)]*\)/.exec(rampGradient(model({ scenario: "colors" }).ramp.steps, true));
+  assert.ok(channels(first)[0] > 5 * channels(first)[1], first);
+  assert.equal(model({ scenario: "colorweek" }).sunriseColor, true);
+  assert.equal(model().sunriseColor, false);
+});
+
+test("words that start a line get a capital", () => {
+  assert.equal(capitalize("tomorrow"), "Tomorrow");
+  assert.equal(capitalize(translate("nl", "skipAsk", { when: "morgen" }), "nl"), "Morgen overslaan?");
+  assert.equal(capitalize(""), "");
+  assert.equal(formatWhen("2026-12-07", "2026-12-03", "nl", "brief"), "ma 7 dec");
+  assert.equal(formatWhen("2026-12-04", "2026-12-03", "nl", "brief"), "morgen");
+  assert.equal(formatDay("2026-12-03", "nl", "wd"), "do");
 });
 
 test("the name of the alarm is the device as the user named it", () => {
