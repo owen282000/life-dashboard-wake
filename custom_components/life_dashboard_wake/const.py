@@ -61,6 +61,8 @@ CONF_CALENDAR: Final = "calendar"
 CONF_CALENDAR_KEYWORD: Final = "calendar_keyword"
 # A timestamp sensor with the next alarm of a phone.
 CONF_PHONE_ALARM: Final = "phone_alarm"
+# Color lights go from deep red by way of orange to warm white in the first half.
+CONF_SUNRISE_COLOR: Final = "sunrise_color"
 
 # A step in the list of steps.
 STEP_BRIGHTNESS: Final = "brightness"
@@ -122,6 +124,7 @@ DEFAULT_OPTIONS: Final[dict[str, Any]] = {
     CONF_CALENDAR: None,
     CONF_CALENDAR_KEYWORD: "",
     CONF_PHONE_ALARM: None,
+    CONF_SUNRISE_COLOR: False,
 }
 
 # A new alarm: 07:00 every day, on from Monday to Friday.

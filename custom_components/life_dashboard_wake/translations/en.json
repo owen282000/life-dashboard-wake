@@ -103,6 +103,7 @@
             "name": "The lights",
             "description": "What the lights do during and after the build-up.",
             "data": {
+              "sunrise_color": "Sunrise colors",
               "transition": "Fade per step",
               "auto_off": "Lights off after",
               "end_state": "Set an end state before switching off",
@@ -112,6 +113,7 @@
               "control_lights": "Send the lights their steps"
             },
             "data_description": {
+              "sunrise_color": "Lights that can show a color go from deep red by way of orange to warm white in the first half, starting dim, and then follow the steps. Lights with only color temperature or only brightness stay as they are.",
               "transition": "Seconds a light takes to move to the next step.",
               "auto_off": "Minutes the lights stay on after the last step. 0 leaves them on.",
               "end_state": "Just before the lights go off they get the color and brightness below, so they come on warm the next time you switch them on.",

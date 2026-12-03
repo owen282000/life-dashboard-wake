@@ -8,11 +8,23 @@ from custom_components.life_dashboard_wake.const import (
     CONF_RAMP_MODE,
     CONF_STEP_INTERVAL,
     CONF_STEPS,
+    CONF_SUNRISE_COLOR,
     CONF_TRANSITION,
     DEFAULT_OPTIONS,
     RAMP_CURVE,
 )
-from custom_components.life_dashboard_wake.ramp import Step, build_ramp, light_data
+from custom_components.life_dashboard_wake.ramp import (
+    Step,
+    build_ramp,
+    light_data,
+    sunrise_brightness,
+    sunrise_color,
+)
+
+SUNRISE = {**DEFAULT_OPTIONS, CONF_SUNRISE_COLOR: True}
+RED = (0.0, 100.0)
+ORANGE = (22.0, 100.0)
+WARM_WHITE = (30.0, 85.0)
 
 
 def test_the_default_ramp_is_five_steps_over_eight_minutes() -> None:
@@ -122,3 +134,79 @@ def test_a_color_light_without_a_range_gets_the_color_temperature_as_asked() -> 
 def test_brightness_stays_between_one_and_a_hundred() -> None:
     assert light_data(0, 2200, None) == {"brightness_pct": 1}
     assert light_data(140, 2200, None) == {"brightness_pct": 100}
+
+
+def test_the_sunrise_goes_from_deep_red_by_way_of_orange_to_warm_white() -> None:
+    assert sunrise_color(0) == RED
+    assert sunrise_color(0.125) == (11.0, 100.0)
+    assert sunrise_color(0.25) == ORANGE
+    assert sunrise_color(0.375) == (26.0, 92.5)
+    assert sunrise_color(0.5) == WARM_WHITE
+    # Past the first half the steps have their color temperature only.
+    assert sunrise_color(0.51) is None
+    assert sunrise_color(1) is None
+
+
+def test_the_sunrise_of_the_default_steps() -> None:
+    ramp = build_ramp(SUNRISE)
+    assert ramp.steps == (
+        Step(5, 2200, RED),
+        Step(15, 2200, ORANGE),
+        Step(30, 2500, WARM_WHITE),
+        Step(50, 2800),
+        Step(70, 3000),
+    )
+    # Off by default.
+    assert all(step.hs_color is None for step in build_ramp(DEFAULT_OPTIONS).steps)
+
+
+def test_the_sunrise_of_the_default_curve() -> None:
+    ramp = build_ramp({**SUNRISE, CONF_RAMP_MODE: RAMP_CURVE})
+    colors = [step.hs_color for step in ramp.steps]
+    assert colors[0] == RED
+    assert colors[4] == ORANGE
+    assert colors[8] == WARM_WHITE
+    assert colors[9:] == [None] * 8
+    hues = [color[0] for color in colors[:9] if color]
+    assert hues == sorted(hues)
+    # The brightness is that of the curve: it starts low already.
+    assert [step.brightness for step in ramp.steps] == [
+        step.brightness
+        for step in build_ramp({**DEFAULT_OPTIONS, CONF_RAMP_MODE: RAMP_CURVE}).steps
+    ]
+
+
+def test_a_sunrise_never_starts_bright() -> None:
+    bright = [{"brightness": 60, "kelvin": 2700}, {"brightness": 60, "kelvin": 2700}] * 2
+    ramp = build_ramp({**SUNRISE, CONF_STEPS: bright + [{"brightness": 80, "kelvin": 3000}]})
+    # Five steps: the colored half rises from 5% and is held to what the steps ask.
+    assert [step.brightness for step in ramp.steps] == [5, 52, 60, 60, 80]
+    assert sunrise_brightness(60, 0) == 5
+    assert sunrise_brightness(2, 0) == 2
+    assert sunrise_brightness(100, 0.5) == 100
+
+
+def test_a_single_step_has_no_sunrise() -> None:
+    ramp = build_ramp({**SUNRISE, CONF_STEPS: [{"brightness": 60, "kelvin": 2700}]})
+    assert ramp.steps == (Step(60, 2700),)
+
+
+def test_a_color_light_gets_the_color_of_a_sunrise() -> None:
+    for mode in ("hs", "xy", "rgb", "rgbw", "rgbww"):
+        assert light_data(5, 2200, {"supported_color_modes": ["color_temp", mode]}, RED) == {
+            "brightness_pct": 5,
+            "hs_color": RED,
+        }
+
+
+def test_other_lights_leave_the_color_of_a_sunrise_out() -> None:
+    color_temp = {
+        "supported_color_modes": ["color_temp"],
+        "min_color_temp_kelvin": 2000,
+        "max_color_temp_kelvin": 6500,
+    }
+    assert light_data(5, 2200, color_temp, RED) == {"brightness_pct": 5, "color_temp_kelvin": 2200}
+    assert light_data(5, 2200, {"supported_color_modes": ["brightness"]}, RED) == {
+        "brightness_pct": 5
+    }
+    assert light_data(5, 2200, None, RED) == {"brightness_pct": 5}

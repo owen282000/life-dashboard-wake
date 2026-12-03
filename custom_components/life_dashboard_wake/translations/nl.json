@@ -103,6 +103,7 @@
             "name": "De lampen",
             "description": "Wat de lampen tijdens en na de opbouw doen.",
             "data": {
+              "sunrise_color": "Kleuren van een zonsopkomst",
               "transition": "Overgang per stap",
               "auto_off": "Lampen uit na",
               "end_state": "Eindstand zetten voor het uitgaan",
@@ -112,6 +113,7 @@
               "control_lights": "De lampen hun stappen sturen"
             },
             "data_description": {
+              "sunrise_color": "Lampen die kleur kunnen tonen gaan in de eerste helft van diep rood via oranje naar warm wit, beginnend met weinig licht, en volgen daarna de stappen. Lampen met alleen kleurtemperatuur of alleen helderheid blijven zoals ze zijn.",
               "transition": "Seconden dat een lamp erover doet om naar de volgende stap te gaan.",
               "auto_off": "Minuten dat de lampen na de laatste stap aan blijven. Bij 0 blijven ze aan.",
               "end_state": "Vlak voor de lampen uitgaan krijgen ze de kleur en helderheid hieronder, zodat ze warm aangaan als je ze de volgende keer aanzet.",

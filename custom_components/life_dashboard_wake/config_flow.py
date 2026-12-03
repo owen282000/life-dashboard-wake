@@ -76,6 +76,7 @@ from .const import (
     CONF_STEP_INTERVAL,
     CONF_STEPS,
     CONF_STOP_ON_LIGHT_OFF,
+    CONF_SUNRISE_COLOR,
     CONF_TRANSITION,
     DEFAULT_NAME,
     DEFAULT_OPTIONS,
@@ -192,6 +193,7 @@ def _init_schema(ask_presence_mode: bool) -> vol.Schema:
             vol.Required(SECTION_LIGHTS): section(
                 vol.Schema(
                     {
+                        vol.Required(CONF_SUNRISE_COLOR): BooleanSelector(),
                         vol.Required(CONF_TRANSITION): _number(0, 300, "s"),
                         vol.Required(CONF_AUTO_OFF): _number(0, 240, "min"),
                         vol.Required(CONF_END_STATE): BooleanSelector(),
@@ -231,6 +233,7 @@ _SECTIONS: dict[str, tuple[str, ...]] = {
     SECTION_CONDITIONS: (CONF_PRESENCE, CONF_PRESENCE_MODE, CONF_BLOCKERS, CONF_SKIP_IF_LIGHT_ON),
     SECTION_SOURCES: (CONF_PHONE_ALARM, CONF_CALENDAR, CONF_CALENDAR_KEYWORD),
     SECTION_LIGHTS: (
+        CONF_SUNRISE_COLOR,
         CONF_TRANSITION,
         CONF_AUTO_OFF,
         CONF_END_STATE,

@@ -78,6 +78,7 @@ from .const import (
     CONF_SKIP_IF_LIGHT_ON,
     CONF_SNOOZE,
     CONF_STOP_ON_LIGHT_OFF,
+    CONF_SUNRISE_COLOR,
     DEFAULT_OPTIONS,
     DOMAIN,
     END_STATE_DELAY,
@@ -162,6 +163,11 @@ def _parse(value: Any) -> datetime | None:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _hs(value: tuple[float, float] | None) -> list[float] | None:
+    """A color as the attributes and events show it."""
+    return list(value) if value is not None else None
 
 
 def settings_of(entry: ConfigEntry) -> dict[str, Any]:
@@ -474,6 +480,7 @@ class WakeAlarm:
             "step_count": len(self.ramp.steps),
             "brightness": None,
             "kelvin": None,
+            "hs_color": None,
             "ramp_start": None,
             "ramp_end": None,
             "ends_at": None,
@@ -499,6 +506,7 @@ class WakeAlarm:
             attributes["step"] = run.step + 1
             attributes["brightness"] = ramp.steps[run.step].brightness
             attributes["kelvin"] = ramp.steps[run.step].kelvin
+            attributes["hs_color"] = _hs(ramp.steps[run.step].hs_color)
         # When the lights go off, or nothing when they stay on.
         if (minutes := self._auto_off(run)) > 0:
             attributes["ends_at"] = _iso(ramp_end + timedelta(minutes=minutes))
@@ -512,8 +520,14 @@ class WakeAlarm:
             "ramp_lead_minutes": round(self.lead.total_seconds() / 60, 2),
             "hold_minutes": float(self.options[CONF_AUTO_OFF]),
             "ramp_steps": [
-                {"brightness": step.brightness, "kelvin": step.kelvin} for step in self.ramp.steps
+                {
+                    "brightness": step.brightness,
+                    "kelvin": step.kelvin,
+                    "hs_color": _hs(step.hs_color),
+                }
+                for step in self.ramp.steps
             ],
+            "sunrise_color": bool(self.options[CONF_SUNRISE_COLOR]),
         }
 
     @property
@@ -1047,7 +1061,11 @@ class WakeAlarm:
         if index > run.step:
             step = ramp.steps[index]
             self._apply(
-                step.brightness, step.kelvin, ramp.transition, self._mine(self._run_lights(run))
+                step.brightness,
+                step.kelvin,
+                ramp.transition,
+                self._mine(self._run_lights(run)),
+                hs_color=step.hs_color,
             )
             run.step = index
             self._fire(
@@ -1056,6 +1074,7 @@ class WakeAlarm:
                 step_count=len(ramp.steps),
                 brightness=step.brightness,
                 kelvin=step.kelvin,
+                hs_color=_hs(step.hs_color),
                 progress=round(index / ramp.last, 4) if ramp.last else 1.0,
             )
         if index < ramp.last:
@@ -1225,7 +1244,13 @@ class WakeAlarm:
         ramp = self._run_ramp(run)
         step = ramp.steps[max(0, min(run.step, ramp.last))]
         lights = [light for light in lights if light in self._run_lights(run)]
-        self._apply(step.brightness, step.kelvin, ramp.transition, self._mine(lights))
+        self._apply(
+            step.brightness,
+            step.kelvin,
+            ramp.transition,
+            self._mine(lights),
+            hs_color=step.hs_color,
+        )
 
     def _others(self) -> list[WakeAlarm]:
         """The other wake-up lights with lights on for a run."""
@@ -1268,11 +1293,19 @@ class WakeAlarm:
             found.append(entity_id)
         return found
 
-    def _apply(self, brightness: int, kelvin: int, transition: float, lights: list[str]) -> None:
-        """Send a brightness and a color temperature, to each light what it can take."""
+    def _apply(
+        self,
+        brightness: int,
+        kelvin: int,
+        transition: float,
+        lights: list[str],
+        *,
+        hs_color: tuple[float, float] | None = None,
+    ) -> None:
+        """Send a brightness with a color temperature or a color, as each light takes it."""
         for entity_id in lights:
             state = self.hass.states.get(entity_id)
-            data = light_data(brightness, kelvin, state.attributes if state else None)
+            data = light_data(brightness, kelvin, state.attributes if state else None, hs_color)
             self._queue(entity_id, SERVICE_TURN_ON, {**data, "transition": transition})
         self._flush()
 

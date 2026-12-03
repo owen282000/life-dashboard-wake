@@ -214,6 +214,7 @@ def _init_input(**changes: Any) -> dict[str, Any]:
         "ramp_timing": "start_at_wake_time",
         "dry_run": False,
         "skip_if_light_on": False,
+        "sunrise_color": False,
         "transition": 10,
         "auto_off": 40,
         "end_state": True,
@@ -569,3 +570,21 @@ async def test_an_entry_of_a_newer_version_is_refused(
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.MIGRATION_ERROR
+
+
+async def test_configure_the_sunrise_colors(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], _init_input(sunrise_color=True)
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"steps": DEFAULT_OPTIONS["steps"], "step_minutes": 2}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == {"sunrise_color": True}
+    assert entry.runtime_data.ramp.steps[0].hs_color == (0.0, 100.0)

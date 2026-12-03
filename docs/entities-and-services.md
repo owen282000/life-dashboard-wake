@@ -32,11 +32,11 @@ The entity ids are in English whatever language Home Assistant runs in; the name
 - `reason`, `presence_ok` (whether the wake-up would go right now), `dry_run` and `control_lights`.
 - `exceptions`: a list, each with a `date`, one of `time`, `shift_minutes` and `skip`, and `effective`: the wake time it really gives, or `null`.
 - `vacations`: a list of periods, each with a `start` and an `end` date, both included.
-- How the light comes on: `ramp_minutes`, `ramp_lead_minutes` (how long before the wake time the ramp starts), `hold_minutes` (0 when the lights stay on) and `ramp_steps`.
+- How the light comes on: `ramp_minutes`, `ramp_lead_minutes` (how long before the wake time the ramp starts), `hold_minutes` (0 when the lights stay on), `ramp_steps` and `sunrise_color`. Each step has `brightness`, `kelvin` and `hs_color`: hue and saturation for a color light during a [sunrise](settings.md#sunrise-colors), or `null`.
 
 `sensor.wake_today` has the same `source`, `reason`, `ramp_start` and `presence_ok`, for today. Its `source` is `away` or `calendar` when today was skipped for that reason.
 
-`sensor.wake_status` has `step`, `step_count`, `brightness`, `kelvin`, `ramp_start`, `ramp_end`, `ends_at` (when the lights go off, or when a snooze ends), `wake_time`, `reason`, `dry_run` and `unavailable_lights`: lights of this wake-up light that are unavailable or gone right now.
+`sensor.wake_status` has `step`, `step_count`, `brightness`, `kelvin`, `hs_color`, `ramp_start`, `ramp_end`, `ends_at` (when the lights go off, or when a snooze ends), `wake_time`, `reason`, `dry_run` and `unavailable_lights`: lights of this wake-up light that are unavailable or gone right now.
 
 ## Actions
 
@@ -109,7 +109,7 @@ A day that is skipped for another reason, such as the calendar, has a `skipped_r
 | Event | When |
 | --- | --- |
 | `life_dashboard_wake_started` | The ramp begins. `reason` is `schedule`, `shifted`, `phone` or `service`, `wake_time` the wake moment |
-| `life_dashboard_wake_step` | Each step: `step`, `step_count`, `brightness` in percent, `kelvin` and `progress` from 0 to 1 |
+| `life_dashboard_wake_step` | Each step: `step`, `step_count`, `brightness` in percent, `kelvin`, `hs_color` (the color of a sunrise, or `null`) and `progress` from 0 to 1 |
 | `life_dashboard_wake_snoozed` | A snooze begins |
 | `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `light_off`, `disabled` when the main switch went off, or `options` when saving the options ended it |
 | `life_dashboard_wake_finished` | The wake-up ran to its end. `reason` is `auto_off`, or `ramp_done` when the lights stay on |

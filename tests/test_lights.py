@@ -13,6 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.life_dashboard_wake.const import (
     CONF_CONTROL_LIGHTS,
+    CONF_SUNRISE_COLOR,
     DOMAIN,
     EVENT_STARTED,
     EVENT_STEP,
@@ -373,3 +374,49 @@ async def test_the_auto_off_with_every_light_off_already_sends_nothing(
     assert status_of(hass) == "scheduled"
     assert len(light_calls["on"]) == count
     assert not light_calls["off"]
+
+
+async def test_color_lights_get_a_sunrise_and_the_others_their_steps(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(BEFORE)
+    color = {**COLOR_TEMP_LIGHT, "supported_color_modes": ["color_temp", "xy"]}
+    await setup_wake(
+        options={CONF_SUNRISE_COLOR: True},
+        lights={
+            LEFT: color,
+            RIGHT: COLOR_TEMP_LIGHT,
+            "light.plain": {"supported_color_modes": ["brightness"]},
+        },
+    )
+    steps = async_capture_events(hass, EVENT_STEP)
+    await move_to(WAKE)
+    by_light = {tuple(call.data["entity_id"]): sent(call) for call in light_calls["on"]}
+    assert by_light[(LEFT,)] == {
+        "entity_id": [LEFT],
+        "brightness_pct": 5,
+        "hs_color": (0.0, 100.0),
+        "transition": 10,
+    }
+    assert by_light[(RIGHT,)]["color_temp_kelvin"] == 2200
+    assert by_light[("light.plain",)] == {
+        "entity_id": ["light.plain"],
+        "brightness_pct": 5,
+        "transition": 10,
+    }
+    assert steps[0].data["hs_color"] == [0.0, 100.0]
+    status = hass.states.get(STATUS)
+    assert status is not None
+    assert status.attributes["hs_color"] == [0.0, 100.0]
+    next_wake = hass.states.get("sensor.wake_next")
+    assert next_wake is not None
+    assert next_wake.attributes["sunrise_color"] is True
+    assert next_wake.attributes["ramp_steps"][1]["hs_color"] == [22.0, 100.0]
+
+    # Past the first half the color light gets the color temperature again.
+    light_calls["on"].clear()
+    await move_to(WAKE + minutes(6))
+    left = [sent(call) for call in light_calls["on"] if LEFT in call.data["entity_id"]]
+    assert left[-1]["color_temp_kelvin"] == 2800
+    assert "hs_color" not in left[-1]
+    assert steps[-1].data["hs_color"] is None

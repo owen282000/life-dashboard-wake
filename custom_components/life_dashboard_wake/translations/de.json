@@ -103,6 +103,7 @@
             "name": "Die Lampen",
             "description": "Was die Lampen während und nach dem Aufbau tun.",
             "data": {
+              "sunrise_color": "Farben eines Sonnenaufgangs",
               "transition": "Übergang pro Schritt",
               "auto_off": "Lampen aus nach",
               "end_state": "Endzustand vor dem Ausschalten setzen",
@@ -112,6 +113,7 @@
               "control_lights": "Den Lampen ihre Schritte senden"
             },
             "data_description": {
+              "sunrise_color": "Lampen, die Farbe zeigen können, gehen in der ersten Hälfte von tiefem Rot über Orange zu warmem Weiß, gedämpft beginnend, und folgen danach den Schritten. Lampen mit nur Farbtemperatur oder nur Helligkeit bleiben, wie sie sind.",
               "transition": "Sekunden, die eine Lampe braucht, um zum nächsten Schritt zu wechseln.",
               "auto_off": "Minuten, die die Lampen nach dem letzten Schritt an bleiben. Bei 0 bleiben sie an.",
               "end_state": "Kurz bevor die Lampen ausgehen, bekommen sie die Farbe und Helligkeit unten, damit sie beim nächsten Einschalten warm angehen.",

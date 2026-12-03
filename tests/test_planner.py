@@ -85,11 +85,11 @@ async def test_the_entities_of_a_new_wake_up_light(
     assert attribute(hass, NEXT, "ramp_lead_minutes") == 0
     assert attribute(hass, NEXT, "hold_minutes") == 40
     assert attribute(hass, NEXT, "ramp_steps") == [
-        {"brightness": 5, "kelvin": 2200},
-        {"brightness": 15, "kelvin": 2200},
-        {"brightness": 30, "kelvin": 2500},
-        {"brightness": 50, "kelvin": 2800},
-        {"brightness": 70, "kelvin": 3000},
+        {"brightness": 5, "kelvin": 2200, "hs_color": None},
+        {"brightness": 15, "kelvin": 2200, "hs_color": None},
+        {"brightness": 30, "kelvin": 2500, "hs_color": None},
+        {"brightness": 50, "kelvin": 2800, "hs_color": None},
+        {"brightness": 70, "kelvin": 3000, "hs_color": None},
     ]
     # Today's wake time stays, also after it has passed.
     assert state(hass, TODAY) == "2026-12-03T06:00:00+00:00"

@@ -6,6 +6,7 @@ Everything you can set on a wake-up light, from adding it to removing it. The ti
 - [Configure](#configure)
   - [How the light builds up](#how-the-light-builds-up)
   - [Color temperature](#color-temperature)
+  - [Sunrise colors](#sunrise-colors)
   - [When it does not go](#when-it-does-not-go)
   - [Phone and calendar](#phone-and-calendar)
   - [The lights](#the-lights)
@@ -45,6 +46,22 @@ Color temperature is in kelvin: the lower, the warmer. 2200 K is the orange of a
 
 Each light stays within what it can do: a bulb that goes down to 2700 K gets 2700 K for a step at 2200 K. A light without color temperature only gets the brightness.
 
+### Sunrise colors
+
+**Sunrise colors** under **The lights** is off by default. Switch it on and lights that can show a color (hs, xy or rgb) go from deep red by way of orange to warm white over the first half of the steps, and follow the color temperature of the steps after that. Lights with only color temperature or only brightness get the steps as before.
+
+With the default five steps:
+
+| Step | Brightness | A color light gets | Other lights get |
+| --- | --- | --- | --- |
+| 1 | 5% | Deep red | 2200 K |
+| 2 | 15% | Orange | 2200 K |
+| 3 | 30% | Warm white | 2500 K |
+| 4 | 50% | 2800 K | 2800 K |
+| 5 | 70% | 3000 K | 3000 K |
+
+The brightness and the color go out in one command, so a light does not flash its last color first. A sunrise always starts dim: in the colored half the brightness is at most 5% at the first step, rising evenly to 100% at the end of that half, and never more than the step asks for. Steps that start at 60% begin at 5% red. A ramp of one step has no sunrise.
+
 ### When it does not go
 
 Leave all of this empty to wake up on every day the schedule says. Each of these is checked at the moment the ramp would start, and a morning it holds back fires `life_dashboard_wake_skipped` with the reason in brackets.
@@ -74,6 +91,7 @@ What the lights do during and after the ramp.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Sunrise colors | Off | Color lights go from deep red by way of orange to warm white in the first half, see [above](#sunrise-colors) |
 | Fade per step | 10 seconds | How long a light takes to move to the next step, so the steps don't jump |
 | Lights off after | 40 minutes | How long the lights stay on after the last step. 0 leaves them on |
 | Set an end state before switching off | On, 2200 K at 40% | Just before the lights go off they get this color temperature and brightness, so they come on warm the next time you switch them on |
