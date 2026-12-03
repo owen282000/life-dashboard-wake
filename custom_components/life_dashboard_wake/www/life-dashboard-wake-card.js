@@ -2686,7 +2686,7 @@ const STYLE = `${TOKENS}
     .quick { flex: 1 1 100%; max-width: none; }
     .p.words, .s { white-space: normal; }
     .p.words { line-height: 1.25; }
-    .days { grid-template-columns: repeat(auto-fill, minmax(2.9em, 1fr)); row-gap: 6px; }
+    .days { grid-template-columns: repeat(auto-fill, minmax(2.7em, 1fr)); row-gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { .sum { transition: none; } }
 `;
