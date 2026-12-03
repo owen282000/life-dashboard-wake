@@ -8,7 +8,10 @@ import pytest
 from custom_components.life_dashboard_wake.schedule import (
     DayException,
     DaySetting,
+    Outside,
     Schedule,
+    dates,
+    effective_time,
     localize,
     next_plan,
     resolve_day,
@@ -102,7 +105,7 @@ def test_an_exception_with_another_time() -> None:
     schedule = Schedule.default()
     schedule.exceptions[THURSDAY] = DayException(time=time(9, 30))
     plan = resolve_day(schedule, THURSDAY, AMSTERDAM, NO_LEAD)
-    assert plan.source == "shifted"
+    assert plan.source == "exception"
     assert plan.reason == "shifted"
     assert plan.wake == utc("2026-12-03 08:30")
     assert plan.shift_minutes == 150
@@ -112,6 +115,8 @@ def test_another_time_counts_on_a_day_that_is_off() -> None:
     schedule = Schedule.default()
     schedule.exceptions[SATURDAY] = DayException(time=time(10, 0))
     plan = resolve_day(schedule, SATURDAY, AMSTERDAM, NO_LEAD)
+    assert plan.source == "once"
+    assert plan.reason == "shifted"
     assert plan.wake == utc("2026-12-05 09:00")
     assert plan.shift_minutes is None
 
@@ -120,7 +125,7 @@ def test_an_exception_with_a_shift() -> None:
     schedule = Schedule.default()
     schedule.exceptions[THURSDAY] = DayException(shift=-120)
     plan = resolve_day(schedule, THURSDAY, AMSTERDAM, NO_LEAD)
-    assert plan.source == "shifted"
+    assert plan.source == "shift"
     assert plan.wake == utc("2026-12-03 04:00")
     assert plan.shift_minutes == -120
 
@@ -154,7 +159,8 @@ def test_a_skipped_day() -> None:
     schedule = Schedule.default()
     schedule.exceptions[THURSDAY] = DayException(skip=True)
     plan = resolve_day(schedule, THURSDAY, AMSTERDAM, NO_LEAD)
-    assert plan.source == "skipped"
+    # The day differs from the schedule by an exception, and has no wake moment.
+    assert plan.source == "exception"
     assert plan.wake is None
 
 
@@ -168,7 +174,7 @@ def test_skipping_a_day_that_is_off_leaves_it_off() -> None:
 
 def test_a_vacation_covers_both_ends_and_goes_before_exceptions() -> None:
     schedule = Schedule.default()
-    schedule.vacation = (THURSDAY, FRIDAY)
+    schedule.add_vacation(THURSDAY, FRIDAY)
     schedule.exceptions[FRIDAY] = DayException(time=time(9, 0))
     assert resolve_day(schedule, THURSDAY, AMSTERDAM, NO_LEAD).source == "vacation"
     assert resolve_day(schedule, FRIDAY, AMSTERDAM, NO_LEAD).source == "vacation"
@@ -198,7 +204,7 @@ def test_next_plan_skips_days_that_are_off_skipped_or_vacation() -> None:
     schedule.exceptions[MONDAY] = DayException(skip=True)
     skipped = next_plan(schedule, now, AMSTERDAM, NO_LEAD)
     assert skipped is not None and skipped.day == date(2026, 12, 8)
-    schedule.vacation = (date(2026, 12, 9), date(2026, 12, 23))
+    schedule.add_vacation(date(2026, 12, 9), date(2026, 12, 23))
     schedule.exceptions[date(2026, 12, 8)] = DayException(skip=True)
     after = next_plan(schedule, now, AMSTERDAM, NO_LEAD)
     assert after is not None and after.day == date(2026, 12, 24)
@@ -235,10 +241,17 @@ def test_prune_drops_what_lies_before_today() -> None:
     schedule = Schedule.default()
     schedule.exceptions[date(2026, 12, 2)] = DayException(skip=True)
     schedule.exceptions[THURSDAY] = DayException(skip=True)
-    schedule.vacation = (date(2026, 11, 20), date(2026, 12, 2))
-    assert schedule.prune(THURSDAY)
+    schedule.add_vacation(date(2026, 11, 20), date(2026, 11, 25))
+    schedule.add_vacation(date(2026, 11, 27), date(2026, 12, 2))
+    schedule.add_vacation(date(2026, 12, 3), date(2026, 12, 3))
+    assert schedule.prune(date(2026, 12, 3))
     assert list(schedule.exceptions) == [THURSDAY]
-    assert schedule.vacation is None
+    # The one that ends yesterday touched today's, so they were one and stay.
+    assert schedule.vacations == [(date(2026, 11, 27), date(2026, 12, 3))]
+    schedule.remove_vacation()
+    schedule.add_vacation(date(2026, 11, 20), date(2026, 12, 2))
+    assert schedule.prune(THURSDAY)
+    assert schedule.vacations == []
     assert not schedule.prune(THURSDAY)
 
 
@@ -249,16 +262,143 @@ def test_the_stored_form_reads_back() -> None:
     schedule.exceptions[THURSDAY] = DayException(time=time(6, 15))
     schedule.exceptions[FRIDAY] = DayException(shift=-90)
     schedule.exceptions[MONDAY] = DayException(skip=True)
-    schedule.vacation = (date(2026, 12, 9), date(2026, 12, 23))
+    schedule.add_vacation(date(2026, 12, 9), date(2026, 12, 23))
+    schedule.add_vacation(date(2027, 2, 15), date(2027, 2, 19))
     stored = schedule.as_dict()
     assert stored["exceptions"] == {
         "2026-12-03": {"time": "06:15:00"},
         "2026-12-04": {"shift_minutes": -90},
         "2026-12-07": {"skip": True},
     }
-    assert stored["vacation"] == {"start": "2026-12-09", "end": "2026-12-23"}
+    assert stored["vacations"] == [
+        {"start": "2026-12-09", "end": "2026-12-23"},
+        {"start": "2027-02-15", "end": "2027-02-19"},
+    ]
     assert Schedule.from_dict(stored) == schedule
 
 
 def test_an_empty_store_gives_the_default_schedule() -> None:
     assert Schedule.from_dict({}) == Schedule.default()
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        None,
+        "nonsense",
+        {"days": "nonsense", "exceptions": [], "vacations": {}},
+        {"days": {"9": {"time": "08:00:00"}}, "exceptions": None, "vacations": None},
+    ],
+)
+def test_a_store_that_cannot_be_read_gives_the_default_schedule(stored: object) -> None:
+    assert Schedule.from_dict(stored) == Schedule.default()
+
+
+def test_a_damaged_part_costs_only_that_part() -> None:
+    schedule = Schedule.from_dict(
+        {
+            "enabled": True,
+            "days": {"0": {"time": "06:45:30"}, "1": {"time": "late"}, "x": {}},
+            "exceptions": {"2026-12-04": {"skip": True}, "someday": {"skip": True}},
+            "vacations": [
+                {"start": "2026-12-20", "end": "2026-12-27"},
+                {"start": "2026-12-28"},
+                "nonsense",
+            ],
+        }
+    )
+    # A time is a minute on the clock.
+    assert schedule.days[0] == DaySetting(time(6, 45), True)
+    assert schedule.days[1] == Schedule.default().days[1]
+    assert schedule.exceptions == {FRIDAY: DayException(skip=True)}
+    assert schedule.vacations == [(date(2026, 12, 20), date(2026, 12, 27))]
+
+
+def test_vacations_merge_when_they_overlap_or_touch() -> None:
+    schedule = Schedule.default()
+    schedule.add_vacation(date(2026, 12, 20), date(2026, 12, 27))
+    schedule.add_vacation(date(2027, 1, 10), date(2027, 1, 12))
+    # Given back to front, and overlapping the first.
+    schedule.add_vacation(date(2026, 12, 30), date(2026, 12, 25))
+    assert schedule.vacations == [
+        (date(2026, 12, 20), date(2026, 12, 30)),
+        (date(2027, 1, 10), date(2027, 1, 12)),
+    ]
+    # The day after the end touches it.
+    schedule.add_vacation(date(2026, 12, 31), date(2027, 1, 9))
+    assert schedule.vacations == [(date(2026, 12, 20), date(2027, 1, 12))]
+
+
+def test_a_vacation_is_removed_by_a_date_in_it() -> None:
+    schedule = Schedule.default()
+    schedule.add_vacation(date(2026, 12, 20), date(2026, 12, 27))
+    schedule.add_vacation(date(2027, 2, 15), date(2027, 2, 19))
+    assert not schedule.remove_vacation(date(2027, 1, 1))
+    assert schedule.remove_vacation(date(2027, 2, 19))
+    assert schedule.vacations == [(date(2026, 12, 20), date(2026, 12, 27))]
+    assert schedule.remove_vacation()
+    assert schedule.vacations == []
+
+
+def test_effective_time_of_each_kind_of_exception() -> None:
+    on = DaySetting(time(7, 0), True)
+    off = DaySetting(time(7, 0), False)
+    assert effective_time(on, DayException(skip=True)) is None
+    assert effective_time(on, DayException(time=time(9, 15))) == time(9, 15)
+    assert effective_time(off, DayException(time=time(9, 15))) == time(9, 15)
+    assert effective_time(on, DayException(shift=-30)) == time(6, 30)
+    assert effective_time(on, DayException(shift=-600)) == time(0, 0)
+    assert effective_time(off, DayException(shift=30)) is None
+
+
+def test_dates_holds_both_ends() -> None:
+    assert dates(THURSDAY, THURSDAY) == [THURSDAY]
+    assert dates(THURSDAY, SATURDAY) == [THURSDAY, FRIDAY, SATURDAY]
+
+
+def test_the_phone_sets_the_wake_time_of_its_date() -> None:
+    schedule = Schedule.default()
+    # 06:40:30 on Friday, Amsterdam time: it goes at 06:40.
+    phone = Outside(phone=utc("2026-12-04 05:40:30"))
+    plan = resolve_day(schedule, FRIDAY, AMSTERDAM, timedelta(minutes=8), phone)
+    assert plan.source == "phone"
+    assert plan.reason == "phone"
+    assert plan.wake == utc("2026-12-04 05:40")
+    assert plan.start == utc("2026-12-04 05:32")
+    # Other dates keep the schedule.
+    assert resolve_day(schedule, THURSDAY, AMSTERDAM, NO_LEAD, phone).source == "schedule"
+    # On a day that is off, the phone still wakes.
+    weekend = Outside(phone=utc("2026-12-05 08:00"))
+    assert resolve_day(schedule, SATURDAY, AMSTERDAM, NO_LEAD, weekend).source == "phone"
+    # An exception and a vacation go first.
+    schedule.exceptions[FRIDAY] = DayException(time=time(9, 0))
+    assert resolve_day(schedule, FRIDAY, AMSTERDAM, NO_LEAD, phone).source == "exception"
+    schedule.add_vacation(FRIDAY, FRIDAY)
+    assert resolve_day(schedule, FRIDAY, AMSTERDAM, NO_LEAD, phone).source == "vacation"
+
+
+def test_the_calendar_skips_a_day_that_would_wake() -> None:
+    schedule = Schedule.default()
+    outside = Outside(calendar=frozenset({FRIDAY, SATURDAY}))
+    plan = resolve_day(schedule, FRIDAY, AMSTERDAM, NO_LEAD, outside)
+    assert plan.source == "calendar"
+    assert plan.wake is None and plan.start is None
+    assert plan.skipped_wake == plan.skipped_start == utc("2026-12-04 06:00")
+    # A day that is off stays off.
+    assert resolve_day(schedule, SATURDAY, AMSTERDAM, NO_LEAD, outside).source == "off"
+    now = utc("2026-12-03 12:00")
+    following = next_plan(schedule, now, AMSTERDAM, NO_LEAD, outside=outside)
+    assert following is not None and following.day == MONDAY
+    # For the timer the skip counts, so it can be told when it falls.
+    timer = next_plan(schedule, now, AMSTERDAM, NO_LEAD, outside=outside, with_skips=True)
+    assert timer is not None and timer.day == FRIDAY and timer.source == "calendar"
+
+
+def test_a_time_set_for_the_date_goes_before_the_calendar() -> None:
+    schedule = Schedule.default()
+    outside = Outside(calendar=frozenset({FRIDAY, MONDAY}))
+    schedule.exceptions[FRIDAY] = DayException(time=time(7, 0))
+    schedule.exceptions[MONDAY] = DayException(shift=30)
+    assert resolve_day(schedule, FRIDAY, AMSTERDAM, NO_LEAD, outside).source == "exception"
+    # A shift moves the time of the schedule, which the calendar still skips.
+    assert resolve_day(schedule, MONDAY, AMSTERDAM, NO_LEAD, outside).source == "calendar"

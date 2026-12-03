@@ -114,6 +114,9 @@
     },
     "clear_vacation": {
       "service": "mdi:calendar-check"
+    },
+    "get_schedule": {
+      "service": "mdi:calendar-clock"
     }
   }
 }

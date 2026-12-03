@@ -76,7 +76,10 @@ async def test_the_entities_of_a_new_wake_up_light(
     assert attribute(hass, NEXT, "reason") == "schedule"
     assert attribute(hass, NEXT, "presence_ok") is True
     assert attribute(hass, NEXT, "exceptions") == []
-    assert attribute(hass, NEXT, "vacation") is None
+    assert attribute(hass, NEXT, "vacations") == []
+    assert attribute(hass, NEXT, "source") == "schedule"
+    assert attribute(hass, NEXT, "dry_run") is False
+    assert attribute(hass, NEXT, "control_lights") is True
     # How the light comes on, for the card.
     assert attribute(hass, NEXT, "ramp_minutes") == 8
     assert attribute(hass, NEXT, "ramp_lead_minutes") == 0
@@ -114,7 +117,7 @@ async def test_it_starts_at_the_wake_time_of_the_day(
     }
     assert state(hass, STATUS) == "ramping"
     assert len(started) == 1
-    assert started[0].data["config_entry_id"] == entry.entry_id
+    assert started[0].data["entry_id"] == entry.entry_id
     assert started[0].data["name"] == "Wake"
     assert started[0].data["reason"] == "schedule"
     assert started[0].data["wake_time"] == "2026-12-04T06:00:00+00:00"
@@ -212,8 +215,10 @@ async def test_midnight_moves_today_on(
     await setup_wake()
     await call(hass, "set_exception", date="2026-12-04", skip=True)
     assert state(hass, TODAY) == "unknown"
-    assert attribute(hass, TODAY, "source") == "skipped"
-    assert attribute(hass, NEXT, "exceptions") == [{"date": "2026-12-04", "skip": True}]
+    assert attribute(hass, TODAY, "source") == "exception"
+    assert attribute(hass, NEXT, "exceptions") == [
+        {"date": "2026-12-04", "skip": True, "effective": None}
+    ]
 
     await move_to(local("2026-12-05 00:00:00"))
     assert state(hass, TODAY) == "unknown"
@@ -281,7 +286,10 @@ async def test_an_exception_with_another_time(
     assert state(hass, NEXT) == "2026-12-04T08:00:00+00:00"
     assert attribute(hass, NEXT, "reason") == "shifted"
     assert attribute(hass, NEXT, "shift_minutes") == 120
-    assert attribute(hass, NEXT, "exceptions") == [{"date": "2026-12-04", "time": "09:00"}]
+    assert attribute(hass, NEXT, "source") == "exception"
+    assert attribute(hass, NEXT, "exceptions") == [
+        {"date": "2026-12-04", "time": "09:00", "effective": "09:00"}
+    ]
 
     started = async_capture_events(hass, EVENT_STARTED)
     await move_to(local("2026-12-04 07:00:00"))
@@ -299,9 +307,10 @@ async def test_an_exception_with_a_shift(hass: HomeAssistant, freezer, setup_wak
     assert state(hass, NEXT) == "2026-12-04T04:00:00+00:00"
     assert attribute(hass, NEXT, "reason") == "shifted"
     assert attribute(hass, NEXT, "shift_minutes") == -120
+    assert attribute(hass, NEXT, "source") == "shift"
     assert attribute(hass, NEXT, "exceptions") == [
-        {"date": "2026-12-04", "shift_minutes": -120},
-        {"date": "2026-12-08", "time": "06:30"},
+        {"date": "2026-12-04", "shift_minutes": -120, "effective": "05:00"},
+        {"date": "2026-12-08", "time": "06:30", "effective": "06:30"},
     ]
 
 
@@ -343,7 +352,7 @@ async def test_a_vacation(
     freezer.move_to(local("2026-12-03 18:00:00"))
     await setup_wake()
     await call(hass, "set_vacation", start="2026-12-09", end="2026-12-23")
-    assert attribute(hass, NEXT, "vacation") == {"start": "2026-12-09", "end": "2026-12-23"}
+    assert attribute(hass, NEXT, "vacations") == [{"start": "2026-12-09", "end": "2026-12-23"}]
     # Before the vacation the schedule still counts.
     assert state(hass, NEXT) == "2026-12-04T06:00:00+00:00"
     assert state(hass, STATUS) == "scheduled"
@@ -363,7 +372,7 @@ async def test_a_vacation(
     await call(hass, "clear_vacation")
     assert state(hass, STATUS) == "scheduled"
     assert state(hass, NEXT) == "2026-12-10T06:00:00+00:00"
-    assert attribute(hass, NEXT, "vacation") is None
+    assert attribute(hass, NEXT, "vacations") == []
 
 
 async def test_a_vacation_ends_by_itself(
@@ -374,7 +383,7 @@ async def test_a_vacation_ends_by_itself(
     await call(hass, "set_vacation", start="2026-12-03", end="2026-12-04")
     assert state(hass, STATUS) == "vacation"
     await move_to(local("2026-12-05 00:00:00"))
-    assert attribute(hass, NEXT, "vacation") is None
+    assert attribute(hass, NEXT, "vacations") == []
     assert state(hass, STATUS) == "scheduled"
 
 

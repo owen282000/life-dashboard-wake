@@ -3,78 +3,163 @@
     "step": {
       "user": {
         "title": "Lampenwekker toevoegen",
-        "description": "De lampen gaan langzaam aan op de wektijd van de dag. De tijden, de dagen en de opbouw stel je hierna in.",
+        "description": "Lampen die langzaam aangaan, van warm en zacht naar helder. De wekker staat meteen aan, maandag tot en met vrijdag om 07:00. De tijden en dagen pas je aan op de kaart of op de apparaatpagina, en hoe het licht opbouwt onder Configureren.",
         "data": {
           "name": "Naam",
           "lights": "Lampen",
-          "presence": "Alleen bij aanwezigheid",
+          "presence": "Alleen bij aanwezigheid"
+        },
+        "data_description": {
+          "name": "Hoe deze wekker heet. De entiteiten krijgen er hun naam van, dus sensor.slaapkamer_next voor Slaapkamer.",
+          "lights": "De lampen die aangaan. Een lamp zonder kleurtemperatuur krijgt alleen een helderheid.",
+          "presence": "Een persoon, een device tracker, een zone of een binaire sensor zoals een bedsensor. De wekker gaat alleen als die thuis of aan zijn op het moment dat hij begint. Laat leeg om altijd te gaan."
+        }
+      },
+      "presence_mode": {
+        "title": "Wie er moet zijn",
+        "description": "Je koos meer dan één persoon of sensor. Is één van hen genoeg, of moeten ze er allemaal zijn?",
+        "data": {
           "presence_mode": "Wie er moet zijn"
         },
         "data_description": {
-          "name": "Hoe deze wekker heet. De entiteiten krijgen er hun naam van.",
-          "lights": "De lampen die aangaan. Een lamp zonder kleurtemperatuur krijgt alleen een helderheid.",
-          "presence": "Een persoon, een device tracker, een zone of een binaire sensor zoals een bedsensor. De wekker gaat alleen als die thuis of aan zijn op het moment dat hij begint. Laat leeg om altijd te gaan.",
-          "presence_mode": "Telt als je hierboven meer dan één kiest."
+          "presence_mode": "Iemand van deze: de wekker gaat als er minstens één thuis is. Allemaal: alleen als iedereen er is."
+        }
+      },
+      "shared_lights": {
+        "title": "Een lamp wordt gedeeld",
+        "description": "{lights} hoort al bij {wakes}. Dat kan: de wekker die het eerst begint stuurt de lamp, de andere laat hem tot dan met rust. Verstuur om door te gaan, of ga terug en kies andere lampen."
+      },
+      "reconfigure": {
+        "title": "Naam en lampen",
+        "description": "Een nieuwe naam laat de entity-id's zoals ze zijn, zodat automatiseringen en de kaart blijven werken.",
+        "data": {
+          "name": "Naam",
+          "lights": "Lampen"
+        },
+        "data_description": {
+          "name": "Hoe deze wekker heet. De entiteiten krijgen er hun naam van, dus sensor.slaapkamer_next voor Slaapkamer.",
+          "lights": "De lampen die aangaan. Een lamp zonder kleurtemperatuur krijgt alleen een helderheid."
         }
       }
     },
     "error": {
       "name_required": "Geef de wekker een naam.",
       "lights_required": "Kies minstens één lamp.",
-      "name_exists": "Er is al een wekker met deze naam."
+      "name_exists": "Er is al een wekker met deze naam, of met een naam die alleen verschilt in hoofdletters, spaties of accenten."
+    },
+    "abort": {
+      "reconfigure_successful": "De wekker is aangepast."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Lampenwekker",
-        "description": "De lampen, aanwezigheid en wat er rond de opbouw gebeurt. De opbouw zelf staat op de volgende pagina.",
+        "description": "De lampen en hoe ze opbouwen. De rest is hieronder ingeklapt en werkt voor de meeste mensen zoals hij is. De stappen zelf staan op de volgende pagina.",
         "data": {
           "lights": "Lampen",
-          "presence": "Alleen bij aanwezigheid",
-          "presence_mode": "Wie er moet zijn",
-          "ramp_mode": "Opbouw",
-          "ramp_timing": "Wanneer de opbouw begint",
-          "transition": "Overgang per stap",
-          "auto_off": "Lampen uit na",
-          "end_state": "Eindstand zetten voor het uitgaan",
-          "end_kelvin": "Kleurtemperatuur van de eindstand",
-          "end_brightness": "Helderheid van de eindstand",
-          "stop_on_light_off": "Een lamp uitzetten zet de wekker af",
-          "snooze": "Snooze",
-          "after_snooze": "Na een snooze",
+          "ramp_mode": "Hoe het licht opbouwt",
+          "ramp_timing": "Wanneer het begint",
           "dry_run": "Proefstand"
         },
         "data_description": {
           "lights": "De lampen die aangaan. Een lamp zonder kleurtemperatuur krijgt alleen een helderheid.",
-          "presence": "Een persoon, een device tracker, een zone of een binaire sensor zoals een bedsensor. De wekker gaat alleen als die thuis of aan zijn op het moment dat hij begint. Laat leeg om altijd te gaan.",
-          "presence_mode": "Telt als je hierboven meer dan één kiest.",
-          "ramp_mode": "Treden is een lijst van helderheid en kleurtemperatuur die je zelf invult. Een curve loopt gelijkmatig van een begin naar een eind.",
-          "ramp_timing": "Op de wektijd beginnen de lampen op hun zachtst. Klaar op de wektijd begint eerder, zodat de lampen dan op hun helderst zijn.",
-          "transition": "Hoe lang een lamp erover doet om naar de volgende stap te gaan.",
-          "auto_off": "Minuten dat de lampen na de laatste stap aan blijven. Bij 0 blijven ze aan.",
-          "end_state": "Vlak voor de lampen uitgaan krijgen ze deze kleurtemperatuur en helderheid, zodat ze warm aangaan als je ze de volgende keer aanzet.",
-          "stop_on_light_off": "Zet je een van de lampen uit terwijl de wekker loopt, dan stopt hij en gaan ze allemaal uit.",
-          "snooze": "Hoe lang een snooze duurt.",
-          "after_snooze": "Opnieuw opbouwen vanaf de eerste stap in de helft van de tijd, of meteen terug naar waar de lampen stonden.",
-          "dry_run": "Alles loopt, de timers, de status en de events, maar de lampen worden niet aangestuurd. Om het te proberen naast wat je nu gebruikt."
+          "ramp_mode": "Stappen: een korte lijst van helderheid en kleurtemperatuur die je zelf invult. Curve: het licht loopt gelijkmatig van een begin naar een eind.",
+          "ramp_timing": "Op de wektijd: de lampen beginnen dan op hun zachtst. Klaar op de wektijd: ze beginnen eerder en zijn dan op hun helderst.",
+          "dry_run": "De lampen blijven uit, zo kun je eerst zien of de tijden kloppen. Al het andere loopt: de status, de kaart en de events."
+        },
+        "sections": {
+          "conditions": {
+            "name": "Wanneer hij niet gaat",
+            "description": "Laat dit allemaal leeg om te wekken op elke dag die het schema zegt.",
+            "data": {
+              "presence": "Alleen bij aanwezigheid",
+              "presence_mode": "Wie er moet zijn",
+              "blockers": "Niet als",
+              "skip_if_light_on": "Niet als er al een lamp aan is"
+            },
+            "data_description": {
+              "presence": "Een persoon, een device tracker, een zone of een binaire sensor zoals een bedsensor. De wekker gaat alleen als die thuis of aan zijn op het moment dat hij begint. Laat leeg om altijd te gaan.",
+              "presence_mode": "Iemand van deze: één thuis is genoeg. Allemaal: iedereen moet er zijn.",
+              "blockers": "Entiteiten die de wekker tegenhouden zolang ze aan of thuis zijn, bijvoorbeeld een input boolean Vrije dag of iemand die nachtdienst heeft.",
+              "skip_if_light_on": "Is een van de lampen aan bij de start, dan ben je al op en gaat de wekker niet."
+            }
+          },
+          "sources": {
+            "name": "Telefoon en agenda",
+            "description": "Waar de wektijd behalve het schema vandaan kan komen.",
+            "data": {
+              "phone_alarm": "De wekker van een telefoon volgen",
+              "calendar": "Dagen met een afspraak overslaan",
+              "calendar_keyword": "Woord in de afspraak"
+            },
+            "data_description": {
+              "phone_alarm": "De sensor Volgende wekker van de Home Assistant-app. Op de datum van die wekker volgen de lampen hem; op andere dagen telt het schema.",
+              "calendar": "Een agenda met vrije dagen of diensten. Een dag met een passende afspraak krijgt geen wekker.",
+              "calendar_keyword": "Alleen afspraken met dit woord in de titel tellen, bijvoorbeeld Vrij of Nacht. Laat leeg om elke afspraak van een hele dag te laten tellen."
+            }
+          },
+          "light_behavior": {
+            "name": "De lampen",
+            "description": "Wat de lampen tijdens en na de opbouw doen.",
+            "data": {
+              "transition": "Overgang per stap",
+              "auto_off": "Lampen uit na",
+              "end_state": "Eindstand zetten voor het uitgaan",
+              "end_kelvin": "Kleurtemperatuur van de eindstand",
+              "end_brightness": "Helderheid van de eindstand",
+              "stop_on_light_off": "Een lamp uitzetten zet de wekker af",
+              "control_lights": "De lampen hun stappen sturen"
+            },
+            "data_description": {
+              "transition": "Seconden dat een lamp erover doet om naar de volgende stap te gaan.",
+              "auto_off": "Minuten dat de lampen na de laatste stap aan blijven. Bij 0 blijven ze aan.",
+              "end_state": "Vlak voor de lampen uitgaan krijgen ze de kleur en helderheid hieronder, zodat ze warm aangaan als je ze de volgende keer aanzet.",
+              "end_kelvin": "In kelvin: 2200 K is warm kaarslicht, 4000 K is wit.",
+              "end_brightness": "In procenten.",
+              "stop_on_light_off": "Zet je een van de lampen uit terwijl de wekker loopt, dan stopt hij en gaan ze allemaal uit.",
+              "control_lights": "Zet dit uit om de lampen zelf te sturen, bijvoorbeeld een kleurlamp, een scène of de rolluiken, met een automatisering op de events. De status en de events blijven."
+            }
+          },
+          "snoozing": {
+            "name": "Snooze",
+            "description": "Wat Snooze op de kaart of de snooze-actie doet.",
+            "data": {
+              "snooze": "Duur van een snooze",
+              "after_snooze": "Na een snooze"
+            },
+            "data_description": {
+              "snooze": "Minuten dat de lampen uit blijven.",
+              "after_snooze": "Opnieuw opbouwen vanaf de eerste stap in de helft van de tijd, of meteen terug naar waar de lampen stonden."
+            }
+          }
+        }
+      },
+      "presence_mode": {
+        "title": "Wie er moet zijn",
+        "description": "Je koos meer dan één persoon of sensor. Is één van hen genoeg, of moeten ze er allemaal zijn?",
+        "data": {
+          "presence_mode": "Wie er moet zijn"
+        },
+        "data_description": {
+          "presence_mode": "Iemand van deze: de wekker gaat als er minstens één thuis is. Allemaal: alleen als iedereen er is."
         }
       },
       "steps": {
-        "title": "Treden",
-        "description": "De treden van de opbouw, van de eerste tot de laatste.",
+        "title": "Stappen",
+        "description": "De stappen van de eerste tot de laatste. Zoals opgeslagen: {count} stappen, {duration} minuten van de eerste stap tot de laatste. Kelvin is de kleur van het licht: 2200 K is warm kaarslicht, 4000 K is wit.",
         "data": {
-          "steps": "Treden",
-          "step_minutes": "Tijd tussen de treden"
+          "steps": "Stappen",
+          "step_minutes": "Tijd tussen de stappen"
         },
         "data_description": {
-          "steps": "Elke trede is een helderheid in procenten en een kleurtemperatuur in kelvin.",
-          "step_minutes": "De opbouw duurt zo lang maal het aantal treden min één."
+          "steps": "Elke stap is een helderheid in procenten en een kleurtemperatuur in kelvin, bijvoorbeeld 5% bij 2200 K.",
+          "step_minutes": "Minuten van de ene stap tot de volgende."
         }
       },
       "curve": {
         "title": "Curve",
-        "description": "De lampen lopen gelijkmatig van het begin naar het eind.",
+        "description": "De lampen lopen gelijkmatig van het begin naar het eind. Zoals opgeslagen: {count} stappen in {duration} minuten. 2200 K is warm kaarslicht, 4000 K is wit.",
         "data": {
           "curve_start_brightness": "Helderheid aan het begin",
           "curve_start_kelvin": "Kleurtemperatuur aan het begin",
@@ -84,14 +169,18 @@
           "curve_interval": "Tijd tussen de stappen"
         },
         "data_description": {
-          "curve_duration": "Hoe lang de opbouw duurt van begin tot eind.",
-          "curve_interval": "Hoe vaak de lampen een nieuwe waarde krijgen. Korter is vloeiender en stuurt meer commando's."
+          "curve_start_brightness": "Hoe helder de eerste stap is, in procenten.",
+          "curve_start_kelvin": "De kleur van de eerste stap. Laag is warm: 2200 K is kaarslicht.",
+          "curve_end_brightness": "Hoe helder de laatste stap is, in procenten.",
+          "curve_end_kelvin": "De kleur van de laatste stap. 3000 K is warm wit, 4000 K is wit.",
+          "curve_duration": "Minuten van de eerste stap tot de laatste.",
+          "curve_interval": "Seconden tussen twee stappen. Korter is vloeiender en stuurt meer commando's."
         }
       }
     },
     "error": {
       "lights_required": "Kies minstens één lamp.",
-      "invalid_steps": "Geef minstens één trede, elk met een helderheid van 1 tot 100 en een kleurtemperatuur van 1000 tot 10000 K."
+      "invalid_steps": "Geef minstens één stap, elk met een helderheid van 1 tot 100% en een kleurtemperatuur van 1000 tot 10000 K."
     }
   },
   "entity": {
@@ -170,7 +259,7 @@
     },
     "ramp_mode": {
       "options": {
-        "steps": "Treden",
+        "steps": "Stappen",
         "curve": "Curve"
       }
     },
@@ -200,17 +289,29 @@
   "services": {
     "start": {
       "name": "Starten",
-      "description": "Begint de wekker nu, wat het schema, aanwezigheid en de hoofdschakelaar ook zeggen. Ook een manier om je instellingen te proberen.",
+      "description": "Start de wekker nu, wat het schema, de aanwezigheid en de hoofdschakelaar ook zeggen. Ook een manier om je instellingen te proberen. Antwoordt met started, en een reden als hij niet startte.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
           "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Minuten van de eerste stap tot de laatste, alleen voor deze keer."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Andere lampen, alleen voor deze keer."
+        },
+        "auto_off": {
+          "name": "Lampen uit na",
+          "description": "Minuten dat de lampen na de laatste stap aan blijven, alleen voor deze keer. Bij 0 blijven ze aan."
         }
       }
     },
     "stop": {
-      "name": "Afzetten",
-      "description": "Zet een wekker die loopt af: de lampen krijgen hun eindstand en gaan uit. Doet niets als er geen wekker loopt.",
+      "name": "Stoppen",
+      "description": "Beëindigt een wekker die loopt: de lampen krijgen hun eindstand en gaan uit. Doet niets als er geen wekker loopt. Antwoordt met stopped.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -220,21 +321,21 @@
     },
     "snooze": {
       "name": "Snooze",
-      "description": "Zet de lampen uit en brengt ze na de snooze terug, opnieuw opgebouwd in de helft van de tijd of meteen terug naar waar ze stonden, zoals ingesteld onder Configureren. Doet niets als er geen wekker loopt.",
+      "description": "Zet de lampen uit en laat ze na de snooze terugkomen, opnieuw opbouwend in de helft van de tijd of meteen terug naar waar ze stonden, zoals ingesteld onder Configureren. Doet niets als er geen wekker loopt. Antwoordt met snoozed.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
           "description": "Welke wekker. Niet nodig met één wekker of met een doel."
         },
-        "minutes": {
-          "name": "Minuten",
-          "description": "Hoe lang de snooze duurt. De duur uit Configureren als je het leeg laat."
+        "duration": {
+          "name": "Duur",
+          "description": "Hoeveel minuten de snooze duurt. De duur onder Configureren als je dit leeg laat."
         }
       }
     },
     "set_exception": {
       "name": "Uitzondering instellen",
-      "description": "Maakt een datum anders dan het schema: een andere tijd, een verschuiving of geen wekker. Geef precies één van tijd, verschuiving en overslaan. Vervangt een eerdere uitzondering voor die datum.",
+      "description": "Maakt een datum, of een reeks data, anders dan het schema: een andere tijd, een verschuiving of geen wekker. Geef precies één van tijd, verschuiving en overslaan. Vervangt een eerdere uitzondering voor die data.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -242,11 +343,15 @@
         },
         "date": {
           "name": "Datum",
-          "description": "De datum waarvoor de uitzondering geldt. Vandaag of later."
+          "description": "De datum waar de uitzondering voor is. Vandaag of later."
+        },
+        "end_date": {
+          "name": "Tot en met",
+          "description": "De laatste datum van een reeks. Laat leeg voor één datum."
         },
         "time": {
           "name": "Tijd",
-          "description": "De wektijd voor die datum. Werkt ook op een dag die uit staat."
+          "description": "De wektijd voor die datum. Op een dag die uit staat is dit een eenmalige wekker."
         },
         "shift_minutes": {
           "name": "Verschuiving",
@@ -260,7 +365,7 @@
     },
     "clear_exception": {
       "name": "Uitzondering wissen",
-      "description": "Zet een datum terug op het schema.",
+      "description": "Zet een datum, of een reeks data, terug op het schema.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -268,13 +373,17 @@
         },
         "date": {
           "name": "Datum",
-          "description": "De datum die terug moet naar het schema."
+          "description": "De datum die terug op het schema gaat."
+        },
+        "end_date": {
+          "name": "Tot en met",
+          "description": "De laatste datum van een reeks. Laat leeg voor één datum."
         }
       }
     },
     "set_vacation": {
-      "name": "Vakantie instellen",
-      "description": "Geen wekker van een datum tot en met een andere. Vervangt een eerdere vakantie en gaat voor uitzonderingen in die periode.",
+      "name": "Vakantie toevoegen",
+      "description": "Geen wekker van een datum tot en met een andere. Komt naast andere vakanties, en een die overlapt of aansluit wordt er één mee. Een vakantie gaat voor uitzonderingen.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -292,11 +401,29 @@
     },
     "clear_vacation": {
       "name": "Vakantie wissen",
-      "description": "Beëindigt de vakantie, zodat het schema weer geldt.",
+      "description": "Beëindigt een vakantie, zodat het schema weer telt.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
           "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        },
+        "start": {
+          "name": "Datum in de vakantie",
+          "description": "Een datum in de vakantie die moet stoppen. Laat leeg om ze allemaal te beëindigen."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Schema ophalen",
+      "description": "Antwoordt met de komende dagen vanaf vandaag: het wekmoment, het begin van de opbouw, waar het vandaan komt en waarom een dag wordt overgeslagen.",
+      "fields": {
+        "config_entry": {
+          "name": "Lampenwekker",
+          "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        },
+        "days": {
+          "name": "Dagen",
+          "description": "Hoeveel dagen, van 1 tot 31."
         }
       }
     }
@@ -315,7 +442,20 @@
       "message": "Die datum is voorbij."
     },
     "end_before_start": {
-      "message": "De datum Tot en met ligt voor de datum Van."
+      "message": "De datum Tot en met ligt voor de eerste datum."
+    },
+    "range_too_long": {
+      "message": "Een reeks data kan hoogstens {days} dagen lang zijn."
+    }
+  },
+  "issues": {
+    "missing_lights": {
+      "title": "{name}: een lamp is weg",
+      "description": "{lights} bestaat niet meer in Home Assistant, dus die gaat niet aan op de wektijd. Kies andere lampen voor {name} met Opnieuw configureren op de integratiepagina. Deze melding verdwijnt vanzelf als de lamp terug is."
+    },
+    "unavailable_lights": {
+      "title": "{name}: een lamp is niet bereikbaar",
+      "description": "{lights} is al meer dan een uur niet beschikbaar en gaat daardoor misschien niet aan op de wektijd. Kijk of hij stroom en verbinding heeft. Zodra hij tijdens de wekker terug is, krijgt hij de stap waar hij moet zijn. Deze melding verdwijnt vanzelf."
     }
   }
 }

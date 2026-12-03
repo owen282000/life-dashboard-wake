@@ -48,8 +48,8 @@ class MasterSwitch(WakeEntity, SwitchEntity):
         self.alarm.set_enabled(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the wake-up light off."""
-        self.alarm.set_enabled(False)
+        """Turn the wake-up light off, and end a wake-up that is going."""
+        self.alarm.set_enabled(False, context=self._context)
 
 
 class DaySwitch(WakeEntity, SwitchEntity):

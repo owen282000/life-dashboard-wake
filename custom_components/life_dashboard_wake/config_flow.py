@@ -1,20 +1,26 @@
 """Config flow for Life Dashboard Wake.
 
-Adding a wake-up light asks for a name, the lights, and optionally who or what has to
-be there for it to go. Everything about the ramp is an option with a sensible default:
-five steps from warm and dim to bright, starting at the wake time.
+Adding a wake-up light asks for a name, the lights, and optionally who has to be
+there; who of them counts is only asked when there is more than one. Everything about
+the ramp is an option with a sensible default: five steps from warm and dim to bright,
+starting at the wake time. Reconfigure changes the name and the lights.
 
-Configure has two pages. The first holds the lights, presence and the behavior around
-the ramp; the second the ramp itself, as a list of steps or as a curve, depending on
-the choice on the first. Saving reloads the wake-up light, which plans again.
+Configure has two pages. The first holds the lights and the way the light builds up at
+the top, and the rest in sections that start folded: when the wake-up does not go,
+where the wake time can come from besides the schedule, what the lights do, and the
+snooze. The second page is the build-up itself, as a list of steps or as a curve.
+Saving reloads the wake-up light, which plans again. Only what differs from the
+defaults is stored, so a better default later reaches everyone who never changed it.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
@@ -22,6 +28,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -36,12 +43,18 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+from homeassistant.util import slugify
 
+from .alarm import settings_of
 from .const import (
     AFTER_SNOOZE_RAMP,
     AFTER_SNOOZE_RESTORE,
     CONF_AFTER_SNOOZE,
     CONF_AUTO_OFF,
+    CONF_BLOCKERS,
+    CONF_CALENDAR,
+    CONF_CALENDAR_KEYWORD,
+    CONF_CONTROL_LIGHTS,
     CONF_CURVE_DURATION,
     CONF_CURVE_END_BRIGHTNESS,
     CONF_CURVE_END_KELVIN,
@@ -53,10 +66,12 @@ from .const import (
     CONF_END_KELVIN,
     CONF_END_STATE,
     CONF_LIGHTS,
+    CONF_PHONE_ALARM,
     CONF_PRESENCE,
     CONF_PRESENCE_MODE,
     CONF_RAMP_MODE,
     CONF_RAMP_TIMING,
+    CONF_SKIP_IF_LIGHT_ON,
     CONF_SNOOZE,
     CONF_STEP_INTERVAL,
     CONF_STEPS,
@@ -74,9 +89,16 @@ from .const import (
     TIMING_FINISH,
     TIMING_START,
 )
+from .ramp import build_ramp
 
 # The interval between steps is kept in seconds and asked in minutes.
 CONF_STEP_MINUTES = "step_minutes"
+
+# The folded sections of the first page of Configure.
+SECTION_CONDITIONS = "conditions"
+SECTION_SOURCES = "sources"
+SECTION_LIGHTS = "light_behavior"
+SECTION_SNOOZE = "snoozing"
 
 MIN_KELVIN = 1000
 MAX_KELVIN = 10000
@@ -87,6 +109,21 @@ _PRESENCE = EntitySelector(
         domain=["person", "device_tracker", "zone", "binary_sensor"], multiple=True
     )
 )
+_BLOCKERS = EntitySelector(
+    EntitySelectorConfig(
+        domain=[
+            "binary_sensor",
+            "input_boolean",
+            "switch",
+            "person",
+            "device_tracker",
+            "group",
+        ],
+        multiple=True,
+    )
+)
+_CALENDAR = EntitySelector(EntitySelectorConfig(domain="calendar"))
+_PHONE_ALARM = EntitySelector(EntitySelectorConfig(domain="sensor", device_class="timestamp"))
 
 
 def _select(key: str, options: list[str]) -> SelectSelector:
@@ -112,30 +149,98 @@ USER_SCHEMA = vol.Schema(
         vol.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(),
         vol.Required(CONF_LIGHTS): _LIGHTS,
         vol.Optional(CONF_PRESENCE): _PRESENCE,
-        vol.Required(CONF_PRESENCE_MODE, default=PRESENCE_ANY): _PRESENCE_MODE,
     }
 )
 
-INIT_SCHEMA = vol.Schema(
+RECONFIGURE_SCHEMA = vol.Schema(
     {
+        vol.Required(CONF_NAME): TextSelector(),
         vol.Required(CONF_LIGHTS): _LIGHTS,
-        vol.Optional(CONF_PRESENCE): _PRESENCE,
-        vol.Required(CONF_PRESENCE_MODE): _PRESENCE_MODE,
-        vol.Required(CONF_RAMP_MODE): _select(CONF_RAMP_MODE, [RAMP_STEPS, RAMP_CURVE]),
-        vol.Required(CONF_RAMP_TIMING): _select(CONF_RAMP_TIMING, [TIMING_START, TIMING_FINISH]),
-        vol.Required(CONF_TRANSITION): _number(0, 300, "s"),
-        vol.Required(CONF_AUTO_OFF): _number(0, 240, "min"),
-        vol.Required(CONF_END_STATE): BooleanSelector(),
-        vol.Required(CONF_END_KELVIN): _KELVIN,
-        vol.Required(CONF_END_BRIGHTNESS): _BRIGHTNESS,
-        vol.Required(CONF_STOP_ON_LIGHT_OFF): BooleanSelector(),
-        vol.Required(CONF_SNOOZE): _number(1, 120, "min"),
-        vol.Required(CONF_AFTER_SNOOZE): _select(
-            CONF_AFTER_SNOOZE, [AFTER_SNOOZE_RAMP, AFTER_SNOOZE_RESTORE]
-        ),
-        vol.Required(CONF_DRY_RUN): BooleanSelector(),
     }
 )
+
+PRESENCE_MODE_SCHEMA = vol.Schema({vol.Required(CONF_PRESENCE_MODE): _PRESENCE_MODE})
+
+
+def _init_schema(ask_presence_mode: bool) -> vol.Schema:
+    """The first page of Configure. Who has to be there only counts with two or more."""
+    conditions: dict[vol.Marker, Any] = {vol.Optional(CONF_PRESENCE): _PRESENCE}
+    if ask_presence_mode:
+        conditions[vol.Required(CONF_PRESENCE_MODE)] = _PRESENCE_MODE
+    conditions[vol.Optional(CONF_BLOCKERS)] = _BLOCKERS
+    conditions[vol.Required(CONF_SKIP_IF_LIGHT_ON)] = BooleanSelector()
+    folded = {"collapsed": True}
+    return vol.Schema(
+        {
+            vol.Required(CONF_LIGHTS): _LIGHTS,
+            vol.Required(CONF_RAMP_MODE): _select(CONF_RAMP_MODE, [RAMP_STEPS, RAMP_CURVE]),
+            vol.Required(CONF_RAMP_TIMING): _select(
+                CONF_RAMP_TIMING, [TIMING_START, TIMING_FINISH]
+            ),
+            vol.Required(CONF_DRY_RUN): BooleanSelector(),
+            vol.Required(SECTION_CONDITIONS): section(vol.Schema(conditions), folded),
+            vol.Required(SECTION_SOURCES): section(
+                vol.Schema(
+                    {
+                        vol.Optional(CONF_PHONE_ALARM): _PHONE_ALARM,
+                        vol.Optional(CONF_CALENDAR): _CALENDAR,
+                        vol.Optional(CONF_CALENDAR_KEYWORD): TextSelector(),
+                    }
+                ),
+                folded,
+            ),
+            vol.Required(SECTION_LIGHTS): section(
+                vol.Schema(
+                    {
+                        vol.Required(CONF_TRANSITION): _number(0, 300, "s"),
+                        vol.Required(CONF_AUTO_OFF): _number(0, 240, "min"),
+                        vol.Required(CONF_END_STATE): BooleanSelector(),
+                        vol.Required(CONF_END_KELVIN): _KELVIN,
+                        vol.Required(CONF_END_BRIGHTNESS): _BRIGHTNESS,
+                        vol.Required(CONF_STOP_ON_LIGHT_OFF): BooleanSelector(),
+                        vol.Required(CONF_CONTROL_LIGHTS): BooleanSelector(),
+                    }
+                ),
+                folded,
+            ),
+            vol.Required(SECTION_SNOOZE): section(
+                vol.Schema(
+                    {
+                        vol.Required(CONF_SNOOZE): _number(1, 120, "min"),
+                        vol.Required(CONF_AFTER_SNOOZE): _select(
+                            CONF_AFTER_SNOOZE, [AFTER_SNOOZE_RAMP, AFTER_SNOOZE_RESTORE]
+                        ),
+                    }
+                ),
+                folded,
+            ),
+        }
+    )
+
+
+# Fields that may be left empty, and what an emptied one becomes: the input leaves it
+# out, and it has to win over what was there.
+_EMPTIED: dict[str, Any] = {
+    CONF_PRESENCE: [],
+    CONF_BLOCKERS: [],
+    CONF_PHONE_ALARM: None,
+    CONF_CALENDAR: None,
+    CONF_CALENDAR_KEYWORD: "",
+}
+_SECTIONS: dict[str, tuple[str, ...]] = {
+    SECTION_CONDITIONS: (CONF_PRESENCE, CONF_PRESENCE_MODE, CONF_BLOCKERS, CONF_SKIP_IF_LIGHT_ON),
+    SECTION_SOURCES: (CONF_PHONE_ALARM, CONF_CALENDAR, CONF_CALENDAR_KEYWORD),
+    SECTION_LIGHTS: (
+        CONF_TRANSITION,
+        CONF_AUTO_OFF,
+        CONF_END_STATE,
+        CONF_END_KELVIN,
+        CONF_END_BRIGHTNESS,
+        CONF_STOP_ON_LIGHT_OFF,
+        CONF_CONTROL_LIGHTS,
+    ),
+    SECTION_SNOOZE: (CONF_SNOOZE, CONF_AFTER_SNOOZE),
+}
 
 # The fields of a step take their selector as a plain dict: the object selector
 # validates each field from its config, and only reads that form.
@@ -182,6 +287,7 @@ _INTEGERS = (
     CONF_END_KELVIN,
     CONF_END_BRIGHTNESS,
     CONF_SNOOZE,
+    CONF_TRANSITION,
     CONF_CURVE_START_BRIGHTNESS,
     CONF_CURVE_START_KELVIN,
     CONF_CURVE_END_BRIGHTNESS,
@@ -191,9 +297,11 @@ _INTEGERS = (
 )
 
 
-def _whole(values: dict[str, Any]) -> dict[str, Any]:
+def _whole(values: Mapping[str, Any]) -> dict[str, Any]:
     return {
-        key: int(value) if key in _INTEGERS and float(value).is_integer() else value
+        key: int(value)
+        if key in _INTEGERS and isinstance(value, float) and value.is_integer()
+        else value
         for key, value in values.items()
     }
 
@@ -217,10 +325,33 @@ def clean_steps(value: Any) -> list[dict[str, int]] | None:
     return steps
 
 
+def only_changes(entry: ConfigEntry, settings: Mapping[str, Any]) -> dict[str, Any]:
+    """The options that differ from the defaults and from what was set when adding."""
+    base = {**DEFAULT_OPTIONS, **entry.data}
+    return {key: value for key, value in settings.items() if base.get(key, ...) != value}
+
+
+def _slug(name: str) -> str:
+    """The part of the entity ids that comes from a name."""
+    return slugify(name) or DOMAIN
+
+
+def _minutes(value: float) -> str:
+    """Minutes as the descriptions show them: whole when they are, else one decimal."""
+    return str(int(value)) if float(value).is_integer() else f"{value:.1f}"
+
+
 class WakeConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add a wake-up light."""
+    """Add a wake-up light, or change its name and lights."""
 
     VERSION = 1
+    MINOR_VERSION = 2
+
+    def __init__(self) -> None:
+        """Start with nothing chosen."""
+        self._data: dict[str, Any] = {}
+        self._title = ""
+        self._finish: Callable[[], ConfigFlowResult] | None = None
 
     @staticmethod
     @callback
@@ -228,30 +359,129 @@ class WakeConfigFlow(ConfigFlow, domain=DOMAIN):
         """Create the options flow."""
         return WakeOptionsFlow()
 
+    def _check(self, name: str, lights: list[str], own: str | None) -> dict[str, str]:
+        """Errors for a name and lights; `own` is the entry being changed, if any."""
+        if not name:
+            return {CONF_NAME: "name_required"}
+        if not lights:
+            return {CONF_LIGHTS: "lights_required"}
+        # Two names that make the same entity ids would leave the second with ids
+        # that end in _2, which nothing expects.
+        if any(
+            _slug(entry.title) == _slug(name)
+            for entry in self._async_current_entries(include_ignore=False)
+            if entry.entry_id != own
+        ):
+            return {CONF_NAME: "name_exists"}
+        return {}
+
+    def _shared(self, lights: list[str], own: str | None) -> tuple[list[str], list[str]]:
+        """The lights another wake-up light has too, and the names of those."""
+        shared: list[str] = []
+        names: list[str] = []
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry.entry_id == own:
+                continue
+            both = [light for light in lights if light in (settings_of(entry)[CONF_LIGHTS] or [])]
+            if both:
+                shared += [light for light in both if light not in shared]
+                names.append(entry.title)
+        return shared, names
+
+    async def _async_next(
+        self, lights: list[str], own: str | None, finish: Callable[[], ConfigFlowResult]
+    ) -> ConfigFlowResult:
+        """Finish, by way of a warning when a light already belongs to another."""
+        self._finish = finish
+        shared, _names = self._shared(lights, own)
+        if shared:
+            return await self.async_step_shared_lights()
+        return finish()
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the name, the lights and presence."""
         errors: dict[str, str] = {}
         if user_input is not None:
             name = user_input[CONF_NAME].strip()
-            if not name:
-                errors[CONF_NAME] = "name_required"
-            elif not user_input.get(CONF_LIGHTS):
-                errors[CONF_LIGHTS] = "lights_required"
-            elif any(entry.title == name for entry in self._async_current_entries()):
-                errors[CONF_NAME] = "name_exists"
-            else:
-                return self.async_create_entry(
-                    title=name,
-                    data={
-                        CONF_LIGHTS: user_input[CONF_LIGHTS],
-                        CONF_PRESENCE: user_input.get(CONF_PRESENCE, []),
-                        CONF_PRESENCE_MODE: user_input[CONF_PRESENCE_MODE],
-                    },
-                )
+            lights = user_input.get(CONF_LIGHTS) or []
+            if not (errors := self._check(name, lights, None)):
+                self._title = name
+                self._data = {
+                    CONF_LIGHTS: lights,
+                    CONF_PRESENCE: user_input.get(CONF_PRESENCE) or [],
+                    CONF_PRESENCE_MODE: PRESENCE_ANY,
+                }
+                if len(self._data[CONF_PRESENCE]) > 1:
+                    return await self.async_step_presence_mode()
+                return await self._async_next(lights, None, self._create)
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input or {}),
             errors=errors,
+        )
+
+    async def async_step_presence_mode(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Who of them has to be there, asked only when more than one was chosen."""
+        if user_input is not None:
+            self._data[CONF_PRESENCE_MODE] = user_input[CONF_PRESENCE_MODE]
+            return await self._async_next(self._data[CONF_LIGHTS], None, self._create)
+        return self.async_show_form(
+            step_id="presence_mode",
+            data_schema=self.add_suggested_values_to_schema(
+                PRESENCE_MODE_SCHEMA, {CONF_PRESENCE_MODE: PRESENCE_ANY}
+            ),
+        )
+
+    async def async_step_shared_lights(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Say that a light already belongs to another wake-up light, and go on."""
+        assert self._finish is not None
+        if user_input is not None:
+            return self._finish()
+        shared, names = self._shared(self._data[CONF_LIGHTS], self._reconfiguring())
+        return self.async_show_form(
+            step_id="shared_lights",
+            data_schema=vol.Schema({}),
+            description_placeholders={"lights": ", ".join(shared), "wakes": ", ".join(names)},
+        )
+
+    def _reconfiguring(self) -> str | None:
+        return self._reconfigure_entry_id if self.source == SOURCE_RECONFIGURE else None
+
+    def _create(self) -> ConfigFlowResult:
+        return self.async_create_entry(title=self._title, data=self._data)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the name and the lights."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = user_input[CONF_NAME].strip()
+            lights = user_input.get(CONF_LIGHTS) or []
+            if not (errors := self._check(name, lights, entry.entry_id)):
+                self._title = name
+                self._data = {**entry.data, CONF_LIGHTS: lights}
+                return await self._async_next(lights, entry.entry_id, self._update)
+        current = {CONF_NAME: entry.title, CONF_LIGHTS: settings_of(entry)[CONF_LIGHTS]}
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                RECONFIGURE_SCHEMA, user_input or current
+            ),
+            errors=errors,
+        )
+
+    def _update(self) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        # The lights chosen here win over lights chosen under Configure.
+        options = {key: value for key, value in entry.options.items() if key != CONF_LIGHTS}
+        return self.async_update_reload_and_abort(
+            entry, title=self._title, data=self._data, options=options
         )
 
 
@@ -263,32 +493,73 @@ class WakeOptionsFlow(OptionsFlowWithReload):
         self._options: dict[str, Any] = {}
 
     def _current(self) -> dict[str, Any]:
-        return {**DEFAULT_OPTIONS, **self.config_entry.data, **self.config_entry.options}
+        return settings_of(self.config_entry)
+
+    def _suggested(self) -> dict[str, Any]:
+        """The current settings in the shape of the first page, sections and all."""
+        current = self._current()
+        suggested: dict[str, Any] = {key: current[key] for key in current}
+        for name, keys in _SECTIONS.items():
+            suggested[name] = {key: current[key] for key in keys if current[key] is not None}
+        return suggested
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """The lights, presence and the behavior around the ramp."""
+        """The lights, the build-up and, folded, everything around it."""
         errors: dict[str, str] = {}
+        ask_presence_mode = len(self._current()[CONF_PRESENCE] or []) > 1
         if user_input is not None:
             if not user_input.get(CONF_LIGHTS):
                 errors[CONF_LIGHTS] = "lights_required"
             else:
+                flat = {key: value for key, value in user_input.items() if key not in _SECTIONS}
+                for name in _SECTIONS:
+                    flat.update(user_input.get(name) or {})
                 self._options = {
                     **self._current(),
-                    **_whole(user_input),
-                    # An emptied field is left out of the input, and has to win
-                    # over what was chosen when the wake-up light was added.
-                    CONF_PRESENCE: user_input.get(CONF_PRESENCE, []),
+                    **_EMPTIED,
+                    **_whole(flat),
+                    CONF_CALENDAR_KEYWORD: str(flat.get(CONF_CALENDAR_KEYWORD) or "").strip(),
                 }
-                if self._options[CONF_RAMP_MODE] == RAMP_CURVE:
-                    return await self.async_step_curve()
-                return await self.async_step_steps()
+                if len(self._options[CONF_PRESENCE]) > 1 and CONF_PRESENCE_MODE not in flat:
+                    return await self.async_step_presence_mode()
+                return await self._async_step_ramp()
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                INIT_SCHEMA, user_input or self._current()
+                _init_schema(ask_presence_mode), user_input or self._suggested()
             ),
             errors=errors,
         )
+
+    async def async_step_presence_mode(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Who of them has to be there, now that there is more than one."""
+        if user_input is not None:
+            self._options[CONF_PRESENCE_MODE] = user_input[CONF_PRESENCE_MODE]
+            return await self._async_step_ramp()
+        return self.async_show_form(
+            step_id="presence_mode",
+            data_schema=self.add_suggested_values_to_schema(
+                PRESENCE_MODE_SCHEMA, {CONF_PRESENCE_MODE: self._options[CONF_PRESENCE_MODE]}
+            ),
+        )
+
+    async def _async_step_ramp(self) -> ConfigFlowResult:
+        if self._options[CONF_RAMP_MODE] == RAMP_CURVE:
+            return await self.async_step_curve()
+        return await self.async_step_steps()
+
+    def _save(self) -> ConfigFlowResult:
+        return self.async_create_entry(data=only_changes(self.config_entry, self._options))
+
+    def _placeholders(self) -> dict[str, str]:
+        """How long the build-up lasts now, so nobody has to work it out."""
+        ramp = build_ramp(self._options)
+        return {
+            "count": str(len(ramp.steps)),
+            "duration": _minutes(ramp.duration.total_seconds() / 60),
+        }
 
     async def async_step_steps(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The ramp as a list of steps."""
@@ -299,7 +570,7 @@ class WakeOptionsFlow(OptionsFlowWithReload):
             else:
                 self._options[CONF_STEPS] = steps
                 self._options[CONF_STEP_INTERVAL] = round(user_input[CONF_STEP_MINUTES] * 60)
-                return self.async_create_entry(data=self._options)
+                return self._save()
         suggested = user_input or {
             CONF_STEPS: self._options[CONF_STEPS],
             CONF_STEP_MINUTES: self._options[CONF_STEP_INTERVAL] / 60,
@@ -308,14 +579,16 @@ class WakeOptionsFlow(OptionsFlowWithReload):
             step_id="steps",
             data_schema=self.add_suggested_values_to_schema(STEPS_SCHEMA, suggested),
             errors=errors,
+            description_placeholders=self._placeholders(),
         )
 
     async def async_step_curve(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The ramp as a curve between two ends."""
         if user_input is not None:
             self._options.update(_whole(user_input))
-            return self.async_create_entry(data=self._options)
+            return self._save()
         return self.async_show_form(
             step_id="curve",
             data_schema=self.add_suggested_values_to_schema(CURVE_SCHEMA, self._options),
+            description_placeholders=self._placeholders(),
         )

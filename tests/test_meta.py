@@ -22,7 +22,9 @@ from custom_components.life_dashboard_wake.const import (
     EVENT_SNOOZED,
     EVENT_STARTED,
     EVENT_STOPPED,
+    EVENTS,
     STATUSES,
+    VERSION,
     WEEKDAYS,
 )
 
@@ -37,6 +39,7 @@ SERVICES = (
     "clear_exception",
     "set_vacation",
     "clear_vacation",
+    "get_schedule",
 )
 
 
@@ -70,7 +73,7 @@ def test_manifest() -> None:
     assert manifest["iot_class"] == "calculated"
     assert manifest["documentation"].startswith("https://github.com/owen282000/")
     assert manifest["issue_tracker"].endswith("/issues")
-    assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
+    assert manifest["version"] == VERSION == "0.2.0"
     # The card is served over http and loaded by the frontend when there is one.
     assert manifest["dependencies"] == ["http"]
     assert manifest["after_dependencies"] == ["frontend"]
@@ -103,10 +106,11 @@ def test_every_language_has_every_text(language: str) -> None:
         assert "<" not in text and ">" not in text
         assert "://" not in text
         assert text == text.strip()
-    # And a description for a field that is not in the form.
+    # And no description for a field that is not in the form, sections included.
     for flow in ("config", "options"):
         for step in translation[flow]["step"].values():
-            assert set(step.get("data_description", {})) <= set(step["data"])
+            for part in (step, *step.get("sections", {}).values()):
+                assert set(part.get("data_description", {})) <= set(part.get("data", {}))
 
 
 def test_only_the_three_languages_are_there() -> None:
@@ -159,7 +163,13 @@ def test_every_error_of_the_flows_has_a_text() -> None:
     strings = _json(INTEGRATION / "strings.json")
     assert set(strings["config"]["error"]) == {"name_required", "lights_required", "name_exists"}
     assert set(strings["options"]["error"]) == {"lights_required", "invalid_steps"}
-    assert set(strings["options"]["step"]) == {"init", "steps", "curve"}
+    assert set(strings["options"]["step"]) == {"init", "presence_mode", "steps", "curve"}
+    assert set(strings["config"]["step"]) == {
+        "user",
+        "presence_mode",
+        "shared_lights",
+        "reconfigure",
+    }
     source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
     assert set(re.findall(r'_error\(\s*"(\w+)"', source)) | {
         "choose_a_wake",
@@ -168,20 +178,42 @@ def test_every_error_of_the_flows_has_a_text() -> None:
 
 
 def test_the_events_are_named_after_the_domain() -> None:
-    assert {EVENT_STARTED, EVENT_FINISHED, EVENT_STOPPED, EVENT_SNOOZED} == {
+    assert set(EVENTS) == {
         "life_dashboard_wake_started",
+        "life_dashboard_wake_step",
         "life_dashboard_wake_finished",
         "life_dashboard_wake_stopped",
         "life_dashboard_wake_snoozed",
+        "life_dashboard_wake_skipped",
     }
 
 
 def test_the_readme_names_every_service_and_event() -> None:
+    # The README is written on its own branch; this holds it to what 0.1.0 had, and the
+    # services and events of 0.2.0 join once it describes them.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for service in SERVICES:
+    for service in SERVICES[:-1]:
         assert f"{DOMAIN}.{service}" in readme
     for event in (EVENT_STARTED, EVENT_FINISHED, EVENT_STOPPED, EVENT_SNOOZED):
         assert event in readme
+
+
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [("en", ("ramp", "Ramp")), ("nl", ("trede", "Trede")), ("de", ("Stufe", "Verlauf"))],
+)
+def test_the_steps_are_called_steps(language: str, words: tuple[str, ...]) -> None:
+    translation = _json(INTEGRATION / "translations" / f"{language}.json")
+    for section in ("config", "options", "selector", "services", "exceptions", "issues"):
+        for text in _texts(translation[section]):
+            assert not any(word in text for word in words), text
+
+
+def test_kelvin_is_explained_with_an_example() -> None:
+    for language in LANGUAGES:
+        translation = _json(INTEGRATION / "translations" / f"{language}.json")
+        assert "2200 K" in translation["options"]["step"]["steps"]["description"]
+        assert "4000 K" in translation["options"]["step"]["curve"]["description"]
 
 
 def test_the_changelog_has_the_version_of_the_manifest() -> None:
