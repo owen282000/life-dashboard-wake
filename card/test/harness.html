@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake card harness</title>
+<style>
+  html { font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { margin: 0; padding: 24px; background: var(--primary-background-color); color: var(--primary-text-color); }
+  h2 { font-size: 13px; font-weight: 500; margin: 24px 0 8px; color: var(--secondary-text-color); }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .slot { flex: none; }
+  .theme-light {
+    --primary-background-color: #F3F6F4; --card-background-color: #FFFFFF; --ha-card-border-color: #D5DED9;
+    --divider-color: #E1E7E3; --primary-text-color: #101A15; --secondary-text-color: #56645D; --primary-color: #1E9665;
+    --success-color: #1E9665;
+  }
+  .theme-dark {
+    --primary-background-color: #0A0F0D; --card-background-color: #141C18; --ha-card-border-color: #27332D;
+    --divider-color: #222C27; --primary-text-color: #EEF4F0; --secondary-text-color: #A7B5AE; --primary-color: #30B77E;
+    --success-color: #4FD19A; --text-primary-color: #06120C;
+  }
+  .theme-ha-dark {
+    --primary-background-color: #111111; --card-background-color: #1C1C1C; --ha-card-border-color: #333333;
+    --divider-color: rgba(225, 225, 225, 0.12); --primary-text-color: #E1E1E1; --secondary-text-color: #9B9B9B; --primary-color: #03A9F4;
+  }
+  #results { white-space: pre-wrap; font: 12px monospace; }
+</style>
+</head>
+<body>
+<script type="module">
+  import { DEVICE, IDS, makeWorld } from "./fixtures.mjs";
+  await import("../../custom_components/life_dashboard_wake/www/life-dashboard-wake-card.js");
+
+  class FakeHaCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML = `<style>
+        :host { display: block; background: var(--ha-card-background, var(--card-background-color, #fff));
+          border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, #e0e0e0);
+          border-radius: var(--ha-card-border-radius, 12px); color: var(--primary-text-color); }
+      </style><slot></slot>`;
+    }
+  }
+  if (!customElements.get("ha-card")) customElements.define("ha-card", FakeHaCard);
+
+  const TAG = "life-dashboard-wake-card";
+  const DOMAIN = "life_dashboard_wake";
+  const params = new URLSearchParams(location.search);
+  const theme = params.get("theme") || "light";
+  document.documentElement.className = `theme-${theme}`;
+
+  const base = { device_id: DEVICE };
+  const cases = {
+    week: { title: "A week with a moved day, a skipped day, a day off and a vacation ahead", config: base },
+    ramping: { title: "The light is coming on", config: base, world: { scenario: "ramping" } },
+    holding: { title: "The light is on until it goes off by itself", config: base, world: { scenario: "holding" } },
+    snoozed: { title: "Snoozed", config: base, world: { scenario: "snoozed" } },
+    vacation: { title: "A vacation over the days", config: base, world: { scenario: "vacation" } },
+    away: { title: "In the middle of a vacation", config: base, world: { scenario: "away" } },
+    off: { title: "The main switch is off", config: base, world: { scenario: "off" } },
+    sunrise: { title: "Half an hour of sunrise that is done at the wake time, and a one-off Saturday", config: base, world: { scenario: "sunrise" } },
+    nobody: { title: "Nobody home", config: base, world: { scenario: "nobody" } },
+    bare: { title: "Found through the status sensor, with none of the attributes", config: { entity: IDS.status }, world: { registry: false, bare: true } },
+    pick: { title: "Nothing chosen yet", config: {} },
+    missing: { title: "A device that does not exist", config: { device_id: "gone" } },
+  };
+
+  function mount(id, width, { config = {}, world: extra = {} } = {}) {
+    const world = makeWorld({
+      language: params.get("lang") || "en-GB",
+      timeFormat: params.get("hours") || "language",
+      dark: theme !== "light",
+      ...cases[id].world,
+      ...extra,
+    });
+    const card = document.createElement(TAG);
+    // Every sample runs at its own fixed moment.
+    card._now = () => world.now;
+    card.world = world;
+    card.setConfig({ ...cases[id].config, ...config });
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.style.width = `${width}px`;
+    // The direction sits on the slot, so a right-to-left card stays where the screenshot looks.
+    if (params.get("dir")) slot.dir = params.get("dir");
+    slot.append(card);
+    card.hass = world.hass();
+    world.listen(() => { card.hass = world.hass(); });
+    return slot;
+  }
+
+  const settle = (ms = 30) => new Promise((done) => setTimeout(done, ms));
+
+  async function runChecks() {
+    const out = [];
+    const check = (name, ok, detail = "") => out.push({ name, ok: Boolean(ok), detail: String(detail ?? "") });
+    const place = (id, width, options) => { const slot = mount(id, width, options); document.body.append(slot); return slot.firstChild; };
+    const last = (card) => card.world.calls[card.world.calls.length - 1];
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+    const card = place("week", 360);
+    const sr = card.shadowRoot;
+    const rows = () => [...sr.querySelectorAll("button.row")];
+    const text = (selector, root = sr) => root.querySelector(selector)?.textContent ?? "";
+    check("seven days, today first", rows().length === 7 && rows()[0].classList.contains("today") && text(".d", rows()[0]) === "Thu 3", rows().map((row) => text(".d", row)).join());
+    check("every day says itself in words", rows().every((row) => /December/.test(row.getAttribute("aria-label"))), rows()[1].getAttribute("aria-label"));
+    check("the next alarm and the time until it lead the card", text(".box .v") === "07:15" && text(".box .k") === "today" && sr.querySelectorAll(".box .v")[1].textContent === "1h 5m", `${text(".box .v")} ${text(".box .k")}`);
+    check("the status sits under the title", text(".head .s") === "Alarm is on");
+    check("a moved day shows how far, and says it", text(".tag", rows()[1]) === "-2h" && text(".m b", rows()[1]) === "05:15" && /05:15, 2h earlier, only this date/.test(rows()[1].getAttribute("aria-label")), rows()[1].getAttribute("aria-label"));
+    check("a skipped day says so and keeps a ghost of its light", text(".m", rows()[2]) === "Skipped" && rows()[2].querySelector(".blk.ghost") && !rows()[2].querySelector(".blk:not(.ghost)"));
+    check("a day that is off says so and draws nothing", text(".m", rows()[3]) === "Off" && !rows()[3].querySelector(".blk"));
+    check("the vacation is a bar with its last day", rows()[6].querySelector(".vac.first") && text(".vac b", rows()[6]) === "Vacation through 23 Dec" && /vacation/.test(rows()[6].getAttribute("aria-label")));
+    const block = rows()[0].querySelector(".blk");
+    check("the light is a block that runs from warm to light", block && /linear-gradient/.test(block.firstChild.style.background) && block.children.length === 2, block?.firstChild.style.background);
+    const trackBox = rows()[0].querySelector(".track").getBoundingClientRect();
+    const blockBox = block.getBoundingClientRect();
+    const nowBox = rows()[0].querySelector(".now")?.getBoundingClientRect();
+    check("only today has a now mark, before the light at ten past six", nowBox && sr.querySelectorAll(".track .now").length === 1 && nowBox.right <= blockBox.left && nowBox.left >= trackBox.left, `${nowBox?.left} ${blockBox.left}`);
+    check("an earlier morning sits further left", rows()[1].querySelector(".blk").getBoundingClientRect().left < blockBox.left - 20);
+    check("rows are tall enough to tap", rows().every((row) => row.getBoundingClientRect().height >= 38), rows()[0].getBoundingClientRect().height);
+    check("no horizontal overflow at 360px", sr.querySelector(".root").scrollWidth <= sr.querySelector(".root").clientWidth + 1, `${sr.querySelector(".root").scrollWidth}/${sr.querySelector(".root").clientWidth}`);
+    const labels = [...sr.querySelectorAll(".ticks span")].map((tick) => tick.getBoundingClientRect());
+    const tracks = rows()[0].querySelector(".track").getBoundingClientRect();
+    let overlaps = 0;
+    for (let i = 1; i < labels.length; i += 1) if (labels[i].left < labels[i - 1].right + 2) overlaps += 1;
+    check("tick labels do not overlap and line up with the tracks", overlaps === 0 && labels.length >= 3 && Math.abs(sr.querySelector(".ticks").getBoundingClientRect().left - tracks.left) < 1, `${labels.length} labels`);
+    check("the legend names the ramp, the hold and now", /Brightening, 8m/.test(text(".key")) && /Stays on, 40m/.test(text(".key")) && /Now/.test(text(".key")), text(".key"));
+
+    const renders = card._renders;
+    card.hass = { ...card.hass, states: { ...card.hass.states, "sensor.printer_status": { state: "idle" } } };
+    check("another entity changing draws nothing again", card._renders === renders, `${renders}->${card._renders}`);
+
+    rows()[4].click();
+    const panel = () => sr.querySelector(".panel");
+    const input = panel()?.querySelector('input[type="time"]');
+    check("a tap opens the panel of that day under its row", rows()[4].getAttribute("aria-expanded") === "true" && rows()[4].nextElementSibling === panel() && rows()[4].getAttribute("aria-controls") === panel().id);
+    check("the panel names the date, the weekday and the time", text(".p-title", panel()) === "Monday 7 December" && text(".p-k", panel()) === "Every Monday" && input.value === "07:15" && /Wake time/.test(input.closest("label").textContent));
+    check("the panel says the date follows the schedule", /07:15 As scheduled/.test(text(".p-now", panel())) && /Only Monday 7 December/.test(panel().textContent), text(".p-now", panel()));
+
+    input.focus();
+    input.value = "06:40";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(650);
+    check("a new time goes to the time entity of that weekday", same(last(card), { domain: "time", service: "set_value", data: { entity_id: IDS.time("monday"), time: "06:40:00" } }), JSON.stringify(last(card)));
+    check("the row follows, and the picker is still the same element", text(".m b", rows()[4]) === "06:40" && panel().querySelector('input[type="time"]') === input && sr.activeElement === input);
+
+    const dayToggle = () => panel().querySelector('.onoff [role="switch"]');
+    dayToggle().click();
+    check("the day switch turns the weekday off", same(last(card), { domain: "switch", service: "turn_off", data: { entity_id: IDS.day("monday") } }) && dayToggle().getAttribute("aria-checked") === "false" && text(".m", rows()[4]) === "Off");
+    check("a day that is off has nothing to move", panel().querySelectorAll(".pick").length === 0);
+    dayToggle().click();
+    check("and on again", last(card).service === "turn_on" && dayToggle().getAttribute("aria-checked") === "true" && text(".m b", rows()[4]) === "06:40");
+
+    const pick = (label) => [...panel().querySelectorAll(".pick")].find((button) => button.textContent === label);
+    check("the shifts say what they do", pick("-1h").getAttribute("aria-label") === "1h earlier" && pick("+30m").getAttribute("aria-label") === "30m later");
+    pick("-1h").focus();
+    pick("-1h").click();
+    check("a shift is sent for the date, on the device", same(last(card), { domain: DOMAIN, service: "set_exception", data: { device_id: DEVICE, date: "2026-12-07", shift_minutes: -60 } }), JSON.stringify(last(card)));
+    check("the row and the panel show it, and the focus stays on the button", text(".tag", rows()[4]) === "-1h" && text(".m b", rows()[4]) === "05:40" && /05:40 1h earlier/.test(text(".p-now", panel())) && sr.activeElement === pick("-1h"), text(".p-now", panel()));
+    pick("-1h").click();
+    check("a second tap adds up", last(card).data.shift_minutes === -120 && text(".tag", rows()[4]) === "-2h");
+    check("the change is said aloud for a screen reader", text('[aria-live="polite"]', panel()) === "05:40 2h earlier".replace("05:40", "04:40"), text('[aria-live="polite"]', panel()));
+    pick("Back to schedule").click();
+    check("back to schedule clears the date", same(last(card), { domain: DOMAIN, service: "clear_exception", data: { device_id: DEVICE, date: "2026-12-07" } }) && !rows()[4].querySelector(".tag") && !pick("Back to schedule"));
+    pick("Skip").click();
+    check("skip is sent, shown and pressed", same(last(card).data, { device_id: DEVICE, date: "2026-12-07", skip: true }) && text(".m", rows()[4]) === "Skipped" && pick("Skip").getAttribute("aria-pressed") === "true");
+    pick("Skip").click();
+    check("skip again takes it back", last(card).service === "clear_exception" && text(".m b", rows()[4]) === "06:40");
+    panel().querySelector(".x").click();
+    check("the cross closes the panel and returns to the row", !panel() && rows()[4].getAttribute("aria-expanded") === "false" && sr.activeElement === rows()[4]);
+    rows()[4].click();
+    panel().querySelector(".pick").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    check("Escape closes it too", !panel() && sr.activeElement === rows()[4]);
+
+    rows()[6].click();
+    check("a vacation day offers to end the vacation", /No alarm during the vacation, through 23 December\./.test(panel().textContent) && pick("End vacation"));
+    pick("End vacation").click();
+    check("ending it is sent, and the day has its alarm again", same(last(card), { domain: DOMAIN, service: "clear_vacation", data: { device_id: DEVICE } }) && !sr.querySelector(".vac") && text(".m b", rows()[6]) === "07:15");
+    rows()[6].click();
+
+    const link = (label) => [...sr.querySelectorAll(".foot .link")].find((button) => button.textContent === label);
+    link("Vacation").click();
+    const form = () => sr.querySelector(".panel.wide");
+    const dates = () => [...form().querySelectorAll('input[type="date"]')];
+    check("the vacation form opens with the coming week", link("Vacation").getAttribute("aria-expanded") === "true" && dates().length === 2 && dates()[0].value === "2026-12-04" && dates()[1].value === "2026-12-10" && dates()[0].min === "2026-12-03", dates().map((field) => field.value).join());
+    dates()[0].value = "2026-12-12";
+    dates()[0].dispatchEvent(new Event("change", { bubbles: true }));
+    check("the end never comes before the start", dates()[1].value === "2026-12-12");
+    dates()[0].value = "2026-12-06";
+    dates()[1].value = "2026-12-08";
+    [...form().querySelectorAll(".pick")].find((button) => button.textContent === "Save").click();
+    check("saving sends both dates and closes the form", same(last(card), { domain: DOMAIN, service: "set_vacation", data: { device_id: DEVICE, start: "2026-12-06", end: "2026-12-08" } }) && !form(), JSON.stringify(last(card)));
+    const bands = [...sr.querySelectorAll(".vac")].map((band) => band.getBoundingClientRect());
+    check("the vacation is one bar over three days", bands.length === 3 && bands[0].bottom >= bands[1].top - 0.6 && bands[1].bottom >= bands[2].top - 0.6 && sr.querySelectorAll(".vac b").length === 1, bands.map((box) => `${box.top}-${box.bottom}`).join(" "));
+    check("its ends are round and its middle is not", sr.querySelectorAll(".vac.first").length === 1 && sr.querySelectorAll(".vac.last").length === 1 && rows()[3].querySelector(".vac.first") && rows()[5].querySelector(".vac.last"));
+
+    const main = () => sr.querySelector('.head [role="switch"]');
+    check("the main switch is a switch with a name", main().getAttribute("aria-checked") === "true" && main().getAttribute("aria-label") === "Alarm" && main().getBoundingClientRect().height >= 44);
+    main().focus();
+    main().click();
+    check("it turns the alarm off, and the card says so", same(last(card), { domain: "switch", service: "turn_off", data: { entity_id: IDS.main } }) && main().getAttribute("aria-checked") === "false" && text(".head .s") === "Alarm is off" && text(".box .v") === "No alarm planned" && sr.querySelector(".tl").classList.contains("disabled") && sr.activeElement === main());
+    main().click();
+    link("Start now").click();
+    check("start now starts the alarm", card.world.calls.some((call) => call.service === "start" && call.data.device_id === DEVICE) && sr.querySelector(".live") && !link("Start now"));
+
+    const ramping = place("ramping", 360);
+    const rr = ramping.shadowRoot;
+    const buttons = () => [...rr.querySelectorAll(".live .btn")];
+    const barBox = rr.querySelector(".bar").getBoundingClientRect();
+    const markBox = rr.querySelector(".bar .now").getBoundingClientRect();
+    check("while the light comes on the card says so, with the step and the end", text(".head .s", rr) === "Lights are coming on" && text(".live .s", rr) === "Step 3 of 5 · off at 08:03", text(".live .s", rr));
+    check("the bar shows how far the light is", markBox.left > barBox.left && markBox.left < barBox.left + barBox.width * 0.2 && /linear-gradient/.test(rr.querySelector(".bar-in span").style.background), `${markBox.left - barBox.left}/${barBox.width}`);
+    check("Snooze and Turn off are there, big enough to hit half asleep", same(buttons().map((button) => button.textContent), ["Snooze", "Turn off"]) && buttons().every((button) => button.getBoundingClientRect().height >= 44));
+    check("the now mark is inside today's light", (() => { const mark = rr.querySelector(".track .now").getBoundingClientRect(); const light = rr.querySelector(".row.today .blk").getBoundingClientRect(); return mark.left >= light.left && mark.right <= light.right; })());
+    buttons()[0].click();
+    check("Snooze calls snooze, and only Turn off is left", ramping.world.calls[0].service === "snooze" && ramping.world.calls[0].data.device_id === DEVICE && same(buttons().map((button) => button.textContent), ["Turn off"]) && /Snoozed until 07:28/.test(text(".head .s", rr)), text(".head .s", rr));
+    buttons()[0].click();
+    check("Turn off calls stop, and the week is back", ramping.world.calls[1].service === "stop" && !rr.querySelector(".live") && rr.querySelector(".hero"));
+
+    const holding = place("holding", 360);
+    check("after the ramp the light is on until it goes off", text(".head .s", holding.shadowRoot) === "Lights are on" && text(".live .s", holding.shadowRoot) === "off at 08:03" && holding.shadowRoot.querySelectorAll(".live .btn").length === 2);
+    const snoozed = place("snoozed", 360);
+    check("a snooze says when the light is back", text(".head .s", snoozed.shadowRoot) === "Snoozed until 07:36" && text(".live .s", snoozed.shadowRoot) === "back on at 07:36" && !snoozed.shadowRoot.querySelector(".bar"));
+
+    const away = place("away", 360);
+    const ar = away.shadowRoot;
+    check("in a vacation every day is under the bar, and the next alarm is after it", ar.querySelectorAll(".vac").length === 7 && text(".head .s", ar) === "Vacation through 23 December" && text(".box .k", ar) === "Thursday 24 December" && /^13d \d+h$/.test(ar.querySelectorAll(".box .v")[1].textContent), `${text(".box .k", ar)} ${ar.querySelectorAll(".box .v")[1]?.textContent}`);
+    check("a vacation over the whole week is still one bar with two ends", ar.querySelectorAll(".vac.last").length === 1 && ar.querySelectorAll(".vac.first").length === 1 && ar.querySelectorAll(".vac b").length === 1);
+    const ahead = place("vacation", 360);
+    check("past today and a vacation from Wednesday", ahead.shadowRoot.querySelector(".row.today.past") && ahead.shadowRoot.querySelectorAll(".vac").length === 5 && ahead.shadowRoot.querySelectorAll(".vac.first").length === 1);
+
+    const sunrise = place("sunrise", 360);
+    const sunRows = [...sunrise.shadowRoot.querySelectorAll("button.row")];
+    const sunBlock = sunRows[0].querySelector(".blk");
+    check("a ramp that leads ends at the wake time", /Brightening, 30m/.test(text(".key", sunrise.shadowRoot)) && !/Stays on/.test(text(".key", sunrise.shadowRoot)) && sunBlock.firstChild.getBoundingClientRect().width > sunBlock.getBoundingClientRect().width * 0.45);
+    check("the time until the light counts to the start of the ramp", sunrise.shadowRoot.querySelectorAll(".box .v")[1].textContent === "35m");
+    check("a one-off time on a day that is off is marked", text(".tag", sunRows[2]) === "One-off" && text(".m b", sunRows[2]) === "08:00" && /only this date/.test(sunRows[2].getAttribute("aria-label")));
+
+    const nobody = place("nobody", 360);
+    check("nobody home is said under the next alarm", /Nobody is home right now/.test(text(".note", nobody.shadowRoot)));
+    check("and not when someone is", !sr.querySelector(".note"));
+
+    const bare = place("bare", 360);
+    check("the status sensor alone is enough for a week", bare.shadowRoot.querySelectorAll("button.row").length === 7 && bare.shadowRoot.querySelectorAll(".blk").length === 6 && text(".box .v", bare.shadowRoot) === "07:15");
+    bare.shadowRoot.querySelectorAll("button.row")[1].click();
+    [...bare.shadowRoot.querySelectorAll(".pick")].find((button) => button.textContent === "Skip").click();
+    check("without a device the services aim at the status sensor", same(bare.world.calls[0].data, { entity_id: IDS.status, date: "2026-12-04", skip: true }), JSON.stringify(bare.world.calls[0]));
+
+    const narrow = place("week", 240);
+    const nr = narrow.shadowRoot;
+    check("no horizontal overflow at 240px", nr.querySelector(".root").scrollWidth <= nr.querySelector(".root").clientWidth + 1, `${nr.querySelector(".root").scrollWidth}/${nr.querySelector(".root").clientWidth}`);
+    const narrowRow = nr.querySelector("button.row");
+    check("a narrow card puts the timeline under the day", narrowRow.querySelector(".track").getBoundingClientRect().top >= narrowRow.querySelector(".d").getBoundingClientRect().bottom - 1 && narrowRow.querySelector(".track").getBoundingClientRect().width > 180);
+    nr.querySelectorAll("button.row")[1].click();
+    check("the panel fits a narrow card", nr.querySelector(".root").scrollWidth <= nr.querySelector(".root").clientWidth + 1 && [...nr.querySelectorAll(".panel *")].every((node) => node.getBoundingClientRect().right <= nr.querySelector(".panel").getBoundingClientRect().right + 1));
+
+    const pickCard = place("pick", 360);
+    check("nothing chosen asks for the alarm", pickCard.shadowRoot.textContent.includes("Choose your alarm") && !pickCard.shadowRoot.querySelector('[role="switch"]'));
+    const missing = place("missing", 360);
+    check("a missing device says so", missing.shadowRoot.textContent.includes("Alarm not found"));
+
+    // Settings and attribute values must never become markup.
+    window.__pwned = undefined;
+    const hostile = place("week", 360, { config: { title: '<img src=x onerror="window.__pwned=1">' } });
+    const hostileHass = hostile.world.hass();
+    hostileHass.states[IDS.next].attributes.exceptions = [{ date: '2026-12-04"><img src=x onerror="window.__pwned=2">', skip: true }];
+    hostileHass.states[IDS.next].attributes.vacation = { start: "<b>", end: "<i>" };
+    hostileHass.states[IDS.next].attributes.ramp_steps = [{ brightness: 50, kelvin: "red;background:url(x)" }];
+    hostile.hass = hostileHass;
+    await settle();
+    check("hostile values create no elements", hostile.shadowRoot.querySelectorAll("img").length === 0 && window.__pwned === undefined);
+    check("a hostile title renders as text", text(".head .t", hostile.shadowRoot).includes("<img"));
+    check("a hostile step is still only a color", /^linear-gradient|^rgb/.test(hostile.shadowRoot.querySelector(".blk span").style.background) && !/url/.test(hostile.shadowRoot.querySelector(".blk span").style.background));
+
+    const dutch = place("week", 360, { world: { language: "nl", timeFormat: "12" } });
+    const dr = dutch.shadowRoot;
+    check("the language and the 12-hour clock follow the profile", text(".head .t", dr) === "Wakker worden" && text(".tag", dr) === "-2 u" && /Overgeslagen/.test(dr.textContent) && /Vakantie t\/m 23 dec/.test(dr.textContent) && /a\.?m\.?/i.test(text(".ticks", dr)) && text(".box .k", dr) === "vandaag", `${text(".tag", dr)} ${text(".ticks", dr)}`);
+
+    const rtlSlot = mount("week", 360, { world: { language: "ar" } });
+    rtlSlot.dir = "rtl";
+    document.body.append(rtlSlot);
+    const rtl = rtlSlot.firstChild.shadowRoot;
+    const day = rtl.querySelector(".row .d").getBoundingClientRect();
+    const track = rtl.querySelector(".track").getBoundingClientRect();
+    const knob = rtl.querySelector('.head [role="switch"]').getBoundingClientRect();
+    check("rtl puts the days on the right of the timeline and the switch on the left", day.left >= track.right - 1 && knob.right < track.left + track.width / 2, `${day.left} ${track.right}`);
+    check("rtl keeps the time axis running left to right", getComputedStyle(rtl.querySelector(".track")).direction === "ltr" && getComputedStyle(rtl.querySelector(".ticks")).direction === "ltr" && rtl.querySelector(".root").scrollWidth <= rtl.querySelector(".root").clientWidth + 1);
+
+    const Card = customElements.get(TAG);
+    check("getStubConfig finds the alarm", same(Card.getStubConfig(card.world.hass()), { device_id: DEVICE }), JSON.stringify(Card.getStubConfig(card.world.hass())));
+    check("registered in window.customCards", window.customCards.some((entry) => entry.type === TAG && entry.name === "Life Dashboard Wake"));
+    check("grid options are auto height", card.getGridOptions().rows === "auto" && card.getCardSize() > 0);
+    let threw = false;
+    try { document.createElement(TAG).setConfig({ device_id: 5 }); } catch { threw = true; }
+    check("setConfig rejects a device that is not text", threw);
+
+    let changed = null;
+    class FakeHaForm extends HTMLElement {}
+    customElements.define("ha-form", FakeHaForm);
+    const editor = Card.getConfigElement();
+    document.body.append(editor);
+    editor.setConfig(base);
+    editor.hass = card.world.hass();
+    editor.addEventListener("config-changed", (event) => { changed = event.detail.config; });
+    const haForm = editor.shadowRoot.querySelector("ha-form");
+    check("editor offers the device, the status sensor and the title", haForm.schema.map((item) => item.name).join() === "device_id,entity,title" && haForm.schema[0].selector.device.filter.integration === DOMAIN && haForm.schema[1].selector.entity.filter.integration === DOMAIN);
+    check("editor labels are words", haForm.computeLabel({ name: "device_id" }) === "Alarm" && haForm.computeLabel({ name: "entity" }) === "Or its status sensor");
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { title: "Bedroom", entity: "" } } }));
+    check("editor emits config-changed without empty values", same(changed, { device_id: DEVICE, title: "Bedroom" }), JSON.stringify(changed));
+
+    const fails = out.filter((result) => !result.ok);
+    const pre = document.createElement("pre");
+    pre.id = "results";
+    pre.textContent = `CHECKS ${out.length - fails.length}/${out.length}\n` + out.map((result) => `${result.ok ? "PASS" : "FAIL"}  ${result.name}  [${result.detail}]`).join("\n");
+    document.body.replaceChildren(pre);
+  }
+
+  if (params.has("check")) {
+    runChecks().catch((error) => {
+      const pre = document.createElement("pre");
+      pre.id = "results";
+      pre.textContent = `FAIL  the checks stopped  [${error?.stack ?? error}]`;
+      document.body.replaceChildren(pre);
+    });
+  } else if (params.has("one")) {
+    const slot = mount(params.get("one"), Number(params.get("width") || 360));
+    document.body.append(slot);
+    const root = slot.firstChild.shadowRoot;
+    if (params.has("open")) root.querySelectorAll("button.row")[Number(params.get("open"))]?.click();
+    if (params.has("holiday")) root.querySelector(".foot .link")?.click();
+    // For the renderer, which makes the screenshot as tall as the page.
+    document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
+  } else {
+    for (const [id, item] of Object.entries(cases)) {
+      const heading = document.createElement("h2");
+      heading.textContent = item.title;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.append(mount(id, 420), mount(id, 340));
+      document.body.append(heading, row);
+    }
+  }
+</script>
+</body>
+</html>
