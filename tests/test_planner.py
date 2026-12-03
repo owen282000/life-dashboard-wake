@@ -20,7 +20,7 @@ from custom_components.life_dashboard_wake.const import (
     TIMING_FINISH,
 )
 
-from .conftest import LEFT, RIGHT, LightCalls, MoveTo, SetupWake, local, sent
+from .conftest import LEFT, RIGHT, LightCalls, MoveTo, Restart, SetupWake, local, sent
 
 NEXT = "sensor.wake_next"
 TODAY = "sensor.wake_today"
@@ -496,3 +496,82 @@ async def test_a_change_of_time_zone_plans_again(
     await hass.config.async_update(time_zone="Europe/London")
     await hass.async_block_till_done()
     assert state(hass, NEXT) == "2026-12-04T07:00:00+00:00"
+
+
+async def test_a_day_that_already_woke_does_not_wake_again(
+    hass: HomeAssistant,
+    freezer,
+    setup_wake: SetupWake,
+    move_to: MoveTo,
+    restart: Restart,
+    light_calls: LightCalls,
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    started = async_capture_events(hass, EVENT_STARTED)
+    await move_to(local("2026-12-04 07:00:00"))
+    await move_to(local("2026-12-04 08:00:00"))
+    assert len(started) == 1
+
+    # Friday at nine is meant for next week, not for the Friday that already woke.
+    await set_time(hass, "friday", "09:00:00")
+    assert state(hass, NEXT) == "2026-12-07T06:00:00+00:00"
+    # It is remembered across a restart.
+    await restart(entry, local("2026-12-04 08:30:00"))
+    assert state(hass, NEXT) == "2026-12-07T06:00:00+00:00"
+    await move_to(local("2026-12-04 09:00:00"))
+    assert len(started) == 1
+    assert state(hass, STATUS) == "scheduled"
+
+    # Starting by hand always works.
+    await call(hass, "start")
+    assert len(started) == 2
+
+    await call(hass, "stop")
+    assert state(hass, NEXT) == "2026-12-07T06:00:00+00:00"
+
+
+async def test_a_day_that_was_skipped_for_nobody_there_does_not_wake_later(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    hass.states.async_set("person.owen", "not_home")
+    await setup_wake(data={CONF_PRESENCE: ["person.owen"]})
+    await move_to(local("2026-12-04 07:00:00"))
+    assert not light_calls["on"]
+    hass.states.async_set("person.owen", "home")
+    await set_time(hass, "friday", "09:00:00")
+    await move_to(local("2026-12-04 09:00:00"))
+    assert not light_calls["on"]
+
+
+async def test_an_exception_set_after_the_wake_up_wakes_again(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    await setup_wake()
+    started = async_capture_events(hass, EVENT_STARTED)
+    await move_to(local("2026-12-04 07:00:00"))
+    await call(hass, "stop")
+    # Back to sleep for half an hour, on purpose.
+    await call(hass, "set_exception", date="2026-12-04", shift_minutes=30)
+    assert state(hass, NEXT) == "2026-12-04T06:30:00+00:00"
+    await move_to(local("2026-12-04 07:30:00"))
+    assert len(started) == 2
+
+
+async def test_an_exception_set_before_the_wake_up_does_not_wake_again(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    await setup_wake()
+    started = async_capture_events(hass, EVENT_STARTED)
+    await call(hass, "set_exception", date="2026-12-04", shift_minutes=60)
+    await move_to(local("2026-12-04 08:00:00"))
+    await move_to(local("2026-12-04 09:00:00"))
+    assert len(started) == 1
+    # The shift now lands on eleven, but Friday already woke.
+    await set_time(hass, "friday", "10:00:00")
+    assert state(hass, NEXT) == "2026-12-07T06:00:00+00:00"
+    await move_to(local("2026-12-04 11:00:00"))
+    assert len(started) == 1

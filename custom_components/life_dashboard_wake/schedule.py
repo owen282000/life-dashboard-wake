@@ -237,13 +237,24 @@ def resolve_day(schedule: Schedule, day: date, zone: tzinfo, lead: timedelta) ->
     return DayPlan(day, source, wake=wake, start=wake - lead, shift_minutes=shift)
 
 
-def next_plan(schedule: Schedule, now: datetime, zone: tzinfo, lead: timedelta) -> DayPlan | None:
-    """The first day whose ramp still has to start, or None when nothing is coming."""
+def next_plan(
+    schedule: Schedule,
+    now: datetime,
+    zone: tzinfo,
+    lead: timedelta,
+    done: date | None = None,
+) -> DayPlan | None:
+    """The first day whose ramp still has to start, or None when nothing is coming.
+
+    `done` is a date whose alarm already went, which a later time on it does not repeat.
+    """
     if not schedule.enabled:
         return None
     today = now.astimezone(zone).date()
     for offset in range(HORIZON_DAYS):
         plan = resolve_day(schedule, today + timedelta(days=offset), zone, lead)
+        if plan.day == done:
+            continue
         if plan.start is not None and plan.start > now:
             return plan
     return None

@@ -204,6 +204,16 @@ def test_next_plan_skips_days_that_are_off_skipped_or_vacation() -> None:
     assert after is not None and after.day == date(2026, 12, 24)
 
 
+def test_next_plan_passes_over_the_day_that_already_woke() -> None:
+    schedule = Schedule.default()
+    schedule.days[4] = DaySetting(time(9, 0), True)
+    now = utc("2026-12-04 07:00")
+    plan = next_plan(schedule, now, AMSTERDAM, NO_LEAD, done=FRIDAY)
+    assert plan is not None and plan.day == MONDAY
+    other = next_plan(schedule, now, AMSTERDAM, NO_LEAD, done=THURSDAY)
+    assert other is not None and other.day == FRIDAY
+
+
 def test_next_plan_with_every_day_off_is_none() -> None:
     schedule = Schedule.default()
     for weekday in range(7):

@@ -206,6 +206,10 @@ class WakeAlarm:
         )
         # The start the timer was last set on, as it was stored.
         self._planned: dict[str, Any] | None = None
+        # The date whose alarm last went, or was passed over because nobody was there.
+        # A later time on that date does not make it go again; an exception set after
+        # it does.
+        self._done: date | None = None
         self._active = False
         self._listeners: set[Callable[[], None]] = set()
         self._own_contexts: deque[str] = deque(maxlen=OWN_CONTEXTS)
@@ -223,6 +227,8 @@ class WakeAlarm:
         if schedule := data.get("schedule"):
             self.schedule = Schedule.from_dict(schedule)
         self._planned = data.get("planned")
+        if done := data.get("done"):
+            self._done = date.fromisoformat(done)
         if run := data.get("run"):
             self.run = Run.from_dict(run)
         self.schedule.prune(self._today())
@@ -383,6 +389,7 @@ class WakeAlarm:
             "next": self.next.as_dict() if self.next else None,
             "today": self.today.as_dict() if self.today else None,
             "planned": self._planned,
+            "done": self._done.isoformat() if self._done else None,
             "run": self.run.as_dict() if self.run else None,
             "ramp": {
                 "steps": [[step.brightness, step.kelvin] for step in self.ramp.steps],
@@ -418,6 +425,9 @@ class WakeAlarm:
     def set_exception(self, day: date, exception: DayException) -> None:
         """Another time, a shift or no alarm for one date."""
         self.schedule.exceptions[day] = exception
+        if day == self._done:
+            # Set on purpose after the alarm went: this one may go again.
+            self._done = None
         self._replan()
 
     @callback
@@ -453,7 +463,7 @@ class WakeAlarm:
     def _compute(self) -> None:
         now = dt_util.utcnow()
         zone = self._zone()
-        self.next = next_plan(self.schedule, now, zone, self.lead)
+        self.next = next_plan(self.schedule, now, zone, self.lead, self._done)
         self.today = resolve_day(self.schedule, self._today(), zone, self.lead)
 
     @callback
@@ -499,6 +509,7 @@ class WakeAlarm:
         wake = _parse(planned.get("wake"))
         if start is None or wake is None:
             return
+        self._done = wake.astimezone(self._zone()).date()
         if self.run is not None:
             _LOGGER.info("%s: already running, the planned start is left out", self.entry.title)
             return
@@ -516,6 +527,8 @@ class WakeAlarm:
         self._planned = None
         # A single step has no length; give it a minute.
         if now - start > max(self.ramp.duration, timedelta(minutes=1)):
+            if (wake := _parse(planned.get("wake"))) is not None:
+                self._done = wake.astimezone(self._zone()).date()
             _LOGGER.info(
                 "%s: the wake-up of %s was missed and is not made up for",
                 self.entry.title,
@@ -819,6 +832,7 @@ class WakeAlarm:
         return {
             "schedule": self.schedule.as_dict(),
             "planned": self._planned,
+            "done": self._done.isoformat() if self._done else None,
             "run": self.run.as_dict() if self.run else None,
         }
 
