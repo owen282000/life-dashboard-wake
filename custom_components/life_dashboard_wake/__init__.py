@@ -37,6 +37,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from .alarm import LIGHT_DOMAIN, WakeAlarm, WakeStore, domain_data, issue_ids
+from .assist import async_setup_intents
 from .const import (
     ATTR_AUTO_OFF,
     ATTR_CONFIG_ENTRY,
@@ -148,8 +149,9 @@ async def _async_alarms(call: ServiceCall) -> list[WakeAlarm]:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the card and the services, which are shared by all wake-up lights."""
+    """Register the card, the services and the intents, shared by all wake-up lights."""
     domain_data(hass)["card_url"] = await async_register_card(hass)
+    async_setup_intents(hass)
 
     def register(
         service: str,

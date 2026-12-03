@@ -1,0 +1,59 @@
+# Sätze für Life Dashboard Wake und den eingebauten Gesprächsagenten von Home Assistant.
+# Kopiere diese Datei nach config/custom_sentences/de/ und starte Home Assistant neu.
+# Mit mehr als einem Lichtwecker endet ein Satz mit "für" und dessen Namen.
+language: "de"
+intents:
+  LifeDashboardWakeSetAlarm:
+    data:
+      - sentences:
+          - "<weck> {day} um <zeit> [<welcher>]"
+          - "<weck> um <zeit> {day} [<welcher>]"
+          - "<weck> um <zeit> [<welcher>]"
+          - "stell [den|meinen] Wecker [für] {day} auf <zeit> [<welcher>]"
+          - "stell [den|meinen] Wecker auf <zeit> [<welcher>]"
+  LifeDashboardWakeSkipNext:
+    data:
+      - sentences:
+          - "(überspring|lass) [den|meinen] nächsten Wecker [aus] [<welcher>]"
+          - "[den|meinen] nächsten Wecker (auslassen|überspringen) [<welcher>]"
+  LifeDashboardWakeNext:
+    data:
+      - sentences:
+          - "wann (klingelt|geht) [der|mein] [nächste] Wecker [<welcher>]"
+          - "wann werde ich [wieder] geweckt [<welcher>]"
+          - "um wie viel Uhr (klingelt|geht) [der|mein] [nächste] Wecker [<welcher>]"
+expansion_rules:
+  weck: "(weck mich [auf]|wecke mich [auf])"
+  zeit: "({hours}[:{minutes}] [Uhr]|{hours} Uhr [{minutes}])"
+  welcher: "(für|mit) [den|dem] {wake_name:name}"
+lists:
+  day:
+    values:
+      - in: "heute"
+        out: "today"
+      - in: "morgen [früh]"
+        out: "tomorrow"
+      - in: "[am] Montag"
+        out: "monday"
+      - in: "[am] Dienstag"
+        out: "tuesday"
+      - in: "[am] Mittwoch"
+        out: "wednesday"
+      - in: "[am] Donnerstag"
+        out: "thursday"
+      - in: "[am] Freitag"
+        out: "friday"
+      - in: "[am] Samstag"
+        out: "saturday"
+      - in: "[am] Sonntag"
+        out: "sunday"
+  hours:
+    range:
+      from: 0
+      to: 23
+  minutes:
+    range:
+      from: 0
+      to: 59
+  wake_name:
+    wildcard: true
