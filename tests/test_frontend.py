@@ -109,3 +109,11 @@ async def test_a_second_wake_up_light_does_not_register_the_card_again(
     await setup_wake(title="Bedroom")
     await setup_wake(title="Kids", lights={"light.kids": {}})
     assert len(frontend_loaded) == 1
+
+
+async def test_without_http_there_is_no_card(
+    hass: HomeAssistant, card: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A Home Assistant without its web server, as in some test setups.
+    monkeypatch.setattr(hass, "http", None)
+    assert await frontend.async_register_card(hass) is None
