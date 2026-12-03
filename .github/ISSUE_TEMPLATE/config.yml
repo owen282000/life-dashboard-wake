@@ -1,0 +1,9 @@
+# Questions belong in Discussions; a blank issue is rarely the right first step.
+blank_issues_enabled: false
+contact_links:
+  - name: Question or setup help
+    url: https://github.com/owen282000/life-dashboard-wake/discussions
+    about: Setup questions and ideas. Faster than an issue, and findable later.
+  - name: Security vulnerability
+    url: https://github.com/owen282000/life-dashboard-wake/security/advisories/new
+    about: Please report security vulnerabilities privately, not as a public issue.

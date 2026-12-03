@@ -1,0 +1,73 @@
+name: Bug report
+description: Something is broken or not working as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For setup questions, use
+        [Discussions](https://github.com/owen282000/life-dashboard-wake/discussions) instead.
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before reporting
+      options:
+        - label: I searched the existing issues and this is not a duplicate
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, with the wake time and the moment it happened.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set Friday to 07:00
+        2. Call life_dashboard_wake.set_exception with a shift of -120
+        3. See ...
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.11.2"
+    validations:
+      required: true
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      description: Shown on the integration's page in HACS.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: lights
+    attributes:
+      label: Lights
+      description: The brand and how they are connected.
+      placeholder: "IKEA bulbs through Zigbee2MQTT"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Settings > Devices & services > Life Dashboard Wake > three dots > Download
+        diagnostics, and paste the file here. It holds the settings, the schedule and what
+        the wake-up light was doing, with the entity ids of your lights.
+      render: json
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Lines mentioning `life_dashboard_wake` from Settings > System > Logs.
+      render: shell

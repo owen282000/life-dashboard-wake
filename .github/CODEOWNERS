@@ -1,0 +1,8 @@
+# One maintainer, so everything routes to the same place. This exists to make review
+# assignment automatic rather than to restrict who may contribute.
+*                                                    @owen282000
+
+# What ships gets looked at even when the rest of a pull request is routine.
+/.github/workflows/                                  @owen282000
+/custom_components/life_dashboard_wake/manifest.json @owen282000
+/SECURITY.md                                         @owen282000
