@@ -585,9 +585,15 @@
     "nothing_to_skip": {
       "message": "Es steht kein Wecken an, das ausgelassen werden kann."
     },
-    "admin_only": "Nur ein Administrator kann die Einstellungen eines Lichtweckers ändern.",
-    "lights_required": "Wähle mindestens eine Lampe.",
-    "invalid_steps": "Gib mindestens einen Schritt an, jeden mit einer Helligkeit von 1 bis 100% und einer Farbtemperatur von 1000 bis 10000 K."
+    "admin_only": {
+      "message": "Nur ein Administrator kann die Einstellungen eines Lichtweckers ändern."
+    },
+    "lights_required": {
+      "message": "Wähle mindestens eine Lampe."
+    },
+    "invalid_steps": {
+      "message": "Gib mindestens einen Schritt an, jeden mit einer Helligkeit von 1 bis 100% und einer Farbtemperatur von 1000 bis 10000 K."
+    }
   },
   "issues": {
     "missing_lights": {

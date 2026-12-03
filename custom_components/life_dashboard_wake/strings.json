@@ -585,9 +585,15 @@
     "nothing_to_skip": {
       "message": "There is no wake-up coming to skip."
     },
-    "admin_only": "Only an administrator can change the settings of a wake-up light.",
-    "lights_required": "Choose at least one light.",
-    "invalid_steps": "Give at least one step, each with a brightness from 1 to 100% and a color temperature from 1000 to 10000 K."
+    "admin_only": {
+      "message": "Only an administrator can change the settings of a wake-up light."
+    },
+    "lights_required": {
+      "message": "Choose at least one light."
+    },
+    "invalid_steps": {
+      "message": "Give at least one step, each with a brightness from 1 to 100% and a color temperature from 1000 to 10000 K."
+    }
   },
   "issues": {
     "missing_lights": {

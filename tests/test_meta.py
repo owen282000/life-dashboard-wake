@@ -184,6 +184,10 @@ def test_every_error_of_the_flows_has_a_text() -> None:
         | set(re.findall(r'SettingsError\(\w+, "(\w+)"\)', source))
     )
     assert raised | {"choose_a_wake", "wake_not_loaded"} == set(strings["exceptions"])
+    # Home Assistant reads the text of an exception from its message, and shows the bare key
+    # without one.
+    for exception in strings["exceptions"].values():
+        assert set(exception) == {"message"}
 
 
 def test_the_events_are_named_after_the_domain() -> None:

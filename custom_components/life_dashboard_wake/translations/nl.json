@@ -585,9 +585,15 @@
     "nothing_to_skip": {
       "message": "Er komt geen wekker om over te slaan."
     },
-    "admin_only": "Alleen een beheerder kan de instellingen van een wekker veranderen.",
-    "lights_required": "Kies minstens één lamp.",
-    "invalid_steps": "Geef minstens één stap, elk met een helderheid van 1 tot 100% en een kleurtemperatuur van 1000 tot 10000 K."
+    "admin_only": {
+      "message": "Alleen een beheerder kan de instellingen van een wekker veranderen."
+    },
+    "lights_required": {
+      "message": "Kies minstens één lamp."
+    },
+    "invalid_steps": {
+      "message": "Geef minstens één stap, elk met een helderheid van 1 tot 100% en een kleurtemperatuur van 1000 tot 10000 K."
+    }
   },
   "issues": {
     "missing_lights": {
