@@ -60,7 +60,7 @@
           "lights": "Lights",
           "ramp_mode": "How the light builds up",
           "ramp_timing": "When it begins",
-          "dry_run": "Trial mode"
+          "dry_run": "Test mode"
         },
         "data_description": {
           "lights": "The lights that come on. A light without color temperature only gets a brightness.",
