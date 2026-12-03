@@ -55,7 +55,7 @@ actions:
 
 ## A remote by the bed
 
-A short press snoozes, a long press stops. The names of the presses differ per remote; the entity's attributes show yours.
+A short press snoozes, a long press stops. The [notification on your phone](notifications.md) has the same buttons without an automation. The names of the presses differ per remote; the entity's attributes show yours.
 
 ```yaml
 triggers:
@@ -90,12 +90,12 @@ actions:
 
 ## Skip tomorrow from a button
 
-A button by the bed that skips the next morning, and takes it back with a double press. The dashboard can do the same with `switch.wake_skip_next`.
+A second button, by the door, that skips the next morning, and takes it back with a double press. On a dashboard `switch.wake_skip_next` does the same, and by voice "skip the next alarm", see [Assist and voice](assist.md).
 
 ```yaml
 triggers:
   - trigger: state
-    entity_id: event.bedside_remote
+    entity_id: event.door_button
     not_from: unavailable
 actions:
   - choose:
