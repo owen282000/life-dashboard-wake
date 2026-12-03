@@ -30,6 +30,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -366,11 +367,28 @@ def only_changes(entry: ConfigEntry, settings: Mapping[str, Any]) -> dict[str, A
     return {key: value for key, value in settings.items() if base.get(key, ...) != value}
 
 
-# The lights and how they build up, as the card and the configure action change them:
-# the same fields as under Configure, checked by the same selectors. The interval between
-# steps is in minutes here too.
+def _entity_ids(selector: EntitySelector) -> Callable[[Any], Any]:
+    """The selector of Configure, and entity ids only: the selector also takes registry ids."""
+    return vol.All(selector, [cv.entity_id])
+
+
+def _entity_or_none(selector: EntitySelector) -> Callable[[Any], Any]:
+    """One entity of the selector of Configure, or nothing: None or empty takes it away."""
+    return vol.Any(None, "", vol.All(selector, cv.entity_id))
+
+
+def _notify_services(value: Any) -> list[str]:
+    """Notify services as Configure stores them: with notify. in front, blanks left out."""
+    if not isinstance(value, list):
+        raise vol.Invalid("expected a list of notify services")
+    return [cv.service(notify_service(cv.string(item))) for item in value if str(item).strip()]
+
+
+# Every setting of Configure, as the card and the configure action change them: the same
+# fields, checked by the same selectors. A switch takes what a service takes for one (true,
+# "on"), not any text. The interval between steps is in minutes here too.
 SETTINGS_FIELDS: dict[str, Any] = {
-    CONF_LIGHTS: _LIGHTS,
+    CONF_LIGHTS: _entity_ids(_LIGHTS),
     CONF_RAMP_MODE: _RAMP_MODE,
     CONF_STEPS: _STEPS,
     CONF_STEP_MINUTES: _STEP_MINUTES,
@@ -382,15 +400,28 @@ SETTINGS_FIELDS: dict[str, Any] = {
     CONF_CURVE_INTERVAL: _CURVE_INTERVAL,
     CONF_RAMP_TIMING: _RAMP_TIMING,
     CONF_TRANSITION: _TRANSITION,
+    CONF_STOP_ON_LIGHT_OFF: cv.boolean,
+    CONF_SUNRISE_COLOR: cv.boolean,
+    CONF_CONTROL_LIGHTS: cv.boolean,
+    CONF_PRESENCE: _entity_ids(_PRESENCE),
+    CONF_PRESENCE_MODE: _PRESENCE_MODE,
+    CONF_BLOCKERS: _entity_ids(_BLOCKERS),
+    CONF_SKIP_IF_LIGHT_ON: cv.boolean,
+    CONF_PHONE_ALARM: _entity_or_none(_PHONE_ALARM),
+    CONF_CALENDAR: _entity_or_none(_CALENDAR),
+    CONF_CALENDAR_KEYWORD: vol.Any(None, TextSelector()),
     CONF_AUTO_OFF: _AUTO_OFF,
-    CONF_END_STATE: BooleanSelector(),
+    CONF_END_STATE: cv.boolean,
     CONF_END_KELVIN: _KELVIN,
     CONF_END_BRIGHTNESS: _BRIGHTNESS,
-    CONF_STOP_ON_LIGHT_OFF: BooleanSelector(),
-    CONF_SUNRISE_COLOR: BooleanSelector(),
     CONF_SNOOZE: _SNOOZE,
     CONF_AFTER_SNOOZE: _AFTER_SNOOZE,
+    CONF_NOTIFY: _notify_services,
+    CONF_DRY_RUN: cv.boolean,
 }
+
+# The lists that are kept in the order given, each entity once.
+_LISTS = (CONF_LIGHTS, CONF_PRESENCE, CONF_BLOCKERS, CONF_NOTIFY)
 
 
 class SettingsError(ValueError):
@@ -404,10 +435,14 @@ class SettingsError(ValueError):
 
 
 def current_settings(entry: ConfigEntry) -> dict[str, Any]:
-    """The lights and the build-up as they are now, defaults included."""
+    """Every setting as it is now, defaults included."""
     current = settings_of(entry)
     found = {key: current[key] for key in SETTINGS_FIELDS if key in current}
-    found[CONF_LIGHTS] = list(current[CONF_LIGHTS] or [])
+    for key in _LISTS:
+        found[key] = list(current[key] or [])
+    found[CONF_PHONE_ALARM] = current[CONF_PHONE_ALARM] or None
+    found[CONF_CALENDAR] = current[CONF_CALENDAR] or None
+    found[CONF_CALENDAR_KEYWORD] = current[CONF_CALENDAR_KEYWORD] or ""
     found[CONF_STEPS] = [dict(step) for step in current[CONF_STEPS]]
     minutes = current[CONF_STEP_INTERVAL] / 60
     found[CONF_STEP_MINUTES] = int(minutes) if float(minutes).is_integer() else minutes
@@ -417,15 +452,22 @@ def current_settings(entry: ConfigEntry) -> dict[str, Any]:
 def changed_options(entry: ConfigEntry, changes: Mapping[str, Any]) -> dict[str, Any]:
     """The options to store after `changes`, checked as Configure checks them.
 
-    Fields that are left out keep what they have. Raises SettingsError for lights that are
-    emptied or steps that are not steps.
+    Fields that are left out keep what they have; an empty list, None or an empty text takes
+    away what was chosen. Raises SettingsError for lights that are emptied or steps that are
+    not steps.
     """
     changes = dict(changes)
     options = settings_of(entry)
-    if CONF_LIGHTS in changes:
-        if not changes[CONF_LIGHTS]:
-            raise SettingsError(CONF_LIGHTS, "lights_required")
-        changes[CONF_LIGHTS] = list(dict.fromkeys(changes[CONF_LIGHTS]))
+    if CONF_LIGHTS in changes and not changes[CONF_LIGHTS]:
+        raise SettingsError(CONF_LIGHTS, "lights_required")
+    for key in _LISTS:
+        if key in changes:
+            changes[key] = list(dict.fromkeys(changes[key] or []))
+    for key in (CONF_PHONE_ALARM, CONF_CALENDAR):
+        if key in changes:
+            changes[key] = changes[key] or None
+    if CONF_CALENDAR_KEYWORD in changes:
+        changes[CONF_CALENDAR_KEYWORD] = str(changes[CONF_CALENDAR_KEYWORD] or "").strip()
     if CONF_STEPS in changes:
         if (steps := clean_steps(changes.pop(CONF_STEPS))) is None:
             raise SettingsError(CONF_STEPS, "invalid_steps")

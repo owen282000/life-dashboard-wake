@@ -51,6 +51,16 @@ DEFAULTS: dict[str, Any] = {
     "sunrise_color": False,
     "snooze": 9,
     "after_snooze": "ramp_again",
+    "control_lights": True,
+    "presence": [],
+    "presence_mode": "any",
+    "blockers": [],
+    "skip_if_light_on": False,
+    "phone_alarm": None,
+    "calendar": None,
+    "calendar_keyword": "",
+    "notify_services": [],
+    "dry_run": False,
 }
 
 
@@ -190,7 +200,23 @@ async def test_configure_a_curve_and_the_lights(
         {"steps": "bright"},
         {"lights": ["switch.night_lamp"]},
         {"lights": "not an entity"},
+        {"lights": ["not an entity"]},
         {"brightness": 50},
+        {"presence": ["light.bedside_left"]},
+        {"presence": "person.owen"},
+        {"presence_mode": "most"},
+        {"blockers": ["light.bedside_left"]},
+        {"blockers": ["input_boolean"]},
+        {"skip_if_light_on": "maybe"},
+        {"phone_alarm": "calendar.work"},
+        {"phone_alarm": ["sensor.pixel_next_alarm"]},
+        {"calendar": "sensor.pixel_next_alarm"},
+        {"calendar_keyword": ["Off"]},
+        {"control_lights": "sometimes"},
+        {"notify_services": "notify.mobile_app_pixel"},
+        {"notify_services": ["light.turn_on"]},
+        {"notify_services": ["notify.Not a service"]},
+        {"dry_run": "half"},
     ],
 )
 async def test_configure_refuses_what_configure_refuses(
@@ -332,3 +358,166 @@ async def test_configure_aims_at_one_of_two(
 
     settings = await get_settings(hass, entity_id="switch.bedroom")
     assert settings["auto_off"] == 40
+
+
+async def test_configure_when_it_does_not_go(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    answer = await configure(
+        hass,
+        presence=["person.owen", "person.sanne", "person.owen"],
+        presence_mode="all",
+        blockers=["input_boolean.day_off"],
+        skip_if_light_on=True,
+    )
+    assert answer["presence"] == ["person.owen", "person.sanne"]
+    assert answer["presence_mode"] == "all"
+    assert answer["blockers"] == ["input_boolean.day_off"]
+    assert answer["skip_if_light_on"] is True
+    assert dict(entry.options) == {
+        "presence": ["person.owen", "person.sanne"],
+        "presence_mode": "all",
+        "blockers": ["input_boolean.day_off"],
+        "skip_if_light_on": True,
+    }
+    assert entry.runtime_data.options["presence"] == ["person.owen", "person.sanne"]
+
+    # An empty list takes them away again, and the defaults are not stored.
+    answer = await configure(hass, presence=[], blockers=[], presence_mode="any")
+    assert answer["presence"] == []
+    assert answer["blockers"] == []
+    assert dict(entry.options) == {"skip_if_light_on": True}
+
+
+async def test_configure_takes_away_presence_chosen_when_adding(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake(data={"presence": ["person.owen"]})
+    assert (await get_settings(hass))["presence"] == ["person.owen"]
+    answer = await configure(hass, presence=[])
+    assert answer["presence"] == []
+    # It differs from what was set when adding, so it is stored.
+    assert dict(entry.options) == {"presence": []}
+    attributes = hass.states.get(NEXT)
+    assert attributes is not None
+    assert attributes.attributes["presence_ok"] is True
+
+
+async def test_configure_the_phone_and_the_calendar(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    answer = await configure(
+        hass,
+        phone_alarm="sensor.pixel_next_alarm",
+        calendar="calendar.roster",
+        calendar_keyword="  Off ",
+    )
+    assert answer["phone_alarm"] == "sensor.pixel_next_alarm"
+    assert answer["calendar"] == "calendar.roster"
+    assert answer["calendar_keyword"] == "Off"
+    assert dict(entry.options) == {
+        "phone_alarm": "sensor.pixel_next_alarm",
+        "calendar": "calendar.roster",
+        "calendar_keyword": "Off",
+    }
+
+    # None or an empty text takes them away; the defaults are not stored.
+    answer = await configure(hass, phone_alarm=None, calendar="", calendar_keyword="")
+    assert answer["phone_alarm"] is None
+    assert answer["calendar"] is None
+    assert answer["calendar_keyword"] == ""
+    assert dict(entry.options) == {}
+
+
+async def test_configure_the_lights_their_behavior_and_test_mode(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, light_calls: LightCalls
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    answer = await configure(
+        hass, control_lights=False, stop_on_light_off=False, sunrise_color=True, dry_run=True
+    )
+    assert [answer[key] for key in ("control_lights", "stop_on_light_off", "dry_run")] == [
+        False,
+        False,
+        True,
+    ]
+    assert dict(entry.options) == {
+        "control_lights": False,
+        "stop_on_light_off": False,
+        "sunrise_color": True,
+        "dry_run": True,
+    }
+    assert attribute(hass, NEXT, "dry_run") is True
+    assert attribute(hass, NEXT, "control_lights") is False
+
+    # Test mode on its own, as the card switches it.
+    await configure(hass, dry_run=False)
+    assert attribute(hass, NEXT, "dry_run") is False
+    assert "dry_run" not in entry.options
+
+
+async def test_configure_the_phones_for_the_notification(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    answer = await configure(
+        hass,
+        notify_services=[
+            "notify.mobile_app_pixel",
+            "mobile_app_iphone_van_owen",
+            " ",
+            "notify.mobile_app_pixel",
+        ],
+    )
+    # As Configure stores them: with notify. in front, each once, blanks left out.
+    assert answer["notify_services"] == [
+        "notify.mobile_app_pixel",
+        "notify.mobile_app_iphone_van_owen",
+    ]
+    assert entry.options["notify_services"] == answer["notify_services"]
+
+    answer = await configure(hass, notify_services=[])
+    assert answer["notify_services"] == []
+    assert dict(entry.options) == {}
+
+
+async def test_configure_everything_at_once_as_the_card_saves_it(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    entry = await setup_wake()
+    changed = {
+        **DEFAULTS,
+        "lights": [LEFT],
+        "ramp_timing": "finish_at_wake_time",
+        "transition": 5,
+        "presence": ["person.owen"],
+        "phone_alarm": "sensor.pixel_next_alarm",
+        "auto_off": 0,
+        "end_state": False,
+        "snooze": 5,
+        "after_snooze": "restore",
+        "notify_services": ["notify.mobile_app_pixel"],
+    }
+    assert await configure(hass, **changed) == changed
+    # What equals the defaults is left out.
+    assert set(entry.options) == {
+        "lights",
+        "ramp_timing",
+        "transition",
+        "presence",
+        "phone_alarm",
+        "auto_off",
+        "end_state",
+        "snooze",
+        "after_snooze",
+        "notify_services",
+    }
+    assert await get_settings(hass) == changed

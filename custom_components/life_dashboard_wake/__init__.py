@@ -127,16 +127,10 @@ _CLEAR_VACATION_SCHEMA = vol.Schema({**_TARGET, vol.Optional(ATTR_START): cv.dat
 _GET_SCHEDULE_SCHEMA = vol.Schema(
     {**_TARGET, vol.Optional(ATTR_DAYS, default=14): vol.All(int, vol.Range(min=1, max=31))}
 )
-# Every field is optional: what is left out keeps what it has. The lights have to be
-# lights; the rest is checked by the selectors of Configure.
+# Every field is optional: what is left out keeps what it has. Each is checked by the
+# selector of Configure.
 _CONFIGURE_SCHEMA = vol.Schema(
-    {
-        **_TARGET,
-        **{vol.Optional(key): selector for key, selector in SETTINGS_FIELDS.items()},
-        vol.Optional(ATTR_LIGHTS): vol.All(
-            SETTINGS_FIELDS[ATTR_LIGHTS], cv.entities_domain(LIGHT_DOMAIN)
-        ),
-    }
+    {**_TARGET, **{vol.Optional(key): check for key, check in SETTINGS_FIELDS.items()}}
 )
 
 type Action = Callable[
@@ -292,7 +286,7 @@ def _start(alarm: WakeAlarm, call: ServiceCall) -> dict[str, Any]:
 
 
 async def _async_configure(alarm: WakeAlarm, call: ServiceCall) -> dict[str, Any]:
-    """Change the lights and the build-up, as saving Configure does, and answer with them.
+    """Change the settings, as saving Configure does, and answer with all of them.
 
     A wake-up that is going ends first, as with a change under Configure, with this call
     as the cause; then the wake-up light loads again with the new settings.

@@ -57,8 +57,8 @@ With one wake-up light an action needs no target. With more than one, pass its `
 | `life_dashboard_wake.get_schedule` | The coming `days` from today (1 to 31, 14 by default), as an answer |
 | `life_dashboard_wake.skip_next` | Skips the next wake-up that would go, with a skip on its date. Asked again while that skip stands, it changes nothing, so a button pressed twice does not skip two mornings |
 | `life_dashboard_wake.unskip_next` | Takes back what `skip_next` did: the date gets back what it had before, such as another time set for it |
-| `life_dashboard_wake.get_settings` | The lights and how they build up, as they are now, as an answer. Anyone may ask |
-| `life_dashboard_wake.configure` | Changes the lights and how they build up, as **Configure** does. Only an administrator, or an automation or script without a user |
+| `life_dashboard_wake.get_settings` | Every setting of **Configure** as it is now, as an answer. Anyone may ask |
+| `life_dashboard_wake.configure` | Changes any setting of **Configure**, as Configure does. Only an administrator, or an automation or script without a user |
 
 ```yaml
 action: life_dashboard_wake.set_exception
@@ -154,11 +154,21 @@ response_variable: settings
 #   end_brightness: 40
 #   stop_on_light_off: true
 #   sunrise_color: false
+#   control_lights: true
+#   presence: []
+#   presence_mode: any
+#   blockers: []
+#   skip_if_light_on: false
+#   phone_alarm: null
+#   calendar: null
+#   calendar_keyword: ""
 #   snooze: 9
 #   after_snooze: ramp_again
+#   notify_services: []
+#   dry_run: false
 ```
 
-`configure` takes the same fields, each of them optional: what you leave out keeps what it has. It answers with the settings as they are after the change:
+`configure` takes the same fields, each of them optional: what you leave out keeps what it has, and an empty list, `null` or an empty text takes away what was chosen. It answers with all settings as they are after the change:
 
 ```yaml
 action: life_dashboard_wake.configure
@@ -171,7 +181,17 @@ data:
 response_variable: settings
 ```
 
-- The checks are those of **Configure**, with the same limits: a brightness from 1 to 100%, a color temperature from 1000 to 10000 K, `step_minutes` from 0.5 to 60, `curve_duration` from 1 to 120 minutes, `curve_interval` from 5 to 600 seconds, `transition` up to 300 seconds, `auto_off` up to 240 minutes (0 leaves the lights on) and `snooze` from 1 to 120 minutes. At least one light, and at least one step.
+```yaml
+action: life_dashboard_wake.configure
+data:
+  presence: [person.owen, person.sanne]
+  presence_mode: all
+  phone_alarm: sensor.pixel_8_next_alarm
+  notify_services: [notify.mobile_app_pixel_8]
+  calendar: null
+```
+
+- The checks are those of **Configure**, with the same limits: a brightness from 1 to 100%, a color temperature from 1000 to 10000 K, `step_minutes` from 0.5 to 60, `curve_duration` from 1 to 120 minutes, `curve_interval` from 5 to 600 seconds, `transition` up to 300 seconds, `auto_off` up to 240 minutes (0 leaves the lights on) and `snooze` from 1 to 120 minutes. At least one light, and at least one step. The entities have to be of the kinds Configure offers: persons, device trackers, zones or binary sensors for `presence`; binary sensors, input booleans, switches, persons, device trackers or groups for `blockers`; a sensor for `phone_alarm` and a calendar for `calendar`. `presence_mode` is `any` or `all`. `notify_services` are notify services, stored with `notify.` in front as Configure does, each once. A switch such as `dry_run` takes `true` or `false`.
 - Only what differs from the defaults is stored, as **Configure** does, so a better default in a later version still reaches you.
 - A change loads the wake-up light again. A wake-up that is going ends first, as when you save **Configure**: `life_dashboard_wake_stopped` with `reason: options`, with the call as its parent context.
 - A user who is not an administrator gets "Only an administrator can change the settings of a wake-up light." An automation or a script without a user may.

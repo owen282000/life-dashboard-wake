@@ -131,13 +131,13 @@ presets:
 
 The small card and the tile open the schedule in the dialog of Home Assistant: a sheet from below on a phone, a dialog on a computer. The back button closes it. Leave the height under **Layout** on automatic, as the card grows with large text and a tile grows while the light comes on. `compact` from 0.2.0 is gone, the week of the small card took its place.
 
-**Skip** on the small card skips the next wake-up after a second tap, **Bring back** undoes it with one. In the schedule, tap a day to open its panel. **Every Friday** changes the weekday, **Only Friday 4 December** changes that one date: another time, a shift, a quick time or Skip. **Vacation** at the bottom sets a period with no wake-up. **Settings** next to it, for an administrator, sets the lights, how they come on, when they go off and the snooze, the same settings as under Configure. [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md) goes through all of it.
+**Skip** on the small card skips the next wake-up after a second tap, **Bring back** undoes it with one. In the schedule, tap a day to open its panel. **Every Friday** changes the weekday, **Only Friday 4 December** changes that one date: another time, a shift, a quick time or Skip. **Vacation** at the bottom sets a period with no wake-up. **Settings** next to it holds every setting of the wake-up light, the same as under Configure and in the same groups; an administrator changes them there, anyone else reads them. [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md) goes through all of it.
 
 Language, time format and time zone follow your Home Assistant profile.
 
 ### The wake-up light
 
-Everything else is under **Configure** on the integration:
+These are under **Settings** in the schedule, and under **Configure** on the integration:
 
 - **How the light builds up**: steps or a curve, and whether it begins at the wake time or is done by then.
 - **When it does not go**: who has to be home, entities that hold it back, and a light that is already on.

@@ -68,6 +68,14 @@ import {
   readSettings,
   settingsChanges,
   withPreset,
+  ENTITY_FILTERS,
+  GROUPS,
+  GROUP_TITLES,
+  entityChoices,
+  entityFits,
+  notifyChoices,
+  settingsSummary,
+  slugOf,
 } from "../../custom_components/life_dashboard_wake/www/life-dashboard-wake-card.js";
 import { DEVICE, IDS, NOW, TIME_ZONE, at, makeWorld } from "./fixtures.mjs";
 import { DOMAIN as FIXTURE_DOMAIN } from "./fixtures.mjs";
@@ -643,12 +651,18 @@ test("no title or label ends in a full stop, and sentences do", () => {
     "vacationNew", "edDays", "edSnoozeOnly", "edDisplay", "edSummary", "edTile", "edFullView", "edDisplayHelp", "again",
     "restore", "turnOn", "downShort", "downLine", "openSchedule", "lightIn", "offShort", "stopToday", "confirmStop",
     "skipBlocked", "skipLightOn", "tagBlocked", "setTitle", "setLights", "setLightsNone", "setBuild", "setGentle", "setCustom",
-    "setTakes", "setAfter", "setEndState", "setSnooze", "setSaved", "setFailed", "setMore", "setMoreHelp", "setLoading", "edWake"]) {
+    "setTakes", "setEndState", "setSnooze", "setSaved", "setFailed", "setLoading", "edWake", "setGroupBuild", "setGroupWhen",
+    "setGroupSources", "setGroupAfter", "setGroupSnooze", "setGroupNotify", "setTiming", "setTimingStart", "setTimingFinish",
+    "setTransition", "setStopOnOff", "setSunrise", "setSelf", "setPresence", "setPresenceMode", "setPresenceAny", "setBlockers",
+    "setLightOn", "setPhone", "setCalendar", "setKeyword", "setNone", "setAfterSnooze", "setSnoozeRamp", "setSnoozeRestore",
+    "setNoPhones", "setTestSwitch", "setTestOn", "setTestOff", "setAlso", "setAlsoPath", "sumAlways", "sumPresentOne", "sumOffAfter"]) {
     assert.doesNotMatch(translate("en", key), /\.$/, key);
     assert.doesNotMatch(translate("nl", key), /\.$/, key);
   }
   for (const key of ["noAlarmBody", "offBody", "offWould", "away", "pickBody", "missingBody", "vacationNote", "unreachableBody", "mainDuringRun",
-    "setAutoOffHelp", "setEndHelp", "setRunning", "setLoadFailed", "setAdminOnly", "edWakeNote", "edWakePick"]) {
+    "setAutoOffHelp", "setEndHelp", "setRunning", "setLoadFailed", "setAdminOnly", "edWakeNote", "edWakePick", "setTimingHelp",
+    "setStopOnOffHelp", "setSunriseHelp", "setSelfHelp", "setPresenceHelp", "setBlockersHelp", "setLightOnHelp", "setPhoneHelp",
+    "setCalendarHelp", "setKeywordHelp", "setNotifyHelp", "setTestHelp"]) {
     assert.match(translate("en", key), /\.$/, key);
     assert.match(translate("nl", key), /\.$/, key);
   }
@@ -1095,4 +1109,104 @@ test("configure of the stand-in changes the ramp the card draws", async () => {
   const guest = makeWorld({ admin: false });
   await assert.rejects(guest.hass().callService(FIXTURE_DOMAIN, "configure", { device_id: DEVICE, auto_off: 5 }),
     (error) => /administrator/.test(error.message));
+});
+
+test("every setting of Configure is read, with a default for what is missing or wrong", () => {
+  const empty = readSettings({});
+  assert.deepEqual([empty.presence, empty.blockers, empty.notify_services], [[], [], []]);
+  assert.deepEqual([empty.phone_alarm, empty.calendar, empty.calendar_keyword], [null, null, ""]);
+  assert.deepEqual([empty.control_lights, empty.skip_if_light_on, empty.dry_run, empty.presence_mode], [true, false, false, "any"]);
+  const read = readSettings({ presence: ["person.owen", "person.owen", 3], presence_mode: "all", blockers: "input_boolean.day_off",
+    phone_alarm: "", calendar: "calendar.roster", calendar_keyword: "  Off ", notify_services: ["notify.mobile_app_pixel_8"],
+    dry_run: "yes", control_lights: false });
+  assert.deepEqual(read.presence, ["person.owen"]);
+  assert.equal(read.presence_mode, "all");
+  assert.deepEqual(read.blockers, [], "one entity that is no list is not a list");
+  assert.equal(read.phone_alarm, null);
+  assert.equal(read.calendar, "calendar.roster");
+  assert.equal(read.calendar_keyword, "Off");
+  assert.equal(read.dry_run, false, "only a real true switches it on");
+  assert.equal(read.control_lights, false);
+  assert.equal(readSettings({ presence_mode: "most" }).presence_mode, "any");
+});
+
+test("the card knows every setting that get_settings answers with", () => {
+  const constants = readFileSync(new URL("../../custom_components/life_dashboard_wake/const.py", import.meta.url), "utf8");
+  const block = constants.slice(constants.indexOf("DEFAULT_OPTIONS"), constants.indexOf("}", constants.indexOf("DEFAULT_OPTIONS")));
+  const names = Object.fromEntries([...constants.matchAll(/^(CONF_\w+): Final = "(\w+)"/gm)].map((match) => [match[1], match[2]]));
+  const options = [...block.matchAll(/(CONF_\w+):/g)].map((match) => names[match[1]])
+    .map((key) => (key === "step_interval" ? "step_minutes" : key));
+  // The lights are set when adding; the rest are the options.
+  assert.deepEqual(new Set(SETTING_KEYS), new Set(["lights", ...options]));
+  for (const key of ["control_lights", "skip_if_light_on", "dry_run", "sunrise_color"]) {
+    assert.equal(DEFAULT_SETTINGS[key], new RegExp(`CONF_${key.toUpperCase()}: (True|False),`).exec(constants)[1] === "True", key);
+  }
+});
+
+test("the entities to choose from are those of the pickers of Configure", () => {
+  const flow = readFileSync(new URL("../../custom_components/life_dashboard_wake/config_flow.py", import.meta.url), "utf8");
+  const domains = (name) => {
+    const start = flow.indexOf(`\n${name} = EntitySelector(`);
+    const body = flow.slice(start + 1, flow.indexOf("\n_", start + 1));
+    return [...body.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]).filter((word) => !["timestamp"].includes(word));
+  };
+  assert.deepEqual(ENTITY_FILTERS.lights.domain, domains("_LIGHTS"));
+  assert.deepEqual(ENTITY_FILTERS.presence.domain, domains("_PRESENCE"));
+  assert.deepEqual(ENTITY_FILTERS.blockers.domain, domains("_BLOCKERS"));
+  assert.deepEqual(ENTITY_FILTERS.calendar.domain, domains("_CALENDAR"));
+  assert.deepEqual(ENTITY_FILTERS.phone_alarm.domain, domains("_PHONE_ALARM"));
+  assert.match(flow, /_PHONE_ALARM = EntitySelector\(EntitySelectorConfig\(domain="sensor", device_class="timestamp"\)\)/);
+  assert.equal(ENTITY_FILTERS.phone_alarm.device_class, "timestamp");
+
+  const hass = makeWorld().hass();
+  assert.deepEqual(entityChoices(hass, "presence").map((item) => item.id), ["binary_sensor.bed", "person.owen", "person.sanne"]);
+  assert.deepEqual(entityChoices(hass, "phone_alarm").map((item) => item.id), ["sensor.iphone_next_alarm"], "only a timestamp");
+  assert.deepEqual(entityChoices(hass, "calendar").map((item) => item.name), ["Roster"]);
+  assert.ok(entityChoices(hass, "blockers", ["switch.gone"]).some((item) => item.id === "switch.gone"), "what is chosen stays");
+  assert.equal(entityFits(hass, "sensor.bedroom_temperature", ENTITY_FILTERS.phone_alarm), false);
+  assert.equal(entityFits(hass, "light.ceiling", ENTITY_FILTERS.presence), false);
+});
+
+test("the phones are named after the device the Home Assistant app made", () => {
+  assert.equal(slugOf("iPhone van Owen"), "iphone_van_owen");
+  assert.equal(slugOf("Owen's iPhone"), "owen_s_iphone");
+  assert.equal(slugOf("Téléphone d'Élise"), "telephone_d_elise");
+  const hass = makeWorld({ language: "nl" }).hass();
+  assert.deepEqual(notifyChoices(hass), [
+    { service: "notify.mobile_app_iphone_van_owen", name: "iPhone van Owen" },
+    { service: "notify.mobile_app_pixel_8", name: "Pixel 8" },
+  ], "only the app, not another notify service");
+  // A service that is chosen but gone, or that the app named before a rename, still shows.
+  assert.deepEqual(notifyChoices(hass, ["notify.mobile_app_old_tablet"]).map((item) => item.name), ["iPhone van Owen", "Old tablet", "Pixel 8"]);
+});
+
+test("a folded group says in a line what it is set to", () => {
+  assert.deepEqual(GROUPS, ["build", "when", "sources", "after", "snooze", "notify", "test"]);
+  assert.deepEqual(Object.keys(GROUP_TITLES), GROUPS);
+  const hass = makeWorld({ language: "nl" }).hass();
+  const t = (key, values) => translate("nl", key, values);
+  const base = readSettings({ lights: ["light.bedside_left", "light.ceiling"] });
+  const plain = settingsSummary(base, hass, t);
+  assert.equal(plain.build, "Slaapkamerlamp links en Plafondlamp · Standaard · 8 min");
+  assert.equal(plain.when, "Elke dag van het schema");
+  assert.equal(plain.sources, "Uit");
+  assert.equal(plain.after, "Uit na 40 min · 2200 K, 40%");
+  assert.equal(plain.snooze, "9 min · Opnieuw opbouwen");
+  assert.equal(plain.notify, "Uit");
+  assert.equal(plain.test, "Uit");
+  const set = settingsSummary({ ...base, presence: ["person.owen"], phone_alarm: "sensor.iphone_next_alarm",
+    calendar: "calendar.roster", notify_services: ["notify.mobile_app_iphone_van_owen"], auto_off: 0, dry_run: true,
+    after_snooze: "restore", skip_if_light_on: true }, hass, t);
+  assert.equal(set.when, "Alleen als Owen thuis is · Niet als er een lamp aan is");
+  assert.equal(set.sources, "Volgt iPhone van Owen · Agenda Rooster");
+  assert.equal(set.after, "Lampen blijven aan · 2200 K, 40%");
+  assert.equal(set.snooze, "9 min · Meteen terug");
+  assert.equal(set.notify, "iPhone van Owen");
+  assert.equal(set.test, "Aan");
+  const two = (mode) => settingsSummary({ ...base, presence: ["person.owen", "person.sanne"], presence_mode: mode,
+    blockers: ["input_boolean.day_off"] }, hass, t).when;
+  assert.equal(two("any"), "Alleen als Owen of Sanne thuis is · Niet als Vrij");
+  assert.equal(two("all"), "Alleen als Owen en Sanne thuis zijn · Niet als Vrij");
+  const english = settingsSummary({ ...base, lights: ["light.a", "light.b", "light.c"] }, makeWorld().hass(), (key, values) => translate("en", key, values));
+  assert.match(english.build, /^3 lights · Standard · 8 mins?$/);
 });
