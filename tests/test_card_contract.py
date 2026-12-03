@@ -151,3 +151,19 @@ async def test_a_day_that_is_off_only_goes_with_a_time_of_its_own(
     await call("set_exception", date="2026-12-05", time="09:00:00")
     assert hass.states.get(NEXT).state == "2026-12-05T08:00:00+00:00"
     assert attributes(hass, NEXT)["reason"] == "shifted"
+
+
+async def test_a_shift_that_would_leave_the_day_stops_at_its_edge(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    await setup_wake()
+    await hass.services.async_call(
+        DOMAIN, "set_exception", {"date": "2026-12-04", "shift_minutes": -500}, blocking=True
+    )
+    await hass.async_block_till_done()
+    # The exceptions carry the shift as given; the card stops it at midnight as the
+    # integration does, so both show Friday at 00:00.
+    assert attributes(hass, NEXT)["exceptions"] == [{"date": "2026-12-04", "shift_minutes": -500}]
+    assert hass.states.get(NEXT).state == "2026-12-03T23:00:00+00:00"
+    assert attributes(hass, NEXT)["shift_minutes"] == -420

@@ -597,3 +597,15 @@ test("a one-off time moves within its own date, as the integration keeps it", ()
   const late = weekPlan({ today: "2026-12-03", days, exceptions: readExceptions([{ date: "2026-12-05", time: "23:45" }]) })[2];
   assert.deepEqual(exceptionRequest(late, { shift: 30 }), { service: "set_exception", data: { date: "2026-12-05", time: "23:59:00" } });
 });
+
+test("a shift from the store that would leave the day stops at its edge, as the integration does", () => {
+  const exceptions = readExceptions([
+    { date: "2026-12-04", shift_minutes: -500 },
+    { date: "2026-12-07", shift_minutes: 1439 },
+  ]);
+  const rows = weekPlan({ today: "2026-12-03", days: week({ friday: { time: 420 }, monday: { time: 420 } }), exceptions });
+  assert.deepEqual([rows[1].kind, rows[1].wake, rows[1].shift], ["on", 0, -420]);
+  assert.deepEqual([rows[4].kind, rows[4].wake, rows[4].shift], ["on", 1439, 1019]);
+  // An hour later counts from where the alarm really is.
+  assert.deepEqual(exceptionRequest(rows[1], { shift: 60 }).data, { date: "2026-12-04", shift_minutes: -360 });
+});

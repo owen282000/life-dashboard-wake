@@ -107,7 +107,7 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
     if (exception?.skip) return null;
     if (exception?.time) return minutesOf(exception.time);
     if (!store.on[weekday]) return null;
-    return minutesOf(store.times[weekday]) + (exception?.shift_minutes ?? 0);
+    return Math.min(Math.max(minutesOf(store.times[weekday]) + (exception?.shift_minutes ?? 0), 0), 1439);
   };
   const midnight = (date) => Date.parse(`${date}T00:00:00Z`) - OFFSET;
   const nextWake = () => {

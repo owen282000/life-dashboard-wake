@@ -895,9 +895,10 @@ export function weekPlan({ today, nowMinutes = null, days = {}, exceptions = new
       if (dayOn) row.shift = exception.time - base || null;
       else row.once = true;
     } else if (dayOn) {
+      // A shift stays within its own date, as the integration keeps it.
       row.kind = "on";
-      row.wake = base + (exception?.shift ?? 0);
-      row.shift = exception?.shift || null;
+      row.wake = Math.min(Math.max(base + (exception?.shift ?? 0), 0), DAY_MINUTES - 1);
+      row.shift = row.wake - base || null;
     }
     const anchor = row.kind === "on" ? row.wake : row.kind === "skipped" ? base : null;
     if (anchor !== null) {
