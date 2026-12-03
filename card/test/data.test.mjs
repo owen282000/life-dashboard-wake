@@ -651,12 +651,18 @@ test("no title or label ends in a full stop, and sentences do", () => {
     "vacationNew", "edDays", "edSnoozeOnly", "edDisplay", "edSummary", "edTile", "edFullView", "edDisplayHelp", "again",
     "restore", "turnOn", "downShort", "downLine", "openSchedule", "lightIn", "offShort", "stopToday", "confirmStop",
     "skipBlocked", "skipLightOn", "tagBlocked", "setTitle", "setLights", "setLightsNone", "setBuild", "setGentle", "setCustom",
-    "setTakes", "setAfter", "setEndState", "setSnooze", "setSaved", "setFailed", "setMore", "setMoreHelp", "setLoading", "edWake"]) {
+    "setTakes", "setEndState", "setSnooze", "setSaved", "setFailed", "setLoading", "edWake", "setGroupBuild", "setGroupWhen",
+    "setGroupSources", "setGroupAfter", "setGroupSnooze", "setGroupNotify", "setTiming", "setTimingStart", "setTimingFinish",
+    "setTransition", "setStopOnOff", "setSunrise", "setSelf", "setPresence", "setPresenceMode", "setPresenceAny", "setBlockers",
+    "setLightOn", "setPhone", "setCalendar", "setKeyword", "setNone", "setAfterSnooze", "setSnoozeRamp", "setSnoozeRestore",
+    "setNoPhones", "setTestSwitch", "setTestOn", "setTestOff", "setAlso", "setAlsoPath", "sumAlways", "sumPresentOne", "sumOffAfter"]) {
     assert.doesNotMatch(translate("en", key), /\.$/, key);
     assert.doesNotMatch(translate("nl", key), /\.$/, key);
   }
   for (const key of ["noAlarmBody", "offBody", "offWould", "away", "pickBody", "missingBody", "vacationNote", "unreachableBody", "mainDuringRun",
-    "setAutoOffHelp", "setEndHelp", "setRunning", "setLoadFailed", "setAdminOnly", "edWakeNote", "edWakePick"]) {
+    "setAutoOffHelp", "setEndHelp", "setRunning", "setLoadFailed", "setAdminOnly", "edWakeNote", "edWakePick", "setTimingHelp",
+    "setStopOnOffHelp", "setSunriseHelp", "setSelfHelp", "setPresenceHelp", "setBlockersHelp", "setLightOnHelp", "setPhoneHelp",
+    "setCalendarHelp", "setKeywordHelp", "setNotifyHelp", "setTestHelp"]) {
     assert.match(translate("en", key), /\.$/, key);
     assert.match(translate("nl", key), /\.$/, key);
   }
