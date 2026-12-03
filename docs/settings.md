@@ -30,7 +30,7 @@ A new wake-up light is on right away, at 07:00 from Monday to Friday. Saturday a
 
 ## Configure
 
-Everything except the name is under **Configure** on the integration. The lights, how they build up, when they go off, the end state and the snooze can also be set on the card, by an administrator: see [The card](card.md#settings-on-the-card). Both change the same settings, and so do the actions `life_dashboard_wake.get_settings` and `life_dashboard_wake.configure` in [Entities, actions and events](entities-and-services.md#the-settings). The first page has the lights, how they build up, when that begins, and test mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
+Everything except the name is under **Configure** on the integration, and all of it is also under **Settings** in the schedule of the card, in the same groups and order, for an administrator: see [The card](card.md#settings-on-the-card). Both change the same settings, and so do the actions `life_dashboard_wake.get_settings` and `life_dashboard_wake.configure` in [Entities, actions and events](entities-and-services.md#the-settings). The first page has the lights, how they build up, when that begins, and test mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
 
 ### How the light builds up
 

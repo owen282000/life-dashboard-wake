@@ -8,21 +8,26 @@ All notable changes to this integration are documented here. The format follows
 
 ### Added
 
-- Settings on the card. An administrator opens **Settings** under the schedule, in the
-  window and with `display: full`, and sets the lights with Home Assistant's own picker,
-  how the light comes on (Gentle in 15 minutes, Standard in 8, Quick in 4, or Custom with
-  the number of steps or a curve, the minutes between them and the brightness and color
-  temperature at both ends, with a preview of the colors and the length), when the lights
-  go off, the end state and the snooze. Save sends only what changed and says whether it
-  worked; **More settings** leads to the page of the integration for the rest. Anyone else
-  sees the lights in a line. The visual editor of the card has the lights and the build-up
-  too, under the card's options, saved as soon as they change. In all eleven languages.
-- The services `get_settings` and `configure`: read the lights and the build-up, and
-  change any of them, with the checks and limits of Configure. Only what differs from the
-  defaults is stored, a wake-up that is going ends first as with Configure, and only an
-  administrator, or an automation without a user, can change them. Both answer with the
-  settings. The settings stay in the integration, so the wake-up light goes without a
-  dashboard and two cards never disagree.
+- Settings on the card. **Settings** under the schedule, in the window and with
+  `display: full`, holds every setting of the wake-up light, in the groups and order of
+  Configure: Lights and build-up (the lights with Home Assistant's own picker, Gentle in
+  15 minutes, Standard in 8, Quick in 4 or Custom with a preview of the colors and the
+  length, when it begins, the fade, stopping when a light goes off, sunrise colors and
+  driving the lights yourself), When it does not go, Phone and calendar, After waking,
+  Snooze, Notification on your phone (the phones with the Home Assistant app, by name)
+  and Test mode. Each group folds, with a line that says how it is set. Save sends only
+  what changed and says whether it worked; test mode switches at once. A line under it
+  links to the same settings under Settings > Devices & services. Someone who is no
+  administrator reads the line of each group. The visual editor of the card has the same
+  groups, saved as soon as they change. Buttons and links read in any theme, also with a
+  purple primary color. In all eleven languages.
+- The services `get_settings` and `configure`: read every setting of Configure, and
+  change any of them, with the checks and limits of Configure. An empty list or nothing
+  takes away what was chosen. Only what differs from the defaults is stored, a wake-up
+  that is going ends first as with Configure, and only an administrator, or an
+  automation without a user, can change them. Both answer with the settings. The
+  settings stay in the integration, so the wake-up light goes without a dashboard and two
+  cards never disagree.
 
 ## [0.3.0] - 2026-12-03
 

@@ -66,15 +66,23 @@ Set the time back to the weekday's time and the date is simply back on the sched
 
 ## Settings on the card
 
-**Settings** at the bottom of the schedule, next to **Vacation**, opens the settings of the wake-up light. It is only there for an administrator of Home Assistant; anyone else sees a line with its lights. The settings belong to the wake-up light, not to the card: they are the same as under **Configure** on the integration, every card shows the same, and the wake-up light goes without any dashboard.
+**Settings** at the bottom of the schedule, next to **Vacation**, opens the settings of the wake-up light. They belong to the wake-up light, not to the card: they are the same as under **Configure** on the integration, every card shows the same, and the wake-up light goes without any dashboard. They are in the groups of Configure, in its order, so you find a setting in the same place in both. **Lights and build-up** is open, the others are folded, with a line in their head that says how they are set, such as "Only when Owen is home" or "Off".
 
-- **Lights**, with the picker of Home Assistant. While that picker is not loaded yet the card lists every light to tick.
-- **How the light comes on**: **Gentle** takes 15 minutes in six steps, **Standard** is the default of five steps two minutes apart, 8 minutes, and **Quick** takes those five steps in 4 minutes. **Custom** shows the steps as they are: how many, the minutes between them, and the brightness and color temperature at the start and the end, or a curve with its length. A changed number or end draws the steps again from one end to the other, starting slowly; only the minutes between them leave the steps as they are. Under it a bar in the colors of the steps says how long it takes.
-- **Afterwards**: when the lights go off (0 leaves them on), the end state before they do, and the length of a snooze.
+- **Lights and build-up**: the lights, with the picker of Home Assistant. How the light comes on: **Gentle** takes 15 minutes in six steps, **Standard** is the default of five steps two minutes apart, 8 minutes, and **Quick** takes those five steps in 4 minutes. **Custom** shows the steps as they are: how many, the minutes between them, and the brightness and color temperature at the start and the end, or a curve with its length. A changed number or end draws the steps again from one end to the other, starting slowly; only the minutes between them leave the steps as they are. Under it a bar in the colors of the steps says how long it takes. Then when it begins (at the wake time, or done by then), the fade per step, whether switching a light off stops the wake-up, sunrise colors, and **I drive the lights myself**.
+- **When it does not go**: who has to be home (persons, trackers, zones or a sensor such as a bed sensor), with **Anyone** or **Everyone** once you chose two or more, **Not when** for entities that hold it back, and a light that is on already.
+- **Phone and calendar**: the next alarm sensor of a phone, and a calendar with the word an appointment needs, which shows once a calendar is chosen.
+- **After waking**: when the lights go off (0 leaves them on), and the end state before they do.
+- **Snooze**: how long, and whether the lights build up again or go straight back.
+- **Notification on your phone**: every phone with the Home Assistant app, by the name of the phone, to tick.
+- **Test mode**: a switch that keeps the lights off while everything else runs. It is sent as soon as you switch it, without Save.
 
-**Save** sends only what changed, through the `configure` action, and says **Saved** or why it did not work. A value outside the limits of Configure is marked under its field and not sent. Saving while the light is on ends that wake-up, as saving Configure does, and the card says so before you save. **More settings** goes to the page of the integration for presence, the conditions, the calendar, the alarm of the phone and the notifications.
+The pickers are those of Home Assistant, with the same filters as under Configure; the wake-up light's own entities are left out. Until Home Assistant has loaded its picker the card lists the entities to tick or choose.
 
-The visual editor of the card has the lights and how they come on as well, under the options of the card. There a change is saved as soon as it rests, without Save, since it is not part of the card.
+**Save** sends only what changed, through the `configure` action, and says **Saved** or why it did not work. A value outside the limits of Configure is marked under its field and not sent. Saving while the light is on ends that wake-up, as saving Configure does, and the card says so before you save. A line under it links to the same settings under **Settings > Devices & services**.
+
+Someone who is no administrator of Home Assistant can open **Settings** too, and reads the line of each group without changing anything.
+
+The visual editor of the card has the same groups, under **The alarm** below the options of the card. There a change is saved as soon as it rests, without Save, since it is not part of the card.
 
 ![The settings in the schedule](../card/screenshots/settings-light.png)
 
