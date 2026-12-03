@@ -12,7 +12,7 @@ The wake-up light fires an event for everything it does, and its sensors know th
 
 With more than one wake-up light, add `event_data: {name: Wake}` under an event trigger to listen to one of them.
 
-In [trial mode](settings.md#trial-mode) every event has `dry_run: true`. An automation that should only run on a real morning needs the condition from the first example.
+In [test mode](settings.md#test-mode) every event has `dry_run: true`. An automation that should only run on a real morning needs the condition from the first example.
 
 ## Coffee or music when the light starts
 

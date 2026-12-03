@@ -8,7 +8,7 @@ The [README](../README.md#install) covers installing through HACS as a custom re
 
 ## Something is not working
 
-The [troubleshooting section](../README.md#troubleshooting) answers what comes up most: a lamp that does not react, a wake-up that did not go off, and the trial mode that leaves the lights alone. `sensor.<name>_next` says why the next wake-up is where it is, and `sensor.<name>_status` lists lights that are unavailable.
+The [troubleshooting section](../README.md#troubleshooting) answers what comes up most: a lamp that does not react, a wake-up that did not go off, and the test mode that leaves the lights alone. `sensor.<name>_next` says why the next wake-up is where it is, and `sensor.<name>_status` lists lights that are unavailable.
 
 ## Still stuck, or want to ask something
 

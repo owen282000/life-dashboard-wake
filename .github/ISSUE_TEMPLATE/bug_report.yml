@@ -61,8 +61,8 @@ body:
   - type: dropdown
     id: trial
     attributes:
-      label: Was trial mode on?
-      description: Configure > Trial mode. With it on, the integration runs but leaves the lights alone.
+      label: Was test mode on?
+      description: Configure > Test mode. With it on, the integration runs but leaves the lights alone.
       options:
         - "No"
         - "Yes"

@@ -12,7 +12,7 @@ Everything you can set on a wake-up light, from adding it to removing it. The ti
   - [The lights](#the-lights)
   - [Snooze](#snooze)
   - [Notification on the phone](#notification-on-the-phone)
-  - [Trial mode](#trial-mode)
+  - [Test mode](#test-mode)
   - [Driving the lights yourself](#driving-the-lights-yourself)
 - [Name and lights](#name-and-lights)
 - [More than one wake-up light](#more-than-one-wake-up-light)
@@ -30,7 +30,7 @@ A new wake-up light is on right away, at 07:00 from Monday to Friday. Saturday a
 
 ## Configure
 
-Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and trial mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
+Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and test mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
 
 ### How the light builds up
 
@@ -116,11 +116,11 @@ What **Snooze** on the card or the snooze action does.
 
 [Notifications on your phone](notifications.md) shows what it looks like on Android and on an iPhone.
 
-### Trial mode
+### Test mode
 
-Trial mode runs everything, the timers, the status, the card and the events, but leaves the lights alone. Use it to see whether the times are right, or to run the integration next to what you use now and compare. The card marks the wake-up light with a chip at the top while it is on.
+Test mode runs everything, the timers, the status, the card and the events, but leaves the lights alone. Use it to see whether the times are right, or to run the integration next to what you use now and compare. The card marks the wake-up light with a chip at the top while it is on.
 
-Every event carries `dry_run: true` in trial mode, so an automation can tell a trial from a real morning. [Automations](automations.md) has the condition for that.
+Every event carries `dry_run: true` in test mode, so an automation can tell a test from a real morning. [Automations](automations.md) has the condition for that.
 
 ### Driving the lights yourself
 

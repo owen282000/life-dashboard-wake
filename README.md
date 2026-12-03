@@ -49,12 +49,12 @@ It is a custom integration with its own card. Everything runs inside Home Assist
 ## What you get
 
 - **A time per weekday.** Each day on or off by itself, set on the card or through the time and switch entities you can use anywhere.
-- **The week at a glance.** The card shows the coming 7 or 14 days, with the light of each morning on a timeline, and pages ahead up to 31 days.
+- **The next wake-up at a glance.** A small card with the time, how long until the light, the week and one button to skip the next morning. A tap opens the full schedule: the light of each morning on a timeline, 7 or 14 days at once, up to 31 days ahead.
 - **Changes for a single date.** Another time, an hour earlier or no wake-up on one date or a run of dates, a single wake-up on a day that is off, quick times of your own, and as many vacations as you like.
 - **Your own ramp.** Steps of brightness and color temperature, or an even curve between two ends. It starts at the wake time, or early enough to be done by then.
 - **Snooze and stop.** From the card, a remote by the bed, or by switching one of the lights off.
 - **Only when it makes sense.** Tied to a person, a zone or a bed sensor if you want, held back by a day off in your calendar, a guest mode or a light that is already on, and following your phone's alarm if you like.
-- **A trial before the first real morning.** Trial mode runs everything but leaves the lights off, so you can check the times or run it next to what you use now.
+- **A test before the first real morning.** Test mode runs everything but leaves the lights off, so you can check the times or run it next to what you use now.
 - **Events for everything else.** Coffee, music, blinds or a heater on the moment the light starts, or your own lights driven step by step.
 - **Your language and theme.** The card in English, Arabic, Chinese, Dutch, French, German, Hindi, Italian, Japanese, Portuguese and Spanish, with your time format and the colors of your theme in light and dark.
 
@@ -96,7 +96,7 @@ To see the lights without waiting for the morning, press **Start now** on the ca
 If something is off:
 
 - **"Custom element doesn't exist: life-dashboard-wake-card"**: refresh the browser after the restart.
-- **The lights stay off**: **Trial mode** is on, or **Send the lights their steps** is off. Otherwise the [troubleshooting page](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/troubleshooting.md#why-does-a-lamp-not-react) goes through the lamp.
+- **The lights stay off**: **Test mode** is on, or **Send the lights their steps** is off. Otherwise the [troubleshooting page](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/troubleshooting.md#why-does-a-lamp-not-react) goes through the lamp.
 - **The card says the alarm is not reachable**: the integration did not load. Look under **Settings > Devices & services** for an error.
 
 ## Configure
@@ -109,6 +109,7 @@ The card comes with the integration and loads by itself, so there is nothing to 
 type: custom:life-dashboard-wake-card
 device_id: 0123456789abcdef0123456789abcdef
 title: Bedroom
+display: summary
 days: 14
 presets:
   - name: Early
@@ -122,13 +123,15 @@ presets:
 | `type` | yes | `custom:life-dashboard-wake-card` |
 | `device_id` | no | The wake-up light to show. With only one, the card finds it by itself |
 | `entity` | no | Instead of `device_id`: one of its sensors, such as `sensor.wake_status` |
-| `title` | no | Text at the top of the card, the device's name by default |
-| `days` | no | `7` or `14` days at once, 7 by default, with buttons to page through the weeks |
+| `title` | no | The name in the schedule, the device's name by default. A title of your own also shows on the small card |
+| `display` | no | `summary` (default): the next wake-up, one button and the week, two rows high. `tile`: one line. `full`: the whole schedule on the dashboard |
+| `days` | no | `7` or `14` days at once in the schedule, 7 by default, with buttons to page through the weeks |
 | `presets` | no | Up to six quick times in the panel of a day, each a `name` and a `time` |
 | `controls` | no | `snooze_only` shows only Snooze and Turn off while the light comes on: no switch, no panel and no way to start it. For a child's room, or a tablet by the bed |
-| `compact` | no | `true` puts the days in a strip, for a narrow column |
 
-Tap a day to open its panel. **Every Friday** changes the weekday, **Only Friday 4 December** changes that one date: another time, a shift, a quick time or Skip. **Vacation** at the bottom sets a period with no wake-up. [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md) goes through all of it.
+The small card and the tile open the schedule in the dialog of Home Assistant: a sheet from below on a phone, a dialog on a computer. The back button closes it. Leave the height under **Layout** on automatic, as the card grows with large text and a tile grows while the light comes on. `compact` from 0.2.0 is gone, the week of the small card took its place.
+
+**Skip** on the small card skips the next wake-up after a second tap, **Bring back** undoes it with one. In the schedule, tap a day to open its panel. **Every Friday** changes the weekday, **Only Friday 4 December** changes that one date: another time, a shift, a quick time or Skip. **Vacation** at the bottom sets a period with no wake-up. [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md) goes through all of it.
 
 Language, time format and time zone follow your Home Assistant profile.
 
@@ -141,7 +144,7 @@ Everything else is under **Configure** on the integration:
 - **Phone and calendar**: follow your phone's alarm, or skip days with an appointment.
 - **The lights**: the fade, when they go off, the warm end state, and whether switching one off stops the wake-up.
 - **Snooze**: how long, and how the lights come back.
-- **Trial mode**: everything runs, the lights stay off.
+- **Test mode**: everything runs, the lights stay off.
 
 [Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md) has every option with its default, and what kelvin means for your lights.
 
@@ -166,7 +169,7 @@ actions:
 
 ## Coming from a YAML script or the sbyx blueprint
 
-Helpers, a script with a delay per step and a trigger every minute, or the [wake-up light alarm blueprint by sbyx](https://gist.github.com/sbyx/96c43b13b90ae1c35b872313ba1d2d2d): each part has a place here. [Moving over](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/migrating.md) maps them one by one, and runs both side by side in trial mode first, so you never wake up in the dark.
+Helpers, a script with a delay per step and a trigger every minute, or the [wake-up light alarm blueprint by sbyx](https://gist.github.com/sbyx/96c43b13b90ae1c35b872313ba1d2d2d): each part has a place here. [Moving over](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/migrating.md) maps them one by one, and runs both side by side in test mode first, so you never wake up in the dark.
 
 ## Part of Life Dashboard
 
@@ -219,8 +222,8 @@ Life Dashboard is a one-person project, and [Claude Code](https://claude.com/cla
 
 ## Documentation
 
-- [Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md): everything under Configure, trial mode, driving the lights yourself and removing it
-- [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md): the week, the panel of a day, vacations, the child's card and the compact card
+- [Settings](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/settings.md): everything under Configure, test mode, driving the lights yourself and removing it
+- [The card](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/card.md): the small card, the schedule, the panel of a day, vacations and the child's card
 - [Entities, actions and events](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/entities-and-services.md): every attribute, the actions with their answers, and the events
 - [Automations](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/automations.md): examples to copy
 - [Moving over](https://github.com/owen282000/life-dashboard-wake/blob/main/docs/migrating.md) from a YAML script or the sbyx blueprint

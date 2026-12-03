@@ -6,14 +6,14 @@ The logbook shows what the wake-up light did and why, and `sensor.<name>_status`
 - [Why did the wake-up not go off?](#why-did-the-wake-up-not-go-off)
 - [Why did the light go on and off at once?](#why-did-the-light-go-on-and-off-at-once)
 - [Why does the card say the alarm is not reachable?](#why-does-the-card-say-the-alarm-is-not-reachable)
-- [How does trial mode behave?](#how-does-trial-mode-behave)
+- [How does test mode behave?](#how-does-test-mode-behave)
 - [How it plans](#how-it-plans)
 - [Known limitations](#known-limitations)
 - [How do I report a bug?](#how-do-i-report-a-bug)
 
 ## Why does a lamp not react?
 
-- Is **Trial mode** on, or **Send the lights their steps** off? Then the integration leaves the lights alone on purpose.
+- Is **Test mode** on, or **Send the lights their steps** off? Then the integration leaves the lights alone on purpose.
 - Look at `unavailable_lights` on `sensor.<name>_status`, or on the card, which names the lamp. A lamp listed there is unavailable or gone in Home Assistant right now, so it can't follow the ramp.
 - Try the lamp in **Developer tools > Actions** with `light.turn_on`, `brightness_pct: 5` and `color_temp_kelvin: 2200`. If that does nothing either, the lamp or its integration is the problem. Some lamps don't turn on at a very low brightness: start the ramp a little higher.
 - A lamp that jumps instead of fading ignores the transition. That is up to the lamp; a curve with a short time between steps looks smoother on it.
@@ -34,7 +34,7 @@ An automation that switches the lights off, such as an "all lights off" at night
 
 The card gets no answer from the main switch or the sensors: they are unavailable. That happens while Home Assistant starts, and when the integration failed to load. Look under **Settings > Devices & services > Life Dashboard Wake** for an error, and in **Settings > System > Logs**.
 
-## How does trial mode behave?
+## How does test mode behave?
 
 While it is on the lights stay off, the card and the sensors behave as on a real morning, and every event has `dry_run: true`. Automations that should only run on a real morning need the `not trigger.event.data.dry_run` condition from [Automations](automations.md). Turn it off under **Configure** when you are done comparing.
 

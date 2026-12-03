@@ -27,7 +27,7 @@ The steps for the first public release, 0.2.0, and what changes for every releas
 
 - [ ] Create a release on GitHub with the tag `0.2.0` (no `v`), the title `0.2.0` and the `## [0.2.0]` section of the changelog as the notes.
 - [ ] The **Release zip** workflow attaches `life_dashboard_wake.zip`. Check it is there and holds the integration's files at its root, `brand/` and `www/` included.
-- [ ] Add the repository as a custom repository in your own HACS, install 0.2.0 from it, restart, and check the icon on the integration's page, the card in the card picker and one morning in trial mode.
+- [ ] Add the repository as a custom repository in your own HACS, install 0.2.0 from it, restart, and check the icon on the integration's page, the card in the card picker and one morning in test mode.
 
 ## The HACS default list
 
