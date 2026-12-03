@@ -186,9 +186,11 @@ class PhoneNotifier:
         )
 
     def _call(self, data: dict[str, Any]) -> None:
+        # Not a task of the config entry: a clear sent while it unloads, when saving the
+        # options ends a wake-up, has to reach the phone all the same.
         for service in self.services:
-            self.alarm.entry.async_create_background_task(
-                self.alarm.hass, self._async_call(service, data), f"{DOMAIN} {service}"
+            self.alarm.hass.async_create_background_task(
+                self._async_call(service, data), f"{DOMAIN} {service}"
             )
 
     async def _async_call(self, service: str, data: dict[str, Any]) -> None:

@@ -401,3 +401,16 @@ def test_every_language_has_every_text() -> None:
 
 def test_defaults_have_no_phones() -> None:
     assert DEFAULT_OPTIONS[CONF_NOTIFY] == []
+
+
+async def test_saving_the_options_during_a_wake_up_clears_it(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, phone
+) -> None:
+    freezer.move_to(BEFORE)
+    entry = await setup_wake(options={CONF_NOTIFY: [PHONE]})
+    await move_to(WAKE)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SNOOZE: 5})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert status(hass) == "scheduled"
+    assert cleared(phone[-1])
