@@ -155,6 +155,16 @@ async def test_changing_a_time_plans_again(
     assert not light_calls["on"]
 
 
+async def test_a_wake_time_drops_its_seconds(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    await setup_wake()
+    await set_time(hass, "friday", "06:30:45")
+    assert state(hass, "time.wake_friday") == "06:30:00"
+    assert state(hass, NEXT) == "2026-12-04T05:30:00+00:00"
+
+
 async def test_midnight_as_a_wake_time_is_just_midnight(
     hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
 ) -> None:
