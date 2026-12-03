@@ -44,6 +44,8 @@ SERVICES = (
     "get_schedule",
     "skip_next",
     "unskip_next",
+    "get_settings",
+    "configure",
 )
 
 
@@ -175,8 +177,11 @@ def test_every_error_of_the_flows_has_a_text() -> None:
         "reconfigure",
     }
     source = "".join(path.read_text(encoding="utf-8") for path in INTEGRATION.glob("*.py"))
-    raised = set(re.findall(r'_error\(\s*"(\w+)"', source)) | set(
-        re.findall(r'translation_key="(\w+)"', source)
+    raised = (
+        set(re.findall(r'_error\(\s*"(\w+)"', source))
+        | set(re.findall(r'translation_key="(\w+)"', source))
+        # What configure refuses the way Configure does, raised under the same key.
+        | set(re.findall(r'SettingsError\(\w+, "(\w+)"\)', source))
     )
     assert raised | {"choose_a_wake", "wake_not_loaded"} == set(strings["exceptions"])
 

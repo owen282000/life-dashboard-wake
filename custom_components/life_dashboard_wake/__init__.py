@@ -7,8 +7,9 @@ alarm.py for the planner and the run, schedule.py and ramp.py for the arithmetic
 
 from __future__ import annotations
 
+import inspect
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import date
 from typing import Any
 
@@ -29,15 +30,21 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError, UnknownUser
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.service import async_extract_config_entry_ids
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
-from .alarm import LIGHT_DOMAIN, WakeAlarm, WakeStore, domain_data, issue_ids
+from .alarm import LIGHT_DOMAIN, WakeAlarm, WakeStore, domain_data, issue_ids, settings_of
 from .assist import async_setup_intents
+from .config_flow import (
+    SETTINGS_FIELDS,
+    SettingsError,
+    changed_options,
+    current_settings,
+)
 from .const import (
     ATTR_AUTO_OFF,
     ATTR_CONFIG_ENTRY,
@@ -54,9 +61,12 @@ from .const import (
     ATTR_TIME,
     DEFAULT_OPTIONS,
     DOMAIN,
+    REASON_OPTIONS,
     SERVICE_CLEAR_EXCEPTION,
     SERVICE_CLEAR_VACATION,
+    SERVICE_CONFIGURE,
     SERVICE_GET_SCHEDULE,
+    SERVICE_GET_SETTINGS,
     SERVICE_SET_EXCEPTION,
     SERVICE_SET_VACATION,
     SERVICE_SKIP_NEXT,
@@ -117,8 +127,21 @@ _CLEAR_VACATION_SCHEMA = vol.Schema({**_TARGET, vol.Optional(ATTR_START): cv.dat
 _GET_SCHEDULE_SCHEMA = vol.Schema(
     {**_TARGET, vol.Optional(ATTR_DAYS, default=14): vol.All(int, vol.Range(min=1, max=31))}
 )
+# Every field is optional: what is left out keeps what it has. The lights have to be
+# lights; the rest is checked by the selectors of Configure.
+_CONFIGURE_SCHEMA = vol.Schema(
+    {
+        **_TARGET,
+        **{vol.Optional(key): selector for key, selector in SETTINGS_FIELDS.items()},
+        vol.Optional(ATTR_LIGHTS): vol.All(
+            SETTINGS_FIELDS[ATTR_LIGHTS], cv.entities_domain(LIGHT_DOMAIN)
+        ),
+    }
+)
 
-type Action = Callable[[WakeAlarm, ServiceCall], dict[str, Any] | None]
+type Action = Callable[
+    [WakeAlarm, ServiceCall], dict[str, Any] | None | Awaitable[dict[str, Any] | None]
+]
 
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
@@ -148,6 +171,17 @@ async def _async_alarms(call: ServiceCall) -> list[WakeAlarm]:
     raise _error("choose_a_wake" if loaded else "wake_not_loaded")
 
 
+async def _async_check_admin(call: ServiceCall) -> None:
+    """Refuse a user who is no administrator. An automation has no user, and may."""
+    if not (user_id := call.context.user_id):
+        return
+    user = await call.hass.auth.async_get_user(user_id)
+    if user is None:
+        raise UnknownUser(context=call.context)
+    if not user.is_admin:
+        raise _error("admin_only")
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the card, the services and the intents, shared by all wake-up lights."""
     domain_data(hass)["card_url"] = await async_register_card(hass)
@@ -159,12 +193,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         action: Action,
         supports_response: SupportsResponse = SupportsResponse.NONE,
         flag: str | None = None,
+        admin: bool = False,
     ) -> None:
         async def handle(call: ServiceCall) -> ServiceResponse:
-            results = {
-                alarm.entry.entry_id: action(alarm, call) or {}
-                for alarm in await _async_alarms(call)
-            }
+            if admin:
+                await _async_check_admin(call)
+            results: dict[str, dict[str, Any]] = {}
+            for alarm in await _async_alarms(call):
+                result = action(alarm, call)
+                if inspect.isawaitable(result):
+                    result = await result
+                results[alarm.entry.entry_id] = result or {}
             if supports_response is SupportsResponse.NONE:
                 return None
             if len(results) == 1:
@@ -226,6 +265,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         SupportsResponse.OPTIONAL,
         flag="unskipped",
     )
+    register(
+        SERVICE_GET_SETTINGS,
+        _SCHEMA,
+        lambda alarm, call: current_settings(alarm.entry),
+        SupportsResponse.ONLY,
+    )
+    register(
+        SERVICE_CONFIGURE,
+        _CONFIGURE_SCHEMA,
+        _async_configure,
+        SupportsResponse.OPTIONAL,
+        admin=True,
+    )
     return True
 
 
@@ -237,6 +289,28 @@ def _start(alarm: WakeAlarm, call: ServiceCall) -> dict[str, Any]:
         auto_off=call.data.get(ATTR_AUTO_OFF),
         context=call.context,
     )
+
+
+async def _async_configure(alarm: WakeAlarm, call: ServiceCall) -> dict[str, Any]:
+    """Change the lights and the build-up, as saving Configure does, and answer with them.
+
+    A wake-up that is going ends first, as with a change under Configure, with this call
+    as the cause; then the wake-up light loads again with the new settings.
+    """
+    hass = call.hass
+    entry = alarm.entry
+    changes = {key: value for key, value in call.data.items() if key in SETTINGS_FIELDS}
+    try:
+        options = changed_options(entry, changes)
+    except SettingsError as err:
+        raise _error(err.error) from err
+    if options != dict(entry.options):
+        before = settings_of(entry)
+        if alarm.run is not None and {**DEFAULT_OPTIONS, **entry.data, **options} != before:
+            alarm.async_stop(REASON_OPTIONS, context=call.context)
+        hass.config_entries.async_update_entry(entry, options=options)
+        await hass.config_entries.async_reload(entry.entry_id)
+    return current_settings(entry)
 
 
 def _range(call: ServiceCall) -> list[date]:

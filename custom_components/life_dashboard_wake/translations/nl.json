@@ -461,6 +461,106 @@
           "description": "Welke wekker. Niet nodig met één wekker of met een doel."
         }
       }
+    },
+    "get_settings": {
+      "name": "Instellingen opvragen",
+      "description": "Antwoordt met de lampen en hoe ze opbouwen, zoals ze nu zijn: dezelfde velden als de actie Instellen gebruikt.",
+      "fields": {
+        "config_entry": {
+          "name": "Lampenwekker",
+          "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        }
+      }
+    },
+    "configure": {
+      "name": "Instellen",
+      "description": "Verandert de lampen en hoe ze opbouwen, zoals Configureren dat doet. Een veld dat je weglaat houdt wat het heeft. Een wekker die loopt stopt eerst. Alleen een beheerder kan dit. Antwoordt met de nieuwe instellingen.",
+      "fields": {
+        "config_entry": {
+          "name": "Lampenwekker",
+          "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "De lampen die aangaan."
+        },
+        "ramp_mode": {
+          "name": "Hoe het licht opbouwt",
+          "description": "Stappen, of een curve van een begin naar een eind."
+        },
+        "steps": {
+          "name": "Stappen",
+          "description": "Een lijst met stappen, elk met een helderheid in procenten en een kleurtemperatuur in kelvin."
+        },
+        "step_minutes": {
+          "name": "Tijd tussen de stappen",
+          "description": "Minuten van de ene stap tot de volgende."
+        },
+        "curve_start_brightness": {
+          "name": "Helderheid aan het begin van de curve",
+          "description": "In procenten."
+        },
+        "curve_start_kelvin": {
+          "name": "Kleurtemperatuur aan het begin van de curve",
+          "description": "In kelvin: 2200 K is warm kaarslicht."
+        },
+        "curve_end_brightness": {
+          "name": "Helderheid aan het eind van de curve",
+          "description": "In procenten."
+        },
+        "curve_end_kelvin": {
+          "name": "Kleurtemperatuur aan het eind van de curve",
+          "description": "In kelvin: 3000 K is warm wit."
+        },
+        "curve_duration": {
+          "name": "Duur van de curve",
+          "description": "Minuten van de eerste stap tot de laatste."
+        },
+        "curve_interval": {
+          "name": "Tijd tussen de stappen van de curve",
+          "description": "Seconden tussen twee stappen van de curve."
+        },
+        "ramp_timing": {
+          "name": "Wanneer het begint",
+          "description": "Op de wektijd, of klaar op de wektijd."
+        },
+        "transition": {
+          "name": "Overgang per stap",
+          "description": "Seconden dat een lamp erover doet om naar de volgende stap te gaan."
+        },
+        "auto_off": {
+          "name": "Lampen uit na",
+          "description": "Minuten dat de lampen na de laatste stap aan blijven. Bij 0 blijven ze aan."
+        },
+        "end_state": {
+          "name": "Eindstand zetten voor het uitgaan",
+          "description": "Vlak voor de lampen uitgaan krijgen ze de kleur en helderheid van de eindstand."
+        },
+        "end_kelvin": {
+          "name": "Kleurtemperatuur van de eindstand",
+          "description": "In kelvin."
+        },
+        "end_brightness": {
+          "name": "Helderheid van de eindstand",
+          "description": "In procenten."
+        },
+        "stop_on_light_off": {
+          "name": "Een lamp uitzetten zet de wekker af",
+          "description": "Zet je een van de lampen uit terwijl de wekker loopt, dan stopt hij."
+        },
+        "sunrise_color": {
+          "name": "Kleuren van een zonsopkomst",
+          "description": "Kleurlampen gaan in de eerste helft van diep rood via oranje naar warm wit."
+        },
+        "snooze": {
+          "name": "Duur van een snooze",
+          "description": "Minuten dat de lampen uit blijven."
+        },
+        "after_snooze": {
+          "name": "Na een snooze",
+          "description": "Opnieuw opbouwen in de helft van de tijd, of terug naar waar de lampen stonden."
+        }
+      }
     }
   },
   "exceptions": {
@@ -484,7 +584,10 @@
     },
     "nothing_to_skip": {
       "message": "Er komt geen wekker om over te slaan."
-    }
+    },
+    "admin_only": "Alleen een beheerder kan de instellingen van een wekker veranderen.",
+    "lights_required": "Kies minstens één lamp.",
+    "invalid_steps": "Geef minstens één stap, elk met een helderheid van 1 tot 100% en een kleurtemperatuur van 1000 tot 10000 K."
   },
   "issues": {
     "missing_lights": {
