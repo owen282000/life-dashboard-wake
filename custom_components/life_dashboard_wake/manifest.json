@@ -1,0 +1,20 @@
+{
+  "domain": "life_dashboard_wake",
+  "name": "Life Dashboard Wake",
+  "after_dependencies": [
+    "frontend"
+  ],
+  "codeowners": [
+    "@owen282000"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/owen282000/life-dashboard-wake",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/owen282000/life-dashboard-wake/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

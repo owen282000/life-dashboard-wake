@@ -1,0 +1,116 @@
+start:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+
+stop:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+
+snooze:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+    minutes:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 180
+          unit_of_measurement: min
+          mode: box
+
+set_exception:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+    date:
+      required: true
+      selector:
+        date:
+    time:
+      required: false
+      selector:
+        time:
+    shift_minutes:
+      required: false
+      selector:
+        number:
+          min: -1439
+          max: 1439
+          unit_of_measurement: min
+          mode: box
+    skip:
+      required: false
+      selector:
+        boolean:
+
+clear_exception:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+    date:
+      required: true
+      selector:
+        date:
+
+set_vacation:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+    start:
+      required: true
+      selector:
+        date:
+    end:
+      required: true
+      selector:
+        date:
+
+clear_vacation:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake

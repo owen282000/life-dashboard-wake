@@ -1,0 +1,75 @@
+"""The master switch and a switch per weekday."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .const import WEEKDAYS
+from .entity import WakeConfigEntry, WakeEntity
+
+PARALLEL_UPDATES = 0
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: WakeConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add the switches of a wake-up light."""
+    async_add_entities(
+        [
+            MasterSwitch(entry),
+            *(DaySwitch(entry, weekday) for weekday in range(7)),
+        ]
+    )
+
+
+class MasterSwitch(WakeEntity, SwitchEntity):
+    """The wake-up light on or off as a whole."""
+
+    _attr_name = None
+    _attr_translation_key = "enabled"
+
+    def __init__(self, entry: WakeConfigEntry) -> None:
+        """Set up the master switch."""
+        super().__init__(entry, "switch", None)
+
+    @property
+    def is_on(self) -> bool:
+        """Whether the wake-up light is on."""
+        return self.alarm.schedule.enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the wake-up light on."""
+        self.alarm.set_enabled(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn the wake-up light off."""
+        self.alarm.set_enabled(False)
+
+
+class DaySwitch(WakeEntity, SwitchEntity):
+    """One weekday on or off."""
+
+    def __init__(self, entry: WakeConfigEntry, weekday: int) -> None:
+        """Set up the switch of a weekday."""
+        super().__init__(entry, "switch", WEEKDAYS[weekday])
+        self._weekday = weekday
+        self._attr_translation_key = WEEKDAYS[weekday]
+
+    @property
+    def is_on(self) -> bool:
+        """Whether this weekday is on."""
+        return self.alarm.schedule.days[self._weekday].enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn this weekday on."""
+        self.alarm.set_day_enabled(self._weekday, True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn this weekday off."""
+        self.alarm.set_day_enabled(self._weekday, False)

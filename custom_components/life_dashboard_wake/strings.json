@@ -1,0 +1,321 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a wake-up light",
+        "description": "The lights come on slowly at the wake time of the day. The times, the days and the ramp are set after this.",
+        "data": {
+          "name": "Name",
+          "lights": "Lights",
+          "presence": "Only when present",
+          "presence_mode": "Who has to be there"
+        },
+        "data_description": {
+          "name": "What this wake-up light is called. The entities take their names from it.",
+          "lights": "The lights that come on. A light without color temperature only gets a brightness.",
+          "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go.",
+          "presence_mode": "Counts when more than one is chosen above."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Give the wake-up light a name.",
+      "lights_required": "Choose at least one light.",
+      "name_exists": "There is already a wake-up light with this name."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wake-up light",
+        "description": "The lights, presence and what happens around the ramp. The ramp itself is on the next page.",
+        "data": {
+          "lights": "Lights",
+          "presence": "Only when present",
+          "presence_mode": "Who has to be there",
+          "ramp_mode": "Ramp",
+          "ramp_timing": "When the ramp begins",
+          "transition": "Fade per step",
+          "auto_off": "Lights off after",
+          "end_state": "Set an end state before switching off",
+          "end_kelvin": "End state color temperature",
+          "end_brightness": "End state brightness",
+          "stop_on_light_off": "Switching a light off stops the wake-up",
+          "snooze": "Snooze",
+          "after_snooze": "After a snooze",
+          "dry_run": "Trial mode"
+        },
+        "data_description": {
+          "lights": "The lights that come on. A light without color temperature only gets a brightness.",
+          "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go.",
+          "presence_mode": "Counts when more than one is chosen above.",
+          "ramp_mode": "Steps is a list of brightness and color temperature you fill in yourself. A curve goes evenly from a start to an end.",
+          "ramp_timing": "At the wake time the lights start at their dimmest. Done at the wake time starts earlier, so the lights are at their brightest by then.",
+          "transition": "How long a light takes to move to the next step.",
+          "auto_off": "Minutes the lights stay on after the last step. 0 leaves them on.",
+          "end_state": "Just before the lights go off they get this color temperature and brightness, so they come on warm the next time you switch them on.",
+          "stop_on_light_off": "If you switch one of the lights off while the wake-up is going, it ends and all of them go off.",
+          "snooze": "How long a snooze lasts.",
+          "after_snooze": "Build up again from the first step in half the time, or go straight back to where the lights were.",
+          "dry_run": "Everything runs, the timers, the status and the events, but the lights are left alone. For trying it next to what you use now."
+        }
+      },
+      "steps": {
+        "title": "Steps",
+        "description": "The steps of the ramp, from the first to the last.",
+        "data": {
+          "steps": "Steps",
+          "step_minutes": "Time between steps"
+        },
+        "data_description": {
+          "steps": "Each step is a brightness in percent and a color temperature in kelvin.",
+          "step_minutes": "The ramp lasts this long times the number of steps minus one."
+        }
+      },
+      "curve": {
+        "title": "Curve",
+        "description": "The lights go evenly from the start to the end.",
+        "data": {
+          "curve_start_brightness": "Start brightness",
+          "curve_start_kelvin": "Start color temperature",
+          "curve_end_brightness": "End brightness",
+          "curve_end_kelvin": "End color temperature",
+          "curve_duration": "Duration",
+          "curve_interval": "Time between steps"
+        },
+        "data_description": {
+          "curve_duration": "How long the ramp takes from start to end.",
+          "curve_interval": "How often the lights get a new value. Shorter is smoother and sends more commands."
+        }
+      }
+    },
+    "error": {
+      "lights_required": "Choose at least one light.",
+      "invalid_steps": "Give at least one step, each with a brightness from 1 to 100 and a color temperature from 1000 to 10000 K."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next": {
+        "name": "Next"
+      },
+      "today": {
+        "name": "Today"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Off",
+          "scheduled": "Scheduled",
+          "ramping": "Brightening",
+          "snoozed": "Snoozed",
+          "holding": "On",
+          "vacation": "Vacation"
+        }
+      }
+    },
+    "switch": {
+      "monday": {
+        "name": "Monday"
+      },
+      "tuesday": {
+        "name": "Tuesday"
+      },
+      "wednesday": {
+        "name": "Wednesday"
+      },
+      "thursday": {
+        "name": "Thursday"
+      },
+      "friday": {
+        "name": "Friday"
+      },
+      "saturday": {
+        "name": "Saturday"
+      },
+      "sunday": {
+        "name": "Sunday"
+      }
+    },
+    "time": {
+      "monday": {
+        "name": "Time Monday"
+      },
+      "tuesday": {
+        "name": "Time Tuesday"
+      },
+      "wednesday": {
+        "name": "Time Wednesday"
+      },
+      "thursday": {
+        "name": "Time Thursday"
+      },
+      "friday": {
+        "name": "Time Friday"
+      },
+      "saturday": {
+        "name": "Time Saturday"
+      },
+      "sunday": {
+        "name": "Time Sunday"
+      }
+    }
+  },
+  "selector": {
+    "presence_mode": {
+      "options": {
+        "any": "Anyone of them",
+        "all": "All of them"
+      }
+    },
+    "ramp_mode": {
+      "options": {
+        "steps": "Steps",
+        "curve": "Curve"
+      }
+    },
+    "ramp_timing": {
+      "options": {
+        "start_at_wake_time": "At the wake time",
+        "finish_at_wake_time": "Done at the wake time"
+      }
+    },
+    "after_snooze": {
+      "options": {
+        "ramp_again": "Build up again in half the time",
+        "restore": "Back to where the lights were"
+      }
+    },
+    "steps": {
+      "fields": {
+        "brightness": {
+          "name": "Brightness"
+        },
+        "kelvin": {
+          "name": "Color temperature"
+        }
+      }
+    }
+  },
+  "services": {
+    "start": {
+      "name": "Start",
+      "description": "Starts the wake-up now, whatever the schedule, presence and the master switch say. Also a way to try your settings.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    },
+    "stop": {
+      "name": "Stop",
+      "description": "Ends a wake-up that is going: the lights get their end state and go off. Does nothing when no wake-up is going.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Snooze",
+      "description": "Switches the lights off and brings them back after the snooze, building up again in half the time or straight back to where they were, as set under Configure. Does nothing when no wake-up is going.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long to snooze. The duration set under Configure when left out."
+        }
+      }
+    },
+    "set_exception": {
+      "name": "Set exception",
+      "description": "Makes one date different from the schedule: another time, a shift or no wake-up. Give exactly one of time, shift and skip. It replaces an earlier exception for that date.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The date the exception is for. Today or later."
+        },
+        "time": {
+          "name": "Time",
+          "description": "The wake time for that date. Also works on a day that is switched off."
+        },
+        "shift_minutes": {
+          "name": "Shift",
+          "description": "Minutes earlier (negative) or later than the time of that weekday, -120 for two hours earlier."
+        },
+        "skip": {
+          "name": "Skip",
+          "description": "No wake-up on that date."
+        }
+      }
+    },
+    "clear_exception": {
+      "name": "Clear exception",
+      "description": "Puts one date back on the schedule.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The date to put back on the schedule."
+        }
+      }
+    },
+    "set_vacation": {
+      "name": "Set vacation",
+      "description": "No wake-up from a date up to and including another. It replaces an earlier vacation, and goes before exceptions in that period.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "start": {
+          "name": "From",
+          "description": "The first date without a wake-up."
+        },
+        "end": {
+          "name": "Until",
+          "description": "The last date without a wake-up."
+        }
+      }
+    },
+    "clear_vacation": {
+      "name": "Clear vacation",
+      "description": "Ends the vacation, so the schedule counts again.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "choose_a_wake": {
+      "message": "More than one wake-up light is set up; choose one with the Wake-up light field or a target."
+    },
+    "wake_not_loaded": {
+      "message": "That wake-up light is not set up or not loaded."
+    },
+    "one_of_time_shift_skip": {
+      "message": "Give exactly one of time, shift and skip."
+    },
+    "date_in_past": {
+      "message": "That date has passed."
+    },
+    "end_before_start": {
+      "message": "The Until date is before the From date."
+    }
+  }
+}

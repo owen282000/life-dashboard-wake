@@ -1,0 +1,321 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lichtwecker hinzufügen",
+        "description": "Die Lampen gehen zur Weckzeit des Tages langsam an. Die Zeiten, die Tage und den Verlauf stellst du danach ein.",
+        "data": {
+          "name": "Name",
+          "lights": "Lampen",
+          "presence": "Nur bei Anwesenheit",
+          "presence_mode": "Wer da sein muss"
+        },
+        "data_description": {
+          "name": "Wie dieser Lichtwecker heißt. Die Entitäten bekommen ihren Namen davon.",
+          "lights": "Die Lampen, die angehen. Eine Lampe ohne Farbtemperatur bekommt nur eine Helligkeit.",
+          "presence": "Eine Person, ein Device Tracker, eine Zone oder ein Binärsensor wie ein Bettsensor. Der Lichtwecker geht nur, wenn sie in dem Moment, in dem er beginnt, zu Hause oder an sind. Leer lassen, damit er immer geht.",
+          "presence_mode": "Zählt, wenn du oben mehr als eines wählst."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Gib dem Lichtwecker einen Namen.",
+      "lights_required": "Wähle mindestens eine Lampe.",
+      "name_exists": "Es gibt schon einen Lichtwecker mit diesem Namen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lichtwecker",
+        "description": "Die Lampen, Anwesenheit und was rund um den Verlauf geschieht. Der Verlauf selbst steht auf der nächsten Seite.",
+        "data": {
+          "lights": "Lampen",
+          "presence": "Nur bei Anwesenheit",
+          "presence_mode": "Wer da sein muss",
+          "ramp_mode": "Verlauf",
+          "ramp_timing": "Wann der Verlauf beginnt",
+          "transition": "Übergang pro Schritt",
+          "auto_off": "Lampen aus nach",
+          "end_state": "Endzustand vor dem Ausschalten setzen",
+          "end_kelvin": "Farbtemperatur des Endzustands",
+          "end_brightness": "Helligkeit des Endzustands",
+          "stop_on_light_off": "Eine Lampe ausschalten beendet das Wecken",
+          "snooze": "Schlummern",
+          "after_snooze": "Nach dem Schlummern",
+          "dry_run": "Probemodus"
+        },
+        "data_description": {
+          "lights": "Die Lampen, die angehen. Eine Lampe ohne Farbtemperatur bekommt nur eine Helligkeit.",
+          "presence": "Eine Person, ein Device Tracker, eine Zone oder ein Binärsensor wie ein Bettsensor. Der Lichtwecker geht nur, wenn sie in dem Moment, in dem er beginnt, zu Hause oder an sind. Leer lassen, damit er immer geht.",
+          "presence_mode": "Zählt, wenn du oben mehr als eines wählst.",
+          "ramp_mode": "Stufen sind eine Liste aus Helligkeit und Farbtemperatur, die du selbst ausfüllst. Eine Kurve läuft gleichmäßig von einem Anfang zu einem Ende.",
+          "ramp_timing": "Zur Weckzeit beginnen die Lampen mit ihrer schwächsten Stufe. Fertig zur Weckzeit beginnt früher, damit die Lampen dann am hellsten sind.",
+          "transition": "Wie lange eine Lampe braucht, um zum nächsten Schritt zu wechseln.",
+          "auto_off": "Minuten, die die Lampen nach dem letzten Schritt an bleiben. Bei 0 bleiben sie an.",
+          "end_state": "Kurz bevor die Lampen ausgehen, bekommen sie diese Farbtemperatur und Helligkeit, damit sie beim nächsten Einschalten warm angehen.",
+          "stop_on_light_off": "Schaltest du eine der Lampen aus, während der Lichtwecker läuft, endet er und alle gehen aus.",
+          "snooze": "Wie lange das Schlummern dauert.",
+          "after_snooze": "Ab dem ersten Schritt in der halben Zeit neu aufbauen, oder sofort zurück dahin, wo die Lampen waren.",
+          "dry_run": "Alles läuft, die Timer, der Status und die Events, aber die Lampen werden nicht angesteuert. Zum Ausprobieren neben dem, was du jetzt nutzt."
+        }
+      },
+      "steps": {
+        "title": "Stufen",
+        "description": "Die Stufen des Verlaufs, von der ersten bis zur letzten.",
+        "data": {
+          "steps": "Stufen",
+          "step_minutes": "Zeit zwischen den Stufen"
+        },
+        "data_description": {
+          "steps": "Jede Stufe ist eine Helligkeit in Prozent und eine Farbtemperatur in Kelvin.",
+          "step_minutes": "Der Verlauf dauert so lange mal die Zahl der Stufen minus eins."
+        }
+      },
+      "curve": {
+        "title": "Kurve",
+        "description": "Die Lampen laufen gleichmäßig vom Anfang zum Ende.",
+        "data": {
+          "curve_start_brightness": "Helligkeit am Anfang",
+          "curve_start_kelvin": "Farbtemperatur am Anfang",
+          "curve_end_brightness": "Helligkeit am Ende",
+          "curve_end_kelvin": "Farbtemperatur am Ende",
+          "curve_duration": "Dauer",
+          "curve_interval": "Zeit zwischen den Schritten"
+        },
+        "data_description": {
+          "curve_duration": "Wie lange der Verlauf von Anfang bis Ende dauert.",
+          "curve_interval": "Wie oft die Lampen einen neuen Wert bekommen. Kürzer ist fließender und sendet mehr Befehle."
+        }
+      }
+    },
+    "error": {
+      "lights_required": "Wähle mindestens eine Lampe.",
+      "invalid_steps": "Gib mindestens eine Stufe an, jede mit einer Helligkeit von 1 bis 100 und einer Farbtemperatur von 1000 bis 10000 K."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next": {
+        "name": "Nächster"
+      },
+      "today": {
+        "name": "Heute"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Aus",
+          "scheduled": "Geplant",
+          "ramping": "Wird heller",
+          "snoozed": "Schlummert",
+          "holding": "An",
+          "vacation": "Urlaub"
+        }
+      }
+    },
+    "switch": {
+      "monday": {
+        "name": "Montag"
+      },
+      "tuesday": {
+        "name": "Dienstag"
+      },
+      "wednesday": {
+        "name": "Mittwoch"
+      },
+      "thursday": {
+        "name": "Donnerstag"
+      },
+      "friday": {
+        "name": "Freitag"
+      },
+      "saturday": {
+        "name": "Samstag"
+      },
+      "sunday": {
+        "name": "Sonntag"
+      }
+    },
+    "time": {
+      "monday": {
+        "name": "Zeit Montag"
+      },
+      "tuesday": {
+        "name": "Zeit Dienstag"
+      },
+      "wednesday": {
+        "name": "Zeit Mittwoch"
+      },
+      "thursday": {
+        "name": "Zeit Donnerstag"
+      },
+      "friday": {
+        "name": "Zeit Freitag"
+      },
+      "saturday": {
+        "name": "Zeit Samstag"
+      },
+      "sunday": {
+        "name": "Zeit Sonntag"
+      }
+    }
+  },
+  "selector": {
+    "presence_mode": {
+      "options": {
+        "any": "Jemand von diesen",
+        "all": "Alle"
+      }
+    },
+    "ramp_mode": {
+      "options": {
+        "steps": "Stufen",
+        "curve": "Kurve"
+      }
+    },
+    "ramp_timing": {
+      "options": {
+        "start_at_wake_time": "Zur Weckzeit",
+        "finish_at_wake_time": "Fertig zur Weckzeit"
+      }
+    },
+    "after_snooze": {
+      "options": {
+        "ramp_again": "In der halben Zeit neu aufbauen",
+        "restore": "Zurück dahin, wo die Lampen waren"
+      }
+    },
+    "steps": {
+      "fields": {
+        "brightness": {
+          "name": "Helligkeit"
+        },
+        "kelvin": {
+          "name": "Farbtemperatur"
+        }
+      }
+    }
+  },
+  "services": {
+    "start": {
+      "name": "Starten",
+      "description": "Beginnt das Wecken jetzt, was auch immer der Plan, die Anwesenheit und der Hauptschalter sagen. Auch ein Weg, deine Einstellungen auszuprobieren.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    },
+    "stop": {
+      "name": "Beenden",
+      "description": "Beendet ein laufendes Wecken: Die Lampen bekommen ihren Endzustand und gehen aus. Tut nichts, wenn kein Wecken läuft.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Schlummern",
+      "description": "Schaltet die Lampen aus und bringt sie nach dem Schlummern zurück, in der halben Zeit neu aufgebaut oder sofort dahin, wo sie waren, wie unter Konfigurieren eingestellt. Tut nichts, wenn kein Wecken läuft.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Wie lange geschlummert wird. Die Dauer aus Konfigurieren, wenn leer."
+        }
+      }
+    },
+    "set_exception": {
+      "name": "Ausnahme setzen",
+      "description": "Macht ein Datum anders als den Plan: eine andere Zeit, eine Verschiebung oder kein Wecken. Gib genau eines von Zeit, Verschiebung und Auslassen an. Ersetzt eine frühere Ausnahme für dieses Datum.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Das Datum, für das die Ausnahme gilt. Heute oder später."
+        },
+        "time": {
+          "name": "Zeit",
+          "description": "Die Weckzeit für dieses Datum. Geht auch an einem Tag, der aus ist."
+        },
+        "shift_minutes": {
+          "name": "Verschiebung",
+          "description": "Minuten früher (negativ) oder später als die Zeit dieses Wochentags, -120 für zwei Stunden früher."
+        },
+        "skip": {
+          "name": "Auslassen",
+          "description": "Kein Wecken an diesem Datum."
+        }
+      }
+    },
+    "clear_exception": {
+      "name": "Ausnahme löschen",
+      "description": "Setzt ein Datum zurück auf den Plan.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Das Datum, das zurück auf den Plan soll."
+        }
+      }
+    },
+    "set_vacation": {
+      "name": "Urlaub setzen",
+      "description": "Kein Wecken von einem Datum bis einschließlich eines anderen. Ersetzt einen früheren Urlaub und geht vor Ausnahmen in diesem Zeitraum.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        },
+        "start": {
+          "name": "Von",
+          "description": "Das erste Datum ohne Wecken."
+        },
+        "end": {
+          "name": "Bis einschließlich",
+          "description": "Das letzte Datum ohne Wecken."
+        }
+      }
+    },
+    "clear_vacation": {
+      "name": "Urlaub löschen",
+      "description": "Beendet den Urlaub, sodass der Plan wieder gilt.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig mit einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "choose_a_wake": {
+      "message": "Es sind mehrere Lichtwecker eingerichtet; wähle einen mit dem Feld Lichtwecker oder mit einem Ziel."
+    },
+    "wake_not_loaded": {
+      "message": "Dieser Lichtwecker ist nicht eingerichtet oder nicht geladen."
+    },
+    "one_of_time_shift_skip": {
+      "message": "Gib genau eines von Zeit, Verschiebung und Auslassen an."
+    },
+    "date_in_past": {
+      "message": "Dieses Datum ist vorbei."
+    },
+    "end_before_start": {
+      "message": "Das Datum Bis einschließlich liegt vor dem Datum Von."
+    }
+  }
+}

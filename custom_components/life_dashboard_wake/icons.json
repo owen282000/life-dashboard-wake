@@ -1,0 +1,119 @@
+{
+  "entity": {
+    "sensor": {
+      "next": {
+        "default": "mdi:alarm"
+      },
+      "today": {
+        "default": "mdi:calendar-today"
+      },
+      "status": {
+        "default": "mdi:alarm-light-outline",
+        "state": {
+          "off": "mdi:alarm-off",
+          "scheduled": "mdi:alarm-check",
+          "ramping": "mdi:weather-sunset-up",
+          "snoozed": "mdi:alarm-snooze",
+          "holding": "mdi:white-balance-sunny",
+          "vacation": "mdi:beach"
+        }
+      }
+    },
+    "switch": {
+      "enabled": {
+        "default": "mdi:alarm",
+        "state": {
+          "off": "mdi:alarm-off"
+        }
+      },
+      "monday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "tuesday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "wednesday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "thursday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "friday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "saturday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "sunday": {
+        "default": "mdi:calendar-check",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      }
+    },
+    "time": {
+      "monday": {
+        "default": "mdi:clock-outline"
+      },
+      "tuesday": {
+        "default": "mdi:clock-outline"
+      },
+      "wednesday": {
+        "default": "mdi:clock-outline"
+      },
+      "thursday": {
+        "default": "mdi:clock-outline"
+      },
+      "friday": {
+        "default": "mdi:clock-outline"
+      },
+      "saturday": {
+        "default": "mdi:clock-outline"
+      },
+      "sunday": {
+        "default": "mdi:clock-outline"
+      }
+    }
+  },
+  "services": {
+    "start": {
+      "service": "mdi:weather-sunset-up"
+    },
+    "stop": {
+      "service": "mdi:alarm-off"
+    },
+    "snooze": {
+      "service": "mdi:alarm-snooze"
+    },
+    "set_exception": {
+      "service": "mdi:calendar-edit"
+    },
+    "clear_exception": {
+      "service": "mdi:calendar-refresh"
+    },
+    "set_vacation": {
+      "service": "mdi:beach"
+    },
+    "clear_vacation": {
+      "service": "mdi:calendar-check"
+    }
+  }
+}
