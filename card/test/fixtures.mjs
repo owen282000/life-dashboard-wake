@@ -1,7 +1,7 @@
 // Sample data for the harness and the node tests: one made-up alarm in a made-up bedroom,
 // as the states the integration would give Home Assistant, with a small stand-in for the
-// integration that answers the service calls. It plans the next wake moment on its own, so
-// the tests can hold the card's week against it.
+// integration that answers the service calls the way the contract of 0.2.0 says. It plans the
+// next wake moment on its own, so the tests can hold the card's days against it.
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
@@ -12,6 +12,7 @@ const OFFSET = HOUR;
 export const DOMAIN = "life_dashboard_wake";
 export const DEVICE = "wake-bedroom";
 export const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+export const LIGHTS = ["light.bedside_left", "light.ceiling"];
 
 export const IDS = {
   main: "switch.wake",
@@ -40,6 +41,14 @@ function minutesOf(text) {
   return hours * 60 + minutes;
 }
 
+function clock(minutes) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function nextDate(date, days = 1) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
+}
+
 const WORK_WEEK = {
   monday: "07:15:00", tuesday: "07:15:00", wednesday: "07:15:00", thursday: "07:15:00", friday: "07:15:00",
   saturday: "09:00:00", sunday: "09:30:00",
@@ -59,27 +68,37 @@ const BASE = {
   times: WORK_WEEK,
   on: { ...ALL_ON, sunday: false },
   exceptions: [{ date: "2026-12-04", shift_minutes: -120 }, { date: "2026-12-05", skip: true }],
-  vacation: { start: "2026-12-09", end: "2026-12-23" },
+  vacations: [{ start: "2026-12-09", end: "2026-12-23" }],
   ramp: { minutes: 8, lead: 0, hold: 40, steps: STEPS },
   presence: true,
   live: null,
+  dryRun: false,
+  controlLights: true,
+  unavailableLights: [],
+  // Entities that do not answer: "all", or a list of keys of IDS.
+  down: [],
+  // Dates the calendar takes out, whether today was skipped because nobody was home, and the
+  // alarm of the phone as { date, time }.
+  calendar: [],
+  awayToday: false,
+  phone: null,
 };
 
 export const SCENARIOS = {
   // A moved Friday, a skipped Saturday, Sunday off and a vacation that starts on Wednesday.
   week: {},
-  plain: { exceptions: [], vacation: null, on: ALL_ON },
+  plain: { exceptions: [], vacations: [], on: ALL_ON },
   ramping: { now: at(2026, 12, 3, 7, 19), live: { status: "ramping", start: at(2026, 12, 3, 7, 15), step: 3 } },
   holding: { now: at(2026, 12, 3, 7, 41), live: { status: "holding", start: at(2026, 12, 3, 7, 15), step: 5 } },
   snoozed: { now: at(2026, 12, 3, 7, 27), live: { status: "snoozed", start: at(2026, 12, 3, 7, 15), until: at(2026, 12, 3, 7, 36) } },
   vacation: { now: at(2026, 12, 7, 20, 30), exceptions: [] },
   away: { now: at(2026, 12, 10, 9, 0), exceptions: [] },
-  off: { enabled: false, exceptions: [], vacation: null },
-  nobody: { presence: false, exceptions: [], vacation: null },
+  off: { enabled: false, exceptions: [{ date: "2026-12-04", shift_minutes: -120 }], vacations: [] },
+  nobody: { presence: false, exceptions: [], vacations: [] },
   // A half hour of sunrise that is done at the wake time, and a light that stays on.
   sunrise: {
     exceptions: [{ date: "2026-12-05", time: "08:00" }],
-    vacation: null,
+    vacations: [],
     times: { ...WORK_WEEK, saturday: "09:00:00", sunday: "09:00:00" },
     on: { ...ALL_ON, saturday: false },
     ramp: { minutes: 30, lead: 30, hold: 0, steps: [
@@ -87,6 +106,31 @@ export const SCENARIOS = {
       { brightness: 70, kelvin: 3400 }, { brightness: 100, kelvin: 4200 },
     ] },
   },
+  // Trying it out: the alarm runs, the lights stay off.
+  dryrun: { dryRun: true, now: at(2026, 12, 3, 7, 19), live: { status: "ramping", start: at(2026, 12, 3, 7, 15), step: 3 } },
+  dryweek: { dryRun: true },
+  // The integration is not loaded: every entity of the device is unavailable.
+  unreachable: { down: "all" },
+  // Only the status sensor is gone, the rest still tells the week.
+  halfway: { down: ["status"] },
+  lamp: { unavailableLights: ["light.bedside_left"] },
+  lamps: { unavailableLights: LIGHTS },
+  // Two weeks of shifts: an early one, a late one, a day the calendar takes out, the phone on
+  // Friday, today skipped because nobody was home, and a long weekend away.
+  roster: {
+    now: at(2026, 12, 3, 8, 30),
+    awayToday: true,
+    on: ALL_ON,
+    exceptions: [
+      { date: "2026-12-07", time: "05:45" }, { date: "2026-12-08", time: "05:45" },
+      { date: "2026-12-10", time: "13:00" }, { date: "2026-12-11", skip: true },
+    ],
+    vacations: [{ start: "2026-12-12", end: "2026-12-13" }, { start: "2026-12-24", end: "2026-12-27" }],
+    calendar: ["2026-12-09"],
+    phone: { date: "2026-12-04", time: "06:50" },
+  },
+  // Two vacations ahead.
+  holidays: { exceptions: [], vacations: [{ start: "2026-12-05", end: "2026-12-06" }, { start: "2026-12-24", end: "2027-01-03" }] },
 };
 
 /**
@@ -98,37 +142,59 @@ export const SCENARIOS = {
 export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = "language", dark = false, registry = true, bare = false } = {}) {
   const store = structuredClone({ ...BASE, ...SCENARIOS[scenario] });
   const calls = [];
+  const reads = [];
   const listeners = [];
+  const dutch = String(language).startsWith("nl");
 
-  const wakeOn = (date) => {
-    const weekday = DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
-    if (store.vacation && date >= store.vacation.start && date <= store.vacation.end) return null;
+  const weekdayOf = (date) => DAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
+  /** What the integration plans for a date: { minutes, source }, minutes null when it does not ring. */
+  const plan = (date) => {
+    const weekday = weekdayOf(date);
+    if (store.vacations.some((period) => date >= period.start && date <= period.end)) return { minutes: null, source: "vacation" };
     const exception = store.exceptions.find((item) => item.date === date);
-    if (exception?.skip) return null;
-    if (exception?.time) return minutesOf(exception.time);
-    if (!store.on[weekday]) return null;
-    return Math.min(Math.max(minutesOf(store.times[weekday]) + (exception?.shift_minutes ?? 0), 0), 1439);
+    if (exception?.skip) return { minutes: null, source: "exception" };
+    let wake = null;
+    let source = "schedule";
+    if (exception?.time) {
+      wake = minutesOf(exception.time);
+      source = store.on[weekday] ? "exception" : "once";
+    } else if (store.on[weekday]) {
+      wake = Math.min(Math.max(minutesOf(store.times[weekday]) + (exception?.shift_minutes ?? 0), 0), 1439);
+      if (exception) source = "shift";
+    } else return { minutes: null, source: "off" };
+    if (store.calendar.includes(date)) return { minutes: null, source: "calendar" };
+    if (store.awayToday && date === dateOf(store.now)) return { minutes: null, source: "away" };
+    if (store.phone?.date === date) return { minutes: minutesOf(store.phone.time), source: "phone" };
+    return { minutes: wake, source };
   };
   const midnight = (date) => Date.parse(`${date}T00:00:00Z`) - OFFSET;
   const nextWake = () => {
     if (!store.enabled) return null;
     for (let day = 0; day < 60; day += 1) {
       const date = dateOf(store.now + day * DAY);
-      const minutes = wakeOn(date);
+      const { minutes, source } = plan(date);
       if (minutes === null) continue;
       const wake = midnight(date) + minutes * MIN;
-      if (wake - store.ramp.lead * MIN > store.now) return wake;
+      if (wake - store.ramp.lead * MIN > store.now) return { wake, source };
     }
     return null;
   };
+  const effective = (item) => {
+    if (item.skip) return null;
+    const { minutes } = plan(item.date);
+    return minutes === null ? null : clock(minutes);
+  };
+  const isDown = (key) => store.down === "all" || store.down.includes(key);
 
   const states = () => {
     const stamp = new Date(store.now - 5 * MIN).toISOString();
     const state = (id, value, attributes = {}) => ({ entity_id: id, state: String(value), attributes, last_updated: stamp });
+    const gone = (id) => state(id, "unavailable", { friendly_name: id });
     const today = dateOf(store.now);
-    const next = nextWake();
-    const todayWake = store.enabled ? wakeOn(today) : null;
-    const inVacation = store.vacation && today >= store.vacation.start && today <= store.vacation.end;
+    const coming = nextWake();
+    const next = coming?.wake ?? null;
+    const todayPlan = plan(today);
+    const inVacation = store.vacations.some((period) => today >= period.start && today <= period.end);
     const status = store.live?.status ?? (!store.enabled ? "off" : inVacation ? "vacation" : "scheduled");
     const live = store.live ? {
       ramp_start: iso(store.live.start),
@@ -138,27 +204,38 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
       step: store.live.step ?? null,
       step_count: store.ramp.steps.length,
     } : {};
+    const exceptions = store.exceptions.map((item) => ({ ...item, effective: effective(item) }));
     const out = {
-      [IDS.main]: state(IDS.main, store.enabled ? "on" : "off", { friendly_name: "Wake" }),
-      [IDS.status]: state(IDS.status, status, bare ? {} : { device_class: "enum", options: ["off", "scheduled", "ramping", "snoozed", "holding", "vacation"], ...live }),
-      [IDS.next]: state(IDS.next, next === null ? "unknown" : new Date(next).toISOString(), bare ? { device_class: "timestamp" } : {
+      [IDS.main]: isDown("main") ? gone(IDS.main) : state(IDS.main, store.enabled ? "on" : "off", { friendly_name: "Wake" }),
+      [IDS.status]: isDown("status") ? gone(IDS.status) : state(IDS.status, status, bare ? {} : {
+        device_class: "enum", options: ["off", "scheduled", "ramping", "snoozed", "holding", "vacation"], ...live,
+        dry_run: store.dryRun, unavailable_lights: store.unavailableLights,
+      }),
+      [IDS.next]: isDown("next") ? gone(IDS.next) : state(IDS.next, next === null ? "unknown" : new Date(next).toISOString(), bare ? { device_class: "timestamp" } : {
         device_class: "timestamp",
         ramp_start: next === null ? null : iso(next - store.ramp.lead * MIN),
-        reason: store.exceptions.some((item) => next !== null && item.date === dateOf(next)) ? "shifted" : "schedule",
+        source: coming?.source ?? "off",
+        reason: coming?.source ?? "off",
         presence_ok: store.presence,
         ramp_minutes: store.ramp.minutes,
         ramp_lead_minutes: store.ramp.lead,
         hold_minutes: store.ramp.hold,
         ramp_steps: store.ramp.steps,
-        exceptions: store.exceptions,
-        vacation: store.vacation,
+        exceptions,
+        vacations: store.vacations,
+        dry_run: store.dryRun,
+        control_lights: store.controlLights,
       }),
-      [IDS.today]: state(IDS.today, todayWake === null ? "unknown" : new Date(midnight(today) + todayWake * MIN).toISOString(), { device_class: "timestamp" }),
+      [IDS.today]: isDown("today") ? gone(IDS.today) : state(IDS.today,
+        !store.enabled || todayPlan.minutes === null ? "unknown" : new Date(midnight(today) + todayPlan.minutes * MIN).toISOString(),
+        { device_class: "timestamp", source: store.enabled ? todayPlan.source : "off" }),
     };
     for (const day of DAYS) {
-      out[IDS.time(day)] = state(IDS.time(day), store.times[day]);
-      out[IDS.day(day)] = state(IDS.day(day), store.on[day] ? "on" : "off");
+      out[IDS.time(day)] = isDown("days") || store.down === "all" ? gone(IDS.time(day)) : state(IDS.time(day), store.times[day]);
+      out[IDS.day(day)] = isDown("days") || store.down === "all" ? gone(IDS.day(day)) : state(IDS.day(day), store.on[day] ? "on" : "off");
     }
+    out["light.bedside_left"] = state("light.bedside_left", "unavailable", { friendly_name: dutch ? "Slaapkamerlamp links" : "Bedside lamp left" });
+    out["light.ceiling"] = state("light.ceiling", "unavailable", { friendly_name: dutch ? "Plafondlamp" : "Ceiling light" });
     return out;
   };
 
@@ -173,24 +250,53 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
     ]);
   };
 
+  const dates = (data) => {
+    const out = [];
+    for (let date = data.date; date <= (data.end_date ?? data.date); date = nextDate(date)) out.push(date);
+    return out;
+  };
+  const schedule = (count) => {
+    const out = [];
+    for (let day = 0; day < count; day += 1) {
+      const date = dateOf(store.now + day * DAY);
+      const { minutes, source } = store.enabled ? plan(date) : { minutes: null, source: "off" };
+      const wake = minutes === null ? null : midnight(date) + minutes * MIN;
+      out.push({ date, wake: wake === null ? null : iso(wake), ramp_start: wake === null ? null : iso(wake - store.ramp.lead * MIN),
+        source, ...(["away", "calendar"].includes(source) ? { skipped_reason: source } : {}) });
+    }
+    return out;
+  };
+
   const dayOfSwitch = (id) => DAYS.find((day) => IDS.day(day) === id);
   const apply = (domain, service, data) => {
     if (domain === "switch") {
       const on = service === "turn_on";
-      if (data.entity_id === IDS.main) store.enabled = on;
-      else if (dayOfSwitch(data.entity_id)) store.on[dayOfSwitch(data.entity_id)] = on;
+      if (data.entity_id === IDS.main) {
+        store.enabled = on;
+        if (!on) store.live = null;
+      } else if (dayOfSwitch(data.entity_id)) store.on[dayOfSwitch(data.entity_id)] = on;
     } else if (domain === "time" && service === "set_value") {
       const day = DAYS.find((name) => IDS.time(name) === data.entity_id);
       if (day) store.times[day] = data.time;
     } else if (domain === DOMAIN) {
-      const others = store.exceptions.filter((item) => item.date !== data.date);
-      if (service === "set_exception") {
-        const { date, skip, time, shift_minutes: shift } = data;
-        store.exceptions = [...others, skip ? { date, skip: true } : time ? { date, time } : { date, shift_minutes: shift }];
-      } else if (service === "clear_exception") store.exceptions = others;
-      else if (service === "set_vacation") store.vacation = { start: data.start, end: data.end };
-      else if (service === "clear_vacation") store.vacation = null;
-      else if (service === "start") store.live = { status: "ramping", start: store.now, step: 1 };
+      if (service === "set_exception" || service === "clear_exception") {
+        const touched = dates(data);
+        const others = store.exceptions.filter((item) => !touched.includes(item.date));
+        const { skip, time, shift_minutes: shift } = data;
+        store.exceptions = service === "clear_exception" ? others
+          : [...others, ...touched.map((date) => (skip ? { date, skip: true } : time ? { date, time: time.slice(0, 5) } : { date, shift_minutes: shift }))];
+        store.calendar = store.calendar.filter((date) => service === "clear_exception" || !touched.includes(date) || skip);
+      } else if (service === "set_vacation") {
+        const periods = [...store.vacations, { start: data.start, end: data.end }].sort((a, b) => (a.start < b.start ? -1 : 1));
+        store.vacations = periods.reduce((list, period) => {
+          const last = list[list.length - 1];
+          if (last && period.start <= last.end) last.end = period.end > last.end ? period.end : last.end;
+          else list.push({ ...period });
+          return list;
+        }, []);
+      } else if (service === "clear_vacation") {
+        store.vacations = data.start ? store.vacations.filter((period) => !(data.start >= period.start && data.start <= period.end)) : [];
+      } else if (service === "start") store.live = { status: "ramping", start: store.now, step: 1 };
       else if (service === "stop") store.live = null;
       else if (service === "snooze") store.live = { ...store.live, status: "snoozed", until: store.now + 9 * MIN };
     }
@@ -199,22 +305,29 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
   const world = {
     store,
     calls,
+    reads,
     get now() { return store.now; },
     listen(listener) { listeners.push(listener); },
     hass() {
       return {
         states: states(),
         entities: entities(),
-        devices: { [DEVICE]: { id: DEVICE, name: "Wake" } },
+        devices: { [DEVICE]: { id: DEVICE, name: "Wake", name_by_user: dutch ? "Slaapkamer" : "Bedroom" } },
         language,
         locale: { language, time_format: timeFormat, time_zone: "server" },
         config: { time_zone: TIME_ZONE },
         themes: { darkMode: dark },
         calls,
-        async callService(domain, service, data) {
+        async callService(domain, service, data, target, notifyOnError, returnResponse) {
+          if (domain === DOMAIN && service === "get_schedule") {
+            // A read: it changes nothing, so it is kept apart from the calls the tests look at.
+            reads.push({ domain, service, data, returnResponse });
+            return { context: {}, response: { days: schedule(Math.min(data?.days ?? 14, 31)) } };
+          }
           calls.push({ domain, service, data });
           apply(domain, service, data ?? {});
           for (const listener of listeners) listener();
+          return { context: {} };
         },
       };
     },
