@@ -1,11 +1,12 @@
 # Entities, actions and events
 
-Each wake-up light is one device with a main switch, a time and a switch per weekday, a switch that skips the next wake-up, and three sensors. Actions change single dates and vacations or start and stop a wake-up, and events tell your automations what happens.
+Each wake-up light is one device with a main switch, a time and a switch per weekday, a switch that skips the next wake-up, and three sensors. Actions change single dates and vacations, start and stop a wake-up or change the settings, and events tell your automations what happens.
 
 - [Entities](#entities)
 - [Attributes](#attributes)
 - [Actions](#actions)
 - [What the actions answer](#what-the-actions-answer)
+- [The settings](#the-settings)
 - [Events](#events)
 
 ## Entities
@@ -56,6 +57,8 @@ With one wake-up light an action needs no target. With more than one, pass its `
 | `life_dashboard_wake.get_schedule` | The coming `days` from today (1 to 31, 14 by default), as an answer |
 | `life_dashboard_wake.skip_next` | Skips the next wake-up that would go, with a skip on its date. Asked again while that skip stands, it changes nothing, so a button pressed twice does not skip two mornings |
 | `life_dashboard_wake.unskip_next` | Takes back what `skip_next` did: the date gets back what it had before, such as another time set for it |
+| `life_dashboard_wake.get_settings` | The lights and how they build up, as they are now, as an answer. Anyone may ask |
+| `life_dashboard_wake.configure` | Changes the lights and how they build up, as **Configure** does. Only an administrator, or an automation or script without a user |
 
 ```yaml
 action: life_dashboard_wake.set_exception
@@ -119,6 +122,59 @@ response_variable: schedule
 ```
 
 A day that is skipped for another reason, such as the calendar, has a `skipped_reason` too. `get_schedule` only reads: it adds nothing to the logbook and fires no events.
+
+## The settings
+
+`get_settings` and `configure` are how the card reads and changes the settings. They are the same as under **Configure**, and stay in the integration: the wake-up light goes without a dashboard, and two cards can't each have their own lights. `get_settings` answers with every field below, the defaults included:
+
+```yaml
+action: life_dashboard_wake.get_settings
+response_variable: settings
+# settings:
+#   lights: [light.bedside_left, light.ceiling]
+#   ramp_mode: steps
+#   steps:
+#     - {brightness: 5, kelvin: 2200}
+#     - {brightness: 15, kelvin: 2200}
+#     - {brightness: 30, kelvin: 2500}
+#     - {brightness: 50, kelvin: 2800}
+#     - {brightness: 70, kelvin: 3000}
+#   step_minutes: 2
+#   curve_start_brightness: 5
+#   curve_start_kelvin: 2200
+#   curve_end_brightness: 70
+#   curve_end_kelvin: 3000
+#   curve_duration: 8
+#   curve_interval: 30
+#   ramp_timing: start_at_wake_time
+#   transition: 10
+#   auto_off: 40
+#   end_state: true
+#   end_kelvin: 2200
+#   end_brightness: 40
+#   stop_on_light_off: true
+#   sunrise_color: false
+#   snooze: 9
+#   after_snooze: ramp_again
+```
+
+`configure` takes the same fields, each of them optional: what you leave out keeps what it has. It answers with the settings as they are after the change:
+
+```yaml
+action: life_dashboard_wake.configure
+data:
+  steps:
+    - {brightness: 5, kelvin: 2200}
+    - {brightness: 70, kelvin: 3000}
+  step_minutes: 3
+  auto_off: 20
+response_variable: settings
+```
+
+- The checks are those of **Configure**, with the same limits: a brightness from 1 to 100%, a color temperature from 1000 to 10000 K, `step_minutes` from 0.5 to 60, `curve_duration` from 1 to 120 minutes, `curve_interval` from 5 to 600 seconds, `transition` up to 300 seconds, `auto_off` up to 240 minutes (0 leaves the lights on) and `snooze` from 1 to 120 minutes. At least one light, and at least one step.
+- Only what differs from the defaults is stored, as **Configure** does, so a better default in a later version still reaches you.
+- A change loads the wake-up light again. A wake-up that is going ends first, as when you save **Configure**: `life_dashboard_wake_stopped` with `reason: options`, with the call as its parent context.
+- A user who is not an administrator gets "Only an administrator can change the settings of a wake-up light." An automation or a script without a user may.
 
 ## Events
 
