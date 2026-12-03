@@ -79,7 +79,7 @@ def test_manifest() -> None:
     assert manifest["iot_class"] == "calculated"
     assert manifest["documentation"].startswith("https://github.com/owen282000/")
     assert manifest["issue_tracker"].endswith("/issues")
-    assert manifest["version"] == VERSION == "0.3.0"
+    assert manifest["version"] == VERSION == "0.4.0"
     # The card is served over http and loaded by the frontend when there is one.
     assert manifest["dependencies"] == ["http"]
     assert manifest["after_dependencies"] == ["frontend"]

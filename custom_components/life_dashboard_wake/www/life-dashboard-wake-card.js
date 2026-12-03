@@ -4,7 +4,7 @@
 // A single ES module with no dependencies and no build step. The pure data functions are
 // exported so card/test/data.test.mjs can run them under Node.
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 
 const TAG = "life-dashboard-wake-card";
 const DIALOG_TAG = "life-dashboard-wake-dialog";
