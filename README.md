@@ -37,7 +37,7 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-phone-light.png">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-phone.png">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero-light.png">
-    <img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero.png" alt="Two Wake cards. On the left the coming week as a timeline per day: 07:15 today, Friday two hours earlier, Saturday skipped, Sunday off and a vacation from Wednesday. On the right the compact card with the panel of Friday open: the time for every Friday, and for only Friday 4 December quick times, shifts and Skip" width="900">
+    <img src="https://raw.githubusercontent.com/owen282000/life-dashboard-wake/main/docs/readme-hero.png" alt="On the left a dashboard with the small Wake card between the tiles of a bedroom: 05:15 tomorrow, two hours earlier, lights on in 7h 35m, a Skip button and the week with Friday moved, Saturday skipped, Sunday off and a vacation from Wednesday. On the right the schedule it opens: the coming week as a timeline per day, with the main switch at the top" width="900">
   </picture>
   <br><sub>Sample data. Each block is the light of one morning, first brightening and then staying on. Tap a day to change every Friday or only this one.</sub>
 </p>
