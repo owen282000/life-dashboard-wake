@@ -1,6 +1,6 @@
 // Sample data for the harness and the node tests: one made-up alarm in a made-up bedroom,
 // as the states the integration would give Home Assistant, with a small stand-in for the
-// integration that answers the service calls the way the contract of 0.3.0 says. It plans the
+// integration that answers the service calls the way the contract of 0.4.0 says. It plans the
 // next wake moment on its own, so the tests can hold the card's days against it.
 
 const MIN = 60000;
@@ -87,6 +87,16 @@ const BASE = {
   skippedToday: null,
   // What skip_next took out: { date, previous } with the exception that date had before.
   skipNext: null,
+  // What get_settings answers, the lights and the build-up, and the next answer of configure
+  // when it should fail, as { code, message }.
+  settings: {
+    lights: LIGHTS, ramp_mode: "steps", steps: STEPS, step_minutes: 2,
+    curve_start_brightness: 5, curve_start_kelvin: 2200, curve_end_brightness: 70, curve_end_kelvin: 3000,
+    curve_duration: 8, curve_interval: 30, ramp_timing: "start_at_wake_time", transition: 10, auto_off: 40,
+    end_state: true, end_kelvin: 2200, end_brightness: 40, stop_on_light_off: true, sunrise_color: false,
+    snooze: 9, after_snooze: "ramp_again",
+  },
+  configureError: null,
 };
 
 // A sunrise in color: deep red, orange and warm white in the first half, then kelvin.
@@ -163,10 +173,12 @@ export const SCENARIOS = {
  * `registry: false` leaves the entity registry empty, `bare: true` leaves out every
  * attribute the card can do without.
  */
-export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = "language", dark = false, registry = true, bare = false } = {}) {
+export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = "language", dark = false, registry = true, bare = false,
+  admin = true } = {}) {
   const store = structuredClone({ ...BASE, ...SCENARIOS[scenario] });
   const calls = [];
   const reads = [];
+  const asks = [];
   const listeners = [];
   const dutch = String(language).startsWith("nl");
 
@@ -310,6 +322,39 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
     return out;
   };
 
+  /** What configure does: the same limits as the integration, and the ramp follows. */
+  const LIMITS = { step_minutes: [0.5, 60], auto_off: [0, 240], snooze: [1, 120], end_kelvin: [1000, 10000], end_brightness: [1, 100],
+    curve_duration: [1, 120], curve_start_brightness: [1, 100], curve_end_brightness: [1, 100], curve_start_kelvin: [1000, 10000],
+    curve_end_kelvin: [1000, 10000] };
+  const configure = (data) => {
+    if (!admin) throw { code: "service_validation_error", message: "Only an administrator can change the settings of a wake-up light." };
+    if (store.configureError) {
+      const error = store.configureError;
+      store.configureError = null;
+      throw error;
+    }
+    const { device_id: device, entity_id: entity, ...changes } = data;
+    for (const [key, [low, high]] of Object.entries(LIMITS)) {
+      if (key in changes && !(changes[key] >= low && changes[key] <= high)) {
+        throw { code: "invalid_format", message: `value must be between ${low} and ${high} for dictionary value @ data['${key}']` };
+      }
+    }
+    if ("lights" in changes && !changes.lights.length) throw { code: "service_validation_error", message: "Choose at least one light." };
+    const before = JSON.stringify(store.settings);
+    store.settings = { ...store.settings, ...structuredClone(changes) };
+    if (JSON.stringify(store.settings) === before) return;
+    const settings = store.settings;
+    if (settings.ramp_mode === "curve") {
+      const count = Math.max(1, Math.round((settings.curve_duration * 60) / settings.curve_interval));
+      store.ramp = { ...store.ramp, minutes: (count * settings.curve_interval) / 60, steps: Array.from({ length: count + 1 }, (_, index) => ({
+        brightness: Math.round(settings.curve_start_brightness + (settings.curve_end_brightness - settings.curve_start_brightness) * index / count),
+        kelvin: Math.round(settings.curve_start_kelvin + (settings.curve_end_kelvin - settings.curve_start_kelvin) * index / count) })) };
+    } else store.ramp = { ...store.ramp, minutes: (settings.steps.length - 1) * settings.step_minutes, steps: settings.steps };
+    store.ramp.hold = settings.auto_off;
+    // A wake-up that is going ends, as with a change under Configure.
+    store.live = null;
+  };
+
   const dayOfSwitch = (id) => DAYS.find((day) => IDS.day(day) === id);
   const apply = (domain, service, data) => {
     if (domain === "switch") {
@@ -364,6 +409,7 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
     store,
     calls,
     reads,
+    asks,
     get now() { return store.now; },
     listen(listener) { listeners.push(listener); },
     hass() {
@@ -375,12 +421,24 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
         locale: { language, time_format: timeFormat, time_zone: "server" },
         config: { time_zone: TIME_ZONE },
         themes: { darkMode: dark },
+        user: { id: admin ? "admin" : "guest", name: admin ? "Admin" : "Guest", is_admin: admin },
         calls,
         async callService(domain, service, data, target, notifyOnError, returnResponse) {
           if (domain === DOMAIN && service === "get_schedule") {
             // A read: it changes nothing, so it is kept apart from the calls the tests look at.
             reads.push({ domain, service, data, returnResponse });
             return { context: {}, response: { days: schedule(Math.min(data?.days ?? 14, 31)) } };
+          }
+          if (domain === DOMAIN && service === "get_settings") {
+            // A read of its own, so the reads of get_schedule stay as they were.
+            asks.push({ domain, service, data, returnResponse });
+            return { context: {}, response: structuredClone(store.settings) };
+          }
+          if (domain === DOMAIN && service === "configure") {
+            calls.push({ domain, service, data });
+            configure(data ?? {});
+            for (const listener of listeners) listener();
+            return { context: {}, response: structuredClone(store.settings) };
           }
           calls.push({ domain, service, data });
           apply(domain, service, data ?? {});
