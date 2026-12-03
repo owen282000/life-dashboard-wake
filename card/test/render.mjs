@@ -72,8 +72,10 @@ const shots = [
   // The settings of the alarm: in the sheet of the schedule, and in the editor of the card.
   ["settings-light", "?theme=light&settings=sheet", 444],
   ["settings-dark", "?theme=dark&settings=sheet&custom=1", 444],
-  ["settings-dutch-light", `?theme=light&settings=sheet${nl}`, 444],
+  ["settings-dutch-light", `?theme=light&settings=sheet&filled=1&folded=1${nl}`, 444],
   ["settings-dutch-dark", `?theme=dark&settings=sheet&custom=1${nl}`, 444],
+  ["settings-all-dutch-dark", `?theme=dark&settings=sheet&filled=1&groups=all${nl}`, 444],
+  ["settings-purple-dutch-light", `?theme=purple&settings=sheet&filled=1&groups=when,test&pick=gentle${nl}`, 444],
   ["settings-editor-light", "?theme=light&settings=editor", 512],
   ["settings-editor-dutch-light", `?theme=light&settings=editor${nl}`, 512],
   // The README.

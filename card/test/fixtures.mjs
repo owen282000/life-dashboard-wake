@@ -94,7 +94,8 @@ const BASE = {
     curve_start_brightness: 5, curve_start_kelvin: 2200, curve_end_brightness: 70, curve_end_kelvin: 3000,
     curve_duration: 8, curve_interval: 30, ramp_timing: "start_at_wake_time", transition: 10, auto_off: 40,
     end_state: true, end_kelvin: 2200, end_brightness: 40, stop_on_light_off: true, sunrise_color: false,
-    snooze: 9, after_snooze: "ramp_again",
+    snooze: 9, after_snooze: "ramp_again", control_lights: true, presence: [], presence_mode: "any", blockers: [],
+    skip_if_light_on: false, phone_alarm: null, calendar: null, calendar_keyword: "", notify_services: [], dry_run: false,
   },
   configureError: null,
 };
@@ -289,6 +290,14 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
     }
     out["light.bedside_left"] = state("light.bedside_left", "unavailable", { friendly_name: dutch ? "Slaapkamerlamp links" : "Bedside lamp left" });
     out["light.ceiling"] = state("light.ceiling", "unavailable", { friendly_name: dutch ? "Plafondlamp" : "Ceiling light" });
+    // What the other settings can choose: persons, a switch for a day off, the alarm of a phone, a calendar.
+    out["person.owen"] = state("person.owen", "home", { friendly_name: "Owen" });
+    out["person.sanne"] = state("person.sanne", "home", { friendly_name: "Sanne" });
+    out["binary_sensor.bed"] = state("binary_sensor.bed", "on", { friendly_name: dutch ? "Bedsensor" : "Bed sensor", device_class: "occupancy" });
+    out["input_boolean.day_off"] = state("input_boolean.day_off", "off", { friendly_name: dutch ? "Vrij" : "Day off" });
+    out["sensor.iphone_next_alarm"] = state("sensor.iphone_next_alarm", "unknown", { friendly_name: dutch ? "iPhone van Owen Volgende wekker" : "Owen's iPhone Next alarm", device_class: "timestamp" });
+    out["sensor.bedroom_temperature"] = state("sensor.bedroom_temperature", "19.5", { friendly_name: dutch ? "Temperatuur slaapkamer" : "Bedroom temperature", device_class: "temperature" });
+    out["calendar.roster"] = state("calendar.roster", "off", { friendly_name: dutch ? "Rooster" : "Roster" });
     return out;
   };
 
@@ -302,6 +311,7 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
       ...DAYS.flatMap((day) => [entry(IDS.time(day), day), entry(IDS.day(day), day)]),
       // Another device's entity that ends the same way, which the card must leave alone.
       ["sensor.printer_status", { entity_id: "sensor.printer_status", device_id: "printer", platform: "ipp", translation_key: "status" }],
+      ["sensor.iphone_next_alarm", { entity_id: "sensor.iphone_next_alarm", device_id: "iphone", platform: "mobile_app" }],
     ]);
   };
 
@@ -324,6 +334,7 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
 
   /** What configure does: the same limits as the integration, and the ramp follows. */
   const LIMITS = { step_minutes: [0.5, 60], auto_off: [0, 240], snooze: [1, 120], end_kelvin: [1000, 10000], end_brightness: [1, 100],
+    transition: [0, 300],
     curve_duration: [1, 120], curve_start_brightness: [1, 100], curve_end_brightness: [1, 100], curve_start_kelvin: [1000, 10000],
     curve_end_kelvin: [1000, 10000] };
   const configure = (data) => {
@@ -351,6 +362,8 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
         kelvin: Math.round(settings.curve_start_kelvin + (settings.curve_end_kelvin - settings.curve_start_kelvin) * index / count) })) };
     } else store.ramp = { ...store.ramp, minutes: (settings.steps.length - 1) * settings.step_minutes, steps: settings.steps };
     store.ramp.hold = settings.auto_off;
+    store.dryRun = settings.dry_run;
+    store.controlLights = settings.control_lights;
     // A wake-up that is going ends, as with a change under Configure.
     store.live = null;
   };
@@ -416,7 +429,16 @@ export function makeWorld({ scenario = "week", language = "en-GB", timeFormat = 
       return {
         states: states(),
         entities: entities(),
-        devices: { [DEVICE]: { id: DEVICE, name: "Wake", name_by_user: dutch ? "Slaapkamer" : "Bedroom" } },
+        devices: {
+          [DEVICE]: { id: DEVICE, name: "Wake", name_by_user: dutch ? "Slaapkamer" : "Bedroom" },
+          // The phones as the Home Assistant app named them, which names its notify service the same.
+          iphone: { id: "iphone", name: dutch ? "iPhone van Owen" : "Owen's iPhone", name_by_user: null },
+          pixel: { id: "pixel", name: "Pixel 8", name_by_user: null },
+        },
+        services: {
+          notify: { [dutch ? "mobile_app_iphone_van_owen" : "mobile_app_owen_s_iphone"]: {}, mobile_app_pixel_8: {}, family_group: {} },
+          [DOMAIN]: { get_settings: {}, configure: {} },
+        },
         language,
         locale: { language, time_format: timeFormat, time_zone: "server" },
         config: { time_zone: TIME_ZONE },

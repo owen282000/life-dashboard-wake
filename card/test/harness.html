@@ -21,6 +21,17 @@
     --divider-color: #222C27; --primary-text-color: #EEF4F0; --secondary-text-color: #A7B5AE; --primary-color: #30B77E;
     --success-color: #4FD19A; --text-primary-color: #06120C;
   }
+  /* A purple theme, as many people use, with the text color for its buttons that Home Assistant asks for. */
+  .theme-purple {
+    --primary-background-color: #F6F4FA; --card-background-color: #FFFFFF; --ha-card-border-color: #DDD6EA;
+    --divider-color: #E6E0F0; --primary-text-color: #1B1626; --secondary-text-color: #5E566E; --primary-color: #6D3FD6;
+    --text-primary-color: #FFFFFF; --success-color: #2E7D4F;
+  }
+  .theme-purple-dark {
+    --primary-background-color: #100D17; --card-background-color: #1A1623; --ha-card-border-color: #2E2840;
+    --divider-color: #2A2438; --primary-text-color: #EEEAF6; --secondary-text-color: #ADA4BF; --primary-color: #9C7BFF;
+    --text-primary-color: #160F2B; --success-color: #6FD49B;
+  }
   .theme-ha-dark {
     --primary-background-color: #111111; --card-background-color: #1C1C1C; --ha-card-border-color: #333333;
     --divider-color: rgba(225, 225, 225, 0.12); --primary-text-color: #E1E1E1; --secondary-text-color: #9B9B9B; --primary-color: #03A9F4;
@@ -29,7 +40,8 @@
   /* The views for screenshots: tiles and a frame of Home Assistant drawn around the card. */
   html.view { font-size: 16px; -webkit-font-smoothing: antialiased; }
   html.view body { padding: 0; }
-  .theme-light { --amber: #B77400; --info: #2F7FB8; --ok: #1E9665; }
+  .theme-light, .theme-purple { --amber: #B77400; --info: #2F7FB8; --ok: #1E9665; }
+  .theme-purple-dark { --amber: #F2B84B; --info: #6DB6E8; --ok: #4FD19A; }
   .theme-dark { --amber: #F2B84B; --info: #6DB6E8; --ok: #4FD19A; }
   .view svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .hasec { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-content: start; min-width: 0; }
@@ -158,7 +170,7 @@
     const world = makeWorld({
       language: params.get("lang") || "en-GB",
       timeFormat: params.get("hours") || "language",
-      dark: theme !== "light",
+      dark: !["light", "purple"].includes(theme),
       ...cases[id].world,
       ...extra,
     });
@@ -764,12 +776,22 @@
     const sp = () => st.querySelector("#settings-panel");
     const sfield = (name) => sp()?.querySelector(`[data-focus="set:${name}"]`);
     const change = (input, value) => { input.value = value; input.dispatchEvent(new Event("change", { bubbles: true })); };
-    check("an administrator finds Settings in the foot, closed at first", setLink()?.textContent === "Settings" && setLink().getAttribute("aria-expanded") === "false" && !sp() && !st.querySelector(".note.lamps"));
+    const groupOf = (root) => (key) => root?.querySelector(`[data-focus="group:${key}"]`);
+    const group = (key) => groupOf(sp())(key);
+    const unfold = (root, key) => { const head = groupOf(root)(key); if (head.getAttribute("aria-expanded") !== "true") head.click(); };
+    check("an administrator finds Settings in the foot, closed at first", setLink()?.textContent === "Settings" && setLink().getAttribute("aria-expanded") === "false" && !sp());
     setLink().click();
     await settle(30);
     check("Settings opens a panel under the schedule with what get_settings answers", sp() && setLink().getAttribute("aria-expanded") === "true" && setLink().getAttribute("aria-controls") === "settings-panel" && text(".p-title", sp()) === "Settings" && setCard.world.asks.some((ask) => ask.data.device_id === DEVICE && ask.returnResponse === true) && setCard.world.calls.length === 0);
     check("the schedule stays first", Boolean(st.querySelector(".tl").compareDocumentPosition(sp()) & Node.DOCUMENT_POSITION_FOLLOWING));
-    const lampBoxes = () => [...sp().querySelectorAll('.lamps input[type="checkbox"]')];
+    const groupTitles = () => [...sp().querySelectorAll(".g-head .g-t")].map((node) => node.textContent).join("|");
+    check("the groups are those of Configure, in its order", groupTitles() === "Lights and build-up|When it does not go|Phone and calendar|After waking|Snooze|Notification on your phone|Test mode", groupTitles());
+    const folded = ["when", "sources", "after", "snooze", "notify", "test"];
+    check("only the lights and the build-up are open", group("build").getAttribute("aria-expanded") === "true" && !sp().querySelector("#set-b-build").hidden && folded.every((key) => group(key).getAttribute("aria-expanded") === "false" && sp().querySelector(`#set-b-${key}`).hidden));
+    check("each head is a button for its region", folded.every((key) => group(key).localName === "button" && group(key).getAttribute("aria-controls") === `set-b-${key}` && sp().querySelector(`#set-b-${key}`).getAttribute("role") === "region" && sp().querySelector(`#set-b-${key}`).getAttribute("aria-labelledby") === `set-g-${key}`));
+    const line = (key) => text(".g-s", group(key));
+    check("a folded group says in a line what it is set to, an open one does not", line("when") === "Every day on the schedule" && line("sources") === "Off" && /^Off after 40 mins? · 2200 K, 40%$/.test(line("after")) && /^9 mins? · Build up again$/.test(line("snooze")) && line("notify") === "Off" && line("test") === "Off" && group("build").querySelector(".g-s").hidden, folded.map(line).join(" | "));
+    const lampBoxes = () => [...sp().querySelectorAll('.lamps input[data-focus^="lamp:"]')];
     check("without Home Assistant's picker every light can be ticked, and the alarm's lights are", lampBoxes().length === 2 && lampBoxes().every((box) => box.checked) && text(".lamps", sp()).includes("Bedside lamp left"));
     const preset = (name) => sfield(`preset-${name}`);
     check("Standard is pressed, and each way says how long it takes", preset("standard").getAttribute("aria-pressed") === "true" && preset("gentle").getAttribute("aria-pressed") === "false" && /^15\smins?$/.test(text(".pt", preset("gentle"))) && /^4\smins?$/.test(text(".pt", preset("quick"))) && preset("gentle").getAttribute("aria-label") === "Gentle, 15 minutes", preset("gentle").getAttribute("aria-label"));
@@ -783,7 +805,7 @@
     sfield("save").click();
     await settle(30);
     check("Save sends only what changed, for the device", last(setCard).service === "configure" && Object.keys(last(setCard).data).join() === "device_id,steps,step_minutes" && last(setCard).data.device_id === DEVICE && last(setCard).data.step_minutes === 3 && last(setCard).data.steps.length === 6, JSON.stringify(last(setCard)));
-    check("then it says it is saved, as a status a screen reader hears", text(".sstat", sp()) === "Saved" && sp().querySelector(".sstat").getAttribute("role") === "status" && sp().querySelector(".sstat.ok") && sfield("save").getAttribute("aria-disabled") === "true");
+    check("then it says it is saved, as a status a screen reader hears", text(".sfoot .sstat", sp()) === "Saved" && sp().querySelector(".sfoot .sstat").getAttribute("role") === "status" && sp().querySelector(".sfoot .sstat.ok") && sfield("save").getAttribute("aria-disabled") === "true");
     check("and the legend of the schedule follows the new build-up", /Brightening, 15m/.test(text(".key", st)), text(".key", st));
     sfield("custom").click();
     check("Custom shows the steps as they are: how many, the minutes between and both ends", !sp().querySelector(".sub").hidden && sfield("custom").getAttribute("aria-pressed") === "true" && sfield("count").value === "6" && sfield("between").value === "3" && sfield("bFrom").value === "5" && sfield("kTo").value === "3000" && sfield("duration").closest("label").hidden && sfield("bFrom").getAttribute("aria-label") === "Brightness at the start");
@@ -795,8 +817,9 @@
     check("a good value takes the mark away", sfield("between").getAttribute("aria-invalid") === "false" && text(".pv-h", sp()) === "Takes 7 minutes");
     sfield("mode-curve").click();
     check("a curve has a length instead of a number of steps", !sfield("duration").closest("label").hidden && sfield("count").closest("label").hidden && sfield("duration").value === "8" && sfield("mode-curve").getAttribute("aria-pressed") === "true" && text(".pv-h", sp()) === "Takes 8 minutes");
+    unfold(sp(), "after");
     const endSwitch = sfield("end_state");
-    check("the end state is a switch with a name", endSwitch.getAttribute("role") === "switch" && endSwitch.getAttribute("aria-checked") === "true" && endSwitch.getAttribute("aria-label") === "End state before switching off" && !sfield("end_kelvin").closest(".line2").hidden);
+    check("the end state is a switch with a name and a line under it", endSwitch.getAttribute("role") === "switch" && endSwitch.getAttribute("aria-checked") === "true" && sp().querySelector(`#${endSwitch.getAttribute("aria-labelledby")}`).textContent === "End state before switching off" && sp().querySelector(`#${endSwitch.getAttribute("aria-describedby")}`).textContent === "So the lights come on warm the next time." && !sfield("end_kelvin").closest(".line2").hidden);
     endSwitch.click();
     check("switched off, its color and brightness go", sfield("end_state").getAttribute("aria-checked") === "false" && sfield("end_kelvin").closest(".line2").hidden);
     lampBoxes().forEach((box) => { box.checked = false; box.dispatchEvent(new Event("change")); });
@@ -810,18 +833,80 @@
     change(sfield("snooze"), "12");
     sfield("save").click();
     await settle(30);
-    check("a save that fails says why, in the warning color, and can be tried again", text(".sstat", sp()) === "Not saved: The integration is loading again" && sp().querySelector(".sstat.bad") && sfield("save").getAttribute("aria-disabled") === "false");
-    const moreLink = sp().querySelector("a.more");
-    check("More settings leads to the page of the integration, and says what is there", moreLink.getAttribute("href") === "/config/integrations/integration/life_dashboard_wake" && text("b", moreLink) === "More settings" && /Presence, conditions, calendar, phone alarm and notifications/.test(moreLink.textContent) && height(moreLink) >= 44);
+    check("a save that fails says why, in the warning color, and can be tried again", text(".sfoot .sstat", sp()) === "Not saved: The integration is loading again" && sp().querySelector(".sfoot .sstat.bad") && sfield("save").getAttribute("aria-disabled") === "false");
+    const also = sp().querySelector(".also");
+    check("a small line under it says where the same settings are, with a plain link", also && also.textContent === "This is also under Settings > Devices & services" && also.querySelector("a").getAttribute("href") === "/config/integrations/integration/life_dashboard_wake" && !also.querySelector("a").className && !sp().querySelector("a.more"));
     check("every button in the settings is at least 44 by 44, every field 44 high", tapSize(sp()).length === 0 && [...sp().querySelectorAll('input[type="number"]')].filter(visible).every((input) => height(input) >= 44), tapSize(sp()).join(" "));
-    check("every field has a name", [...sp().querySelectorAll("input")].every((input) => input.getAttribute("aria-label") || input.closest("label")));
+    check("every field has a name", [...sp().querySelectorAll("input, select")].every((input) => input.getAttribute("aria-label") || input.getAttribute("aria-labelledby") || input.closest("label")));
     sfield("snooze").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true }));
     check("Escape closes the settings and goes back to the link", !sp() && st.activeElement === setLink());
     setLink().click();
     await settle(30);
-    check("opened again it shows what is saved, not what was left", sfield("snooze").value === "9" && !text(".sstat", sp()) && sfield("mode-curve").getAttribute("aria-pressed") === "true");
+    check("opened again it shows what is saved, not what was left, with only the first group open", sfield("snooze").value === "9" && !text(".sfoot .sstat", sp()) && sfield("mode-curve").getAttribute("aria-pressed") === "true" && group("after").getAttribute("aria-expanded") === "false");
     st.querySelector('[data-focus="vacation"]').click();
     check("the vacation and the settings take turns", !sp() && st.querySelector(".panel.wide"));
+
+    // Every other group, on a card of its own.
+    const allCard = place("week", 360);
+    await settle(30);
+    const allRoot = allCard.shadowRoot;
+    allRoot.querySelector('[data-focus="settings"]').click();
+    await settle(30);
+    const ap = () => allRoot.querySelector("#settings-panel");
+    const af = (name) => ap().querySelector(`[data-focus="set:${name}"]`);
+    const ticks = (key) => [...ap().querySelectorAll(`[data-focus^="${key}:"]`)];
+    const tick = (box, on = true) => { box.checked = on; box.dispatchEvent(new Event("change")); };
+    unfold(ap(), "when");
+    check("presence offers persons, trackers, zones and binary sensors, and who has to be there waits for two", ticks("presence").map((box) => box.getAttribute("data-focus")).join() === "presence:binary_sensor.bed,presence:person.owen,presence:person.sanne" && ap().querySelector('[aria-labelledby="set-l-presence_mode"]').closest(".opt").hidden, ticks("presence").map((box) => box.getAttribute("data-focus")).join());
+    tick(ticks("presence")[1]);
+    check("with one there is still nothing to choose", ap().querySelector('[aria-labelledby="set-l-presence_mode"]').closest(".opt").hidden);
+    tick(ticks("presence")[2]);
+    check("with two Anyone and Everyone show, Anyone pressed", !ap().querySelector('[aria-labelledby="set-l-presence_mode"]').closest(".opt").hidden && af("presence_mode-any").getAttribute("aria-pressed") === "true" && af("presence_mode-all").textContent === "Everyone");
+    af("presence_mode-all").click();
+    tick(ticks("blockers").find((box) => box.getAttribute("data-focus") === "blockers:input_boolean.day_off"));
+    check("Not when offers switches and the like, without the alarm's own", ticks("blockers").length > 0 && !ticks("blockers").some((box) => /wake/.test(box.getAttribute("data-focus"))), ticks("blockers").map((box) => box.getAttribute("data-focus")).join());
+    af("skip_if_light_on").click();
+    groupOf(ap())("when").click();
+    check("folded, the group says who and what", text(".g-s", groupOf(ap())("when")) === "Only when Owen and Sanne are home · Not when Day off · Not when a light is on", text(".g-s", groupOf(ap())("when")));
+    unfold(ap(), "sources");
+    const phoneSelect = af("phone_alarm");
+    check("the alarm of a phone is a timestamp sensor, not the alarm's own next sensor, and can be none", phoneSelect.localName === "select" && [...phoneSelect.options].map((option) => option.value).join() === ",sensor.iphone_next_alarm" && phoneSelect.options[0].textContent === "None", [...phoneSelect.options].map((option) => option.value).join());
+    change(phoneSelect, "sensor.iphone_next_alarm");
+    check("the word in the appointment waits for a calendar", ap().querySelector('[data-focus="set:calendar_keyword"]').closest(".opt").hidden);
+    change(af("calendar"), "calendar.roster");
+    check("then it is there", !af("calendar_keyword").closest(".opt").hidden && af("calendar_keyword").closest("label").textContent.startsWith("Word in the appointment"));
+    change(af("calendar_keyword"), "  Off ");
+    unfold(ap(), "snooze");
+    af("after_snooze-restore").click();
+    unfold(ap(), "notify");
+    const phones = ticks("phone");
+    check("the phones are the notify services of the app, named after the phone", phones.map((box) => box.closest("label").textContent).join("|") === "Owen's iPhonenotify.mobile_app_owen_s_iphone|Pixel 8notify.mobile_app_pixel_8", phones.map((box) => box.closest("label").textContent).join("|"));
+    tick(phones[0]);
+    af("ramp_timing-finish_at_wake_time").click();
+    change(af("transition"), "5");
+    check("I drive the lights myself is the switch for sending the steps, the other way round", af("control_lights").getAttribute("aria-checked") === "false" && ap().querySelector("#set-l-control_lights").textContent === "I drive the lights myself");
+    af("control_lights").click();
+    af("sunrise_color").click();
+    check("nothing is sent before Save", allCard.world.calls.length === 0);
+    af("save").click();
+    await settle(30);
+    const sentAll = last(allCard)?.data ?? {};
+    check("Save sends every group's change at once, and only those", same(Object.keys(sentAll).sort(), ["after_snooze", "blockers", "calendar", "calendar_keyword", "control_lights", "device_id", "notify_services", "phone_alarm", "presence", "presence_mode", "ramp_timing", "skip_if_light_on", "sunrise_color", "transition"]) && same(sentAll.presence, ["person.owen", "person.sanne"]) && sentAll.calendar_keyword === "Off" && sentAll.control_lights === false && same(sentAll.notify_services, ["notify.mobile_app_owen_s_iphone"]), JSON.stringify(sentAll));
+    groupOf(ap())("notify").click();
+    groupOf(ap())("sources").click();
+    check("and the folded lines follow", text(".g-s", groupOf(ap())("notify")) === "Owen's iPhone" && text(".g-s", groupOf(ap())("sources")) === "Follows Owen's iPhone · Calendar Roster", text(".g-s", groupOf(ap())("sources")));
+    unfold(ap(), "test");
+    const testSwitch = af("dry_run");
+    check("test mode is a switch that says the lights stay off, with what it does under it", testSwitch.getAttribute("aria-checked") === "false" && ap().querySelector("#set-l-dry_run").textContent === "Lights stay off" && /the times, the card and the events/.test(ap().querySelector("#set-h-dry_run").textContent));
+    change(af("snooze"), "15");
+    const callsBefore = allCard.world.calls.length;
+    testSwitch.click();
+    await settle(30);
+    check("test mode is sent at once, on its own, and says so", allCard.world.calls.length === callsBefore + 1 && same(last(allCard).data, { device_id: DEVICE, dry_run: true }) && text("#set-b-test .sstat", ap()) === "Test mode is on" && af("dry_run").getAttribute("aria-checked") === "true", JSON.stringify(last(allCard).data));
+    check("what was being changed stays to save, and the card shows test mode", af("snooze").value === "15" && af("save").getAttribute("aria-disabled") === "false" && text(".head .badge", allRoot) === "Test mode");
+    af("dry_run").click();
+    await settle(30);
+    check("and off again", same(last(allCard).data, { device_id: DEVICE, dry_run: false }) && text("#set-b-test .sstat", ap()) === "Test mode is off" && !allRoot.querySelector(".head .badge"));
 
     const runSet = place("ramping", 360);
     runSet.shadowRoot.querySelector('[data-focus="settings"]').click();
@@ -834,17 +919,20 @@
     const guestCard = place("week", 360, { world: { admin: false } });
     await settle(30);
     const gs = guestCard.shadowRoot;
-    check("someone who is no administrator sees the lights in a line, and no Settings", !gs.querySelector('[data-focus="settings"]') && text(".note.lamps", gs) === "Lights: Bedside lamp left and Ceiling light" && guestCard.world.calls.length === 0, text(".note.lamps", gs));
+    gs.querySelector('[data-focus="settings"]')?.click();
+    await settle(30);
+    const gp = gs.querySelector("#settings-panel");
+    check("someone who is no administrator reads a line per group, and cannot change them", gp && [...gp.querySelectorAll(".ro dt")].length === 7 && /^Bedside lamp left and Ceiling light · Standard · 8 mins?$/.test(text(".ro dd", gp)) && !visible(gp.querySelector(".grps")) && /Only an administrator/.test(gp.textContent) && !visible(gp.querySelector(".sfoot")) && guestCard.world.calls.length === 0, gp?.textContent);
     const kidSet = place("kidweek", 360);
     await settle(30);
-    check("the child's card has neither", !kidSet.shadowRoot.querySelector('[data-focus="settings"]') && !kidSet.shadowRoot.querySelector(".note.lamps") && kidSet.world.asks.length === 0);
+    check("the child's card has no settings", !kidSet.shadowRoot.querySelector('[data-focus="settings"]') && kidSet.world.asks.length === 0);
 
     const dutchSet = place("week", 360, { world: { language: "nl" } });
     await settle(30);
     dutchSet.shadowRoot.querySelector('[data-focus="settings"]').click();
     await settle(30);
     const dp = dutchSet.shadowRoot.querySelector("#settings-panel");
-    check("in Dutch", text(".p-title", dp) === "Instellingen" && ["gentle", "standard", "quick", "custom"].map((name) => dp.querySelector(`[data-focus="set:${name === "custom" ? name : `preset-${name}`}"]`).firstChild.textContent).join() === "Zacht,Standaard,Snel,Zelf instellen" && text(".pv-h", dp) === "Duurt 8 minuten" && text("a.more b", dp) === "Meer instellingen", text(".pv-h", dp));
+    check("in Dutch", text(".p-title", dp) === "Instellingen" && ["gentle", "standard", "quick", "custom"].map((name) => dp.querySelector(`[data-focus="set:${name === "custom" ? name : `preset-${name}`}"]`).firstChild.textContent).join() === "Zacht,Standaard,Snel,Zelf instellen" && text(".pv-h", dp) === "Duurt 8 minuten" && [...dp.querySelectorAll(".g-t")].map((node) => node.textContent).join("|") === "Lampen en opbouw|Wanneer hij niet gaat|Telefoon en agenda|Na het wekken|Snooze|Melding op je telefoon|Proefstand" && dp.querySelector(".also").textContent === "Dit staat ook onder Instellingen > Apparaten & diensten", [...dp.querySelectorAll(".g-t")].map((node) => node.textContent).join("|"));
 
     // In Home Assistant's dialog, which the card opened above.
     const setSlot = mount("small", 344);
@@ -866,10 +954,43 @@
     await settle(30);
     const bigPanel = bigSet.shadowRoot.querySelector("#settings-panel");
     bigPanel.querySelector('[data-focus="set:custom"]').click();
+    for (const key of folded) unfold(bigPanel, key);
     const bigRoot = bigSet.shadowRoot.querySelector(".root");
     const outside = [...bigPanel.querySelectorAll("*")].filter(visible).filter((node) => node.getBoundingClientRect().right > bigPanel.getBoundingClientRect().right + 1);
-    check("200% text: the settings fit, nothing sticks out", bigRoot.scrollWidth <= bigRoot.clientWidth + 1 && outside.length === 0, outside.map((node) => node.className || node.localName).slice(0, 5).join());
+    check("200% text: every group open, the settings fit, nothing sticks out", bigRoot.scrollWidth <= bigRoot.clientWidth + 1 && outside.length === 0 && folded.every((key) => !bigPanel.querySelector(`#set-b-${key}`).hidden), outside.map((node) => node.className || node.localName).slice(0, 5).join());
     document.documentElement.style.fontSize = "";
+
+    // Text on and in the primary color reads in every theme: Home Assistant's text color for
+    // its buttons, and links with some of the text color in them. A purple theme as well.
+    const rgb = (value) => {
+      const plain = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(value);
+      if (plain) return plain.slice(1, 4).map(Number);
+      const mixed = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(value);
+      return mixed ? mixed.slice(1, 4).map((part) => Number(part) * 255) : null;
+    };
+    const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const surface = theme === "light" ? [255, 255, 255] : [20, 28, 24];
+    for (const [name, colors] of [["the theme of the harness", {}],
+      ["a purple theme", { "--primary-color": theme === "light" ? "#6d3fd6" : "#b69cff", "--text-primary-color": theme === "light" ? "#ffffff" : "#1b1030" }],
+      ["a purple theme that leaves the text color of its buttons out", { "--primary-color": "#7c4dff" }]]) {
+      const slot = mount("week", 360);
+      for (const [key, value] of Object.entries(colors)) slot.style.setProperty(key, value);
+      document.body.append(slot);
+      await settle(30);
+      const pr = slot.firstChild.shadowRoot;
+      pr.querySelector('[data-focus="settings"]').click();
+      await settle(30);
+      pr.querySelector('[data-focus="set:preset-quick"]').click();
+      const save = pr.querySelector('[data-focus="set:save"]');
+      const link = pr.querySelector(".also a");
+      const onButton = ratio(rgb(getComputedStyle(save).color), rgb(getComputedStyle(save).backgroundColor));
+      const onCard = ratio(rgb(getComputedStyle(link).color), surface);
+      const footLink = ratio(rgb(getComputedStyle(pr.querySelector(".foot .link")).color), surface);
+      check(`${name}: Save, the link and the foot read (${onButton.toFixed(1)}, ${onCard.toFixed(1)}, ${footLink.toFixed(1)})`, onButton >= 3 && onCard >= 4.5 && footLink >= 4.5, `${getComputedStyle(save).color} on ${getComputedStyle(save).backgroundColor}, ${getComputedStyle(link).color}`);
+      slot.remove();
+    }
 
     // The editor: the alarm's settings under the card's options, saved as soon as they change.
     const editWorld = makeWorld();
@@ -881,11 +1002,15 @@
     await settle(30);
     const er = wakeEditor.shadowRoot;
     check("the editor has a section for the alarm under the card's options", er.querySelector("ha-form").compareDocumentPosition(er.querySelector(".wake")) & Node.DOCUMENT_POSITION_FOLLOWING && text(".wake h3", er) === "The alarm" && text(".wake .wn", er) === "These settings belong to the alarm itself, not only to this card, and are saved right away.");
-    check("with the lights and the build-up, without Save", er.querySelectorAll('.lamps input[type="checkbox"]').length === 2 && er.querySelector('[data-focus="set:preset-standard"]').getAttribute("aria-pressed") === "true" && !er.querySelector('[data-focus="set:save"]') && !er.querySelector("a.more") && !er.querySelector('[data-focus="set:snooze"]'));
+    check("with the same groups, without Save and without the line about Home Assistant", [...er.querySelectorAll(".g-t")].map((node) => node.textContent).join("|") === "Lights and build-up|When it does not go|Phone and calendar|After waking|Snooze|Notification on your phone|Test mode" && er.querySelectorAll('.lamps input[data-focus^="lamp:"]').length === 2 && er.querySelector('[data-focus="set:preset-standard"]').getAttribute("aria-pressed") === "true" && !er.querySelector('[data-focus="set:save"]') && !er.querySelector(".also"));
     er.querySelector('[data-focus="set:preset-quick"]').click();
     check("a change waits a moment", editWorld.calls.length === 0);
     await settle(700);
-    check("and is then saved on its own", editWorld.calls.length === 1 && same(editWorld.calls[0].data, { device_id: DEVICE, step_minutes: 1 }) && text(".sstat", er) === "Saved", JSON.stringify(editWorld.calls[0]));
+    check("and is then saved on its own", editWorld.calls.length === 1 && same(editWorld.calls[0].data, { device_id: DEVICE, step_minutes: 1 }) && text(".sfoot .sstat", er) === "Saved", JSON.stringify(editWorld.calls[0]));
+    unfold(er, "snooze");
+    er.querySelector('[data-focus="set:after_snooze-restore"]').click();
+    await settle(700);
+    check("every group saves there too", same(editWorld.calls[1]?.data, { device_id: DEVICE, after_snooze: "restore" }), JSON.stringify(editWorld.calls[1]));
     const pickEditor = Card.getConfigElement();
     document.body.append(pickEditor);
     pickEditor.setConfig({});
@@ -895,20 +1020,30 @@
     document.body.append(guestEditor);
     guestEditor.setConfig({ device_id: DEVICE });
     guestEditor.hass = makeWorld({ admin: false }).hass();
-    check("and someone who is no administrator only reads that", text(".wake .wn", guestEditor.shadowRoot) === "Only an administrator can change these." && !guestEditor.shadowRoot.querySelector(".sets"));
+    await settle(30);
+    const ge = guestEditor.shadowRoot;
+    check("and someone who is no administrator only reads the lines", ge.querySelectorAll(".ro dt").length === 7 && !visible(ge.querySelector(".grps")) && /Only an administrator can change these/.test(ge.querySelector(".sets").textContent));
 
     // Home Assistant's own picker, once it is there.
     class FakeHaSelector extends HTMLElement {}
     customElements.define("ha-selector", FakeHaSelector);
     await settle(30);
-    const picked = () => setCard.shadowRoot.querySelector("#settings-panel ha-selector");
+    const pickerNames = { lights: "Lights", presence: "Only when present", phone_alarm: "Follow the alarm of a phone", calendar: "Skip days with an appointment", blockers: "Not when" };
+    const picker = (key) => [...(sp()?.querySelectorAll("ha-selector") ?? [])].find((node) => node.label === pickerNames[key]);
     setLink().click();
     await settle(30);
-    check("with Home Assistant's picker the lights are chosen there", picked() && picked().selector.entity.multiple === true && picked().selector.entity.filter.domain === "light" && same(picked().value, ["light.bedside_left"]) && picked().label === "Lights" && !sp().querySelector(".lamps"), JSON.stringify(picked()?.value));
-    picked().dispatchEvent(new CustomEvent("value-changed", { detail: { value: ["light.bedside_left", "light.ceiling"] } }));
+    check("with Home Assistant's picker the lights are chosen there", picker("lights") && picker("lights").selector.entity.multiple === true && picker("lights").selector.entity.filter.domain === "light" && same(picker("lights").value, ["light.bedside_left"]) && picker("lights").required === true && !sp().querySelector('[data-focus^="lamp:"]'), JSON.stringify(picker("lights")?.value));
+    check("and the others with the filters of Configure, without the alarm's own entities", same(picker("presence").selector.entity.filter.domain, ["person", "device_tracker", "zone", "binary_sensor"]) && picker("presence").selector.entity.multiple === true && picker("phone_alarm").selector.entity.filter.device_class === "timestamp" && picker("phone_alarm").selector.entity.multiple === false && picker("phone_alarm").selector.entity.exclude_entities.includes("sensor.wake_next") && picker("calendar").selector.entity.filter.domain === "calendar", JSON.stringify(picker("phone_alarm")?.selector));
+    picker("lights").dispatchEvent(new CustomEvent("value-changed", { detail: { value: ["light.bedside_left", "light.ceiling"] } }));
+    picker("phone_alarm").dispatchEvent(new CustomEvent("value-changed", { detail: { value: "sensor.iphone_next_alarm" } }));
     sfield("save").click();
     await settle(30);
-    check("and what it gives is saved", same(last(setCard).data, { device_id: DEVICE, lights: ["light.bedside_left", "light.ceiling"] }), JSON.stringify(last(setCard).data));
+    check("and what they give is saved", same(last(setCard).data, { device_id: DEVICE, lights: ["light.bedside_left", "light.ceiling"], phone_alarm: "sensor.iphone_next_alarm" }), JSON.stringify(last(setCard).data));
+    picker("phone_alarm").dispatchEvent(new CustomEvent("value-changed", { detail: { value: "" } }));
+    sfield("save").click();
+    await settle(30);
+    check("an emptied picker takes it away again", same(last(setCard).data, { device_id: DEVICE, phone_alarm: null }), JSON.stringify(last(setCard).data));
+
 
     const fails = out.filter((result) => !result.ok);
     const pre = document.createElement("pre");
@@ -965,17 +1100,33 @@
     // plain boxes in their place; they are not the real ones.
     document.documentElement.classList.add("view");
     const nl = dutch;
-    const world = makeWorld({ language: params.get("lang") || "en-GB", dark: theme !== "light", scenario: params.get("scenario") || "evening" });
+    const world = makeWorld({ language: params.get("lang") || "en-GB", dark: !["light", "purple"].includes(theme), scenario: params.get("scenario") || "evening" });
+    // Settings as someone would have them after a while: two people, the phone, and the notification.
+    if (params.has("filled")) {
+      Object.assign(world.store.settings, { presence: ["person.owen", "person.sanne"], blockers: ["input_boolean.day_off"],
+        phone_alarm: "sensor.iphone_next_alarm", calendar: "calendar.roster", calendar_keyword: nl ? "Vrij" : "Off",
+        notify_services: [nl ? "notify.mobile_app_iphone_van_owen" : "notify.mobile_app_owen_s_iphone"], sunrise_color: true });
+    }
     const field = (label, value) => `<div class="sf"><span>${label}</span><b>${value}</b></div>`;
     class StandInSelector extends HTMLElement {
       set value(list) { this._value = list; this.draw(); }
       get value() { return this._value; }
       set hass(hass) { this._hass = hass; this.draw(); }
+      set label(label) { this._label = label; this.draw(); }
+      get label() { return this._label; }
       draw() {
         if (!this._hass) return;
         if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-        const rows = (this._value ?? []).map((id) => `<div class="si"><span class="sb"></span><span>${this._hass.states[id]?.attributes?.friendly_name ?? id}</span><i>×</i></div>`);
-        this.shadowRoot.innerHTML = `<style>${PICKER_STYLE}</style>${rows.join("")}<div class="si add">+ ${nl ? "Entiteit toevoegen" : "Add entity"}</div>`;
+        const name = (id) => this._hass.states[id]?.attributes?.friendly_name ?? id;
+        const multiple = this.selector?.entity?.multiple !== false;
+        const list = Array.isArray(this._value) ? this._value : this._value ? [this._value] : [];
+        const caption = this._label ? `<div class="sl">${this._label}</div>` : "";
+        if (!multiple) {
+          this.shadowRoot.innerHTML = `<style>${PICKER_STYLE}</style><div class="si one"><span class="in"><small>${this._label ?? ""}</small>${list.length ? name(list[0]) : ""}</span><i>${list.length ? "×" : "▾"}</i></div>`;
+          return;
+        }
+        const rows = list.map((id) => `<div class="si"><span class="sb"></span><span>${name(id)}</span><i>×</i></div>`);
+        this.shadowRoot.innerHTML = `<style>${PICKER_STYLE}</style>${caption}${rows.join("")}<div class="si add">+ ${nl ? "Entiteit toevoegen" : "Add entity"}</div>`;
       }
     }
     customElements.define("ha-selector", StandInSelector);
@@ -985,6 +1136,11 @@
       .si i { margin-left: auto; font-style: normal; color: var(--secondary-text-color); font-size: 18px; }
       .si .sb { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--amber) 60%, transparent); }
       .si.add { border-style: dashed; color: var(--primary-color); font-weight: 500; margin-bottom: 0; }
+      .sl { font-size: 13px; color: var(--secondary-text-color); margin: 0 0 6px 2px; }
+      .si.one { margin-bottom: 0; min-height: 56px; border-width: 0 0 1px; border-radius: 8px 8px 0 0;
+        background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+      .si.one .in { display: flex; flex-direction: column; gap: 2px; }
+      .si.one small { font-size: 12px; color: var(--secondary-text-color); }
     `;
     const style = document.createElement("style");
     style.textContent = `
@@ -1040,6 +1196,10 @@
       await settle(60);
       if (params.has("custom")) inner.querySelector('[data-focus="set:custom"]').click();
       if (params.has("pick")) inner.querySelector(`[data-focus="set:preset-${params.get("pick")}"]`).click();
+      // Every group open, or the ones named.
+      const groups = params.get("groups") === "all" ? ["when", "sources", "after", "snooze", "notify", "test"] : (params.get("groups") || "").split(",").filter(Boolean);
+      for (const key of groups) inner.querySelector(`[data-focus="group:${key}"]`)?.click();
+      if (params.has("folded")) inner.querySelector('[data-focus="group:build"]')?.click();
     }
     await settle(120);
     document.activeElement?.blur?.();
