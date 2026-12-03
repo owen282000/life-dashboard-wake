@@ -69,6 +69,13 @@ const shots = [
   ["rtl-arabic", "?theme=dark&one=small,week&dir=rtl&lang=ar", 408],
   ["japanese", "?theme=light&one=smallramping,small&lang=ja", 408],
   ["ha-dark", "?theme=ha-dark&one=small,tile", 408],
+  // The settings of the alarm: in the sheet of the schedule, and in the editor of the card.
+  ["settings-light", "?theme=light&settings=sheet", 444],
+  ["settings-dark", "?theme=dark&settings=sheet&custom=1", 444],
+  ["settings-dutch-light", `?theme=light&settings=sheet${nl}`, 444],
+  ["settings-dutch-dark", `?theme=dark&settings=sheet&custom=1${nl}`, 444],
+  ["settings-editor-light", "?theme=light&settings=editor", 512],
+  ["settings-editor-dutch-light", `?theme=light&settings=editor${nl}`, 512],
   // The README.
   ["readme-hero", "?theme=dark&hero=desktop", 900, 742, docs],
   ["readme-hero-light", "?theme=light&hero=desktop", 900, 742, docs],

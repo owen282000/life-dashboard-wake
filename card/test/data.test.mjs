@@ -54,6 +54,20 @@ import {
   translate,
   weekPlan,
   weekdayIndex,
+  DEFAULT_SETTINGS,
+  INTEGRATION_PATH,
+  LIMITS,
+  PRESETS,
+  RAMP_PRESETS,
+  SETTING_KEYS,
+  applySetting,
+  customOf,
+  evenSteps,
+  presetOf,
+  rampOf,
+  readSettings,
+  settingsChanges,
+  withPreset,
 } from "../../custom_components/life_dashboard_wake/www/life-dashboard-wake-card.js";
 import { DEVICE, IDS, NOW, TIME_ZONE, at, makeWorld } from "./fixtures.mjs";
 import { DOMAIN as FIXTURE_DOMAIN } from "./fixtures.mjs";
@@ -628,11 +642,13 @@ test("no title or label ends in a full stop, and sentences do", () => {
     "dryRun", "statusDry", "unreachable", "lightDown", "stop", "stopNote", "confirmStart", "nextAlarm", "skipAway", "prevWeek",
     "vacationNew", "edDays", "edSnoozeOnly", "edDisplay", "edSummary", "edTile", "edFullView", "edDisplayHelp", "again",
     "restore", "turnOn", "downShort", "downLine", "openSchedule", "lightIn", "offShort", "stopToday", "confirmStop",
-    "skipBlocked", "skipLightOn", "tagBlocked"]) {
+    "skipBlocked", "skipLightOn", "tagBlocked", "setTitle", "setLights", "setLightsNone", "setBuild", "setGentle", "setCustom",
+    "setTakes", "setAfter", "setEndState", "setSnooze", "setSaved", "setFailed", "setMore", "setMoreHelp", "setLoading", "edWake"]) {
     assert.doesNotMatch(translate("en", key), /\.$/, key);
     assert.doesNotMatch(translate("nl", key), /\.$/, key);
   }
-  for (const key of ["noAlarmBody", "offBody", "offWould", "away", "pickBody", "missingBody", "vacationNote", "unreachableBody", "mainDuringRun"]) {
+  for (const key of ["noAlarmBody", "offBody", "offWould", "away", "pickBody", "missingBody", "vacationNote", "unreachableBody", "mainDuringRun",
+    "setAutoOffHelp", "setEndHelp", "setRunning", "setLoadFailed", "setAdminOnly", "edWakeNote", "edWakePick"]) {
     assert.match(translate("en", key), /\.$/, key);
     assert.match(translate("nl", key), /\.$/, key);
   }
@@ -952,4 +968,131 @@ test("an alarm that is off tells the next day it would ring", () => {
   assert.deepEqual(read.would, { date: "2026-12-03", wake: 435 });
   assert.deepEqual(model({ scenario: "off" }, at(2026, 12, 3, 9, 0)).would, { date: "2026-12-04", wake: 315 });
   assert.equal(model().would, null);
+});
+
+// ---------------------------------------------------------------- the settings of the alarm
+
+const STANDARD = DEFAULT_RAMP.steps.map((step) => ({ ...step }));
+
+test("get_settings is read with a default for what is missing or wrong", () => {
+  const empty = readSettings(null);
+  assert.deepEqual(Object.keys(empty), SETTING_KEYS);
+  assert.deepEqual(empty.steps, STANDARD);
+  assert.equal(empty.step_minutes, 2);
+  assert.deepEqual(empty.lights, []);
+  const read = readSettings({ lights: ["light.a", "light.a", 5, ""], ramp_mode: "curve", step_minutes: 0.1, auto_off: 0, snooze: "12",
+    end_state: "yes", steps: [{ brightness: 50.4, kelvin: 2700 }, { brightness: 0, kelvin: 2700 }, null], after_snooze: "restore" });
+  assert.deepEqual(read.lights, ["light.a"]);
+  assert.equal(read.ramp_mode, "curve");
+  assert.equal(read.step_minutes, 2, "below the limit is the default");
+  assert.equal(read.auto_off, 0, "0 is a value, it leaves the lights on");
+  assert.equal(read.snooze, 12);
+  assert.equal(read.end_state, true);
+  assert.deepEqual(read.steps, [{ brightness: 50, kelvin: 2700 }]);
+  assert.equal(read.after_snooze, "restore");
+});
+
+test("the three ways to come on take fifteen, eight and four minutes", () => {
+  assert.deepEqual(PRESETS, ["gentle", "standard", "quick"]);
+  const base = readSettings({});
+  assert.equal(presetOf(base), "standard");
+  assert.deepEqual(PRESETS.map((name) => rampOf(withPreset(base, name)).minutes), [15, 8, 4]);
+  for (const name of PRESETS) assert.equal(presetOf(withPreset(base, name)), name);
+  // Standard is the default of the integration: five steps two minutes apart.
+  assert.deepEqual(RAMP_PRESETS.standard.steps, STANDARD);
+  assert.equal(RAMP_PRESETS.standard.step_minutes, DEFAULT_SETTINGS.step_minutes);
+  assert.equal(presetOf({ ...base, step_minutes: 2.5 }), "custom");
+  assert.equal(presetOf({ ...base, ramp_mode: "curve" }), "custom");
+  assert.equal(presetOf({ ...base, steps: STANDARD.slice(0, 4) }), "custom");
+  // A preset leaves the curve and the rest as they are.
+  const gentle = withPreset({ ...base, ramp_mode: "curve", curve_duration: 20, auto_off: 5 }, "gentle");
+  assert.deepEqual([gentle.ramp_mode, gentle.curve_duration, gentle.auto_off, gentle.steps.length], ["steps", 20, 5, 6]);
+});
+
+test("steps drawn from end to end start slowly and keep both ends", () => {
+  assert.deepEqual(evenSteps(5, { brightness: 5, kelvin: 2200 }, { brightness: 70, kelvin: 3000 }), [
+    { brightness: 5, kelvin: 2200 }, { brightness: 16, kelvin: 2400 }, { brightness: 31, kelvin: 2600 },
+    { brightness: 50, kelvin: 2800 }, { brightness: 70, kelvin: 3000 }]);
+  assert.deepEqual(evenSteps(1, { brightness: 5, kelvin: 2200 }, { brightness: 60, kelvin: 2725 }), [{ brightness: 60, kelvin: 2725 }]);
+  const odd = evenSteps(3, { brightness: 3, kelvin: 2725 }, { brightness: 90, kelvin: 4010 });
+  assert.deepEqual([odd[0], odd[2]], [{ brightness: 3, kelvin: 2725 }, { brightness: 90, kelvin: 4010 }]);
+  assert.equal(odd[1].kelvin % 50, 0);
+  assert.equal(evenSteps(99, { brightness: 1, kelvin: 2200 }, { brightness: 100, kelvin: 2200 }).length, LIMITS.count[1]);
+  // Down is fine too: a ramp that dims.
+  assert.deepEqual(evenSteps(2, { brightness: 80, kelvin: 3000 }, { brightness: 10, kelvin: 2200 }).map((step) => step.brightness), [80, 10]);
+});
+
+test("a curve is worked out as the integration does, from its length and its interval", () => {
+  const curve = rampOf(readSettings({ ramp_mode: "curve" }));
+  assert.equal(curve.minutes, 8);
+  assert.equal(curve.steps.length, 17);
+  assert.deepEqual([curve.steps[0], curve.steps[16]], [{ brightness: 5, kelvin: 2200 }, { brightness: 70, kelvin: 3000 }]);
+  assert.deepEqual(rampOf(readSettings({ ramp_mode: "curve", curve_duration: 1, curve_interval: 600 })).steps.length, 2);
+});
+
+test("Custom changes the steps from their ends, and the minutes between them leave them be", () => {
+  const base = readSettings({});
+  assert.deepEqual(customOf(base), { count: 5, between: 2, bFrom: 5, bTo: 70, kFrom: 2200, kTo: 3000 });
+  const slower = applySetting(base, "between", 3);
+  assert.deepEqual([slower.steps, slower.step_minutes], [STANDARD, 3]);
+  const more = applySetting(base, "count", 7);
+  assert.equal(more.steps.length, 7);
+  assert.deepEqual([more.steps[0], more.steps[6]], [{ brightness: 5, kelvin: 2200 }, { brightness: 70, kelvin: 3000 }]);
+  const brighter = applySetting(base, "bTo", 100);
+  assert.deepEqual([brighter.steps.length, brighter.steps[4].brightness, brighter.steps[0].brightness], [5, 100, 5]);
+  const curve = { ...base, ramp_mode: "curve" };
+  assert.deepEqual(customOf(curve), { duration: 8, bFrom: 5, bTo: 70, kFrom: 2200, kTo: 3000 });
+  const longer = applySetting(curve, "duration", 20);
+  assert.deepEqual([longer.curve_duration, longer.steps], [20, base.steps]);
+  assert.equal(applySetting(curve, "kTo", 3500).curve_end_kelvin, 3500);
+  assert.equal(applySetting(base, "snooze", 12).snooze, 12);
+});
+
+test("only what changed goes to configure", () => {
+  const base = readSettings({ lights: ["light.a"] });
+  assert.deepEqual(settingsChanges(base, base), {});
+  assert.deepEqual(settingsChanges(base, { ...base, auto_off: 20, lights: ["light.a", "light.b"] }), { lights: ["light.a", "light.b"], auto_off: 20 });
+  assert.deepEqual(settingsChanges(base, withPreset(base, "quick")), { step_minutes: 1 });
+  assert.deepEqual(Object.keys(settingsChanges(base, withPreset(base, "gentle"))), ["steps", "step_minutes"]);
+});
+
+test("the limits of the card are those of Configure", () => {
+  const flow = readFileSync(new URL("../../custom_components/life_dashboard_wake/config_flow.py", import.meta.url), "utf8");
+  const range = (name) => {
+    const match = new RegExp(`^${name} = _number\\(([\\d.]+), ([\\d.]+)`, "m").exec(flow);
+    return match ? [Number(match[1]), Number(match[2])] : null;
+  };
+  assert.deepEqual(range("_BRIGHTNESS"), LIMITS.brightness);
+  assert.deepEqual(range("_STEP_MINUTES"), LIMITS.step_minutes);
+  assert.deepEqual(range("_CURVE_DURATION"), LIMITS.curve_duration);
+  assert.deepEqual(range("_CURVE_INTERVAL"), LIMITS.curve_interval);
+  assert.deepEqual(range("_TRANSITION"), LIMITS.transition);
+  assert.deepEqual(range("_AUTO_OFF"), LIMITS.auto_off);
+  assert.deepEqual(range("_SNOOZE"), LIMITS.snooze);
+  assert.match(flow, /^MIN_KELVIN = 1000$/m);
+  assert.match(flow, /^MAX_KELVIN = 10000$/m);
+  assert.deepEqual(LIMITS.kelvin, [1000, 10000]);
+  assert.equal(INTEGRATION_PATH, "/config/integrations/integration/life_dashboard_wake");
+});
+
+test("the defaults of the card are those of the integration", () => {
+  const constants = readFileSync(new URL("../../custom_components/life_dashboard_wake/const.py", import.meta.url), "utf8");
+  const value = (name) => Number(new RegExp(`CONF_${name}: (\\d+),`).exec(constants)?.[1]);
+  for (const key of ["auto_off", "snooze", "end_kelvin", "end_brightness", "transition", "curve_duration", "curve_interval",
+    "curve_start_brightness", "curve_start_kelvin", "curve_end_brightness", "curve_end_kelvin"]) {
+    assert.equal(DEFAULT_SETTINGS[key], value(key.toUpperCase()), key);
+  }
+  assert.equal(DEFAULT_SETTINGS.step_minutes * 60, value("STEP_INTERVAL"));
+});
+
+test("configure of the stand-in changes the ramp the card draws", async () => {
+  const world = makeWorld();
+  const hass = world.hass();
+  const answer = await hass.callService(FIXTURE_DOMAIN, "configure", { device_id: DEVICE, step_minutes: 3, auto_off: 20 }, undefined, false, true);
+  assert.equal(answer.response.step_minutes, 3);
+  const after = readModel(world.hass(), resolveEntities(world.hass(), { device_id: DEVICE }), world.now);
+  assert.deepEqual([after.ramp.minutes, after.ramp.hold], [12, 20]);
+  const guest = makeWorld({ admin: false });
+  await assert.rejects(guest.hass().callService(FIXTURE_DOMAIN, "configure", { device_id: DEVICE, auto_off: 5 }),
+    (error) => /administrator/.test(error.message));
 });

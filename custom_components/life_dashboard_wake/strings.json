@@ -461,6 +461,106 @@
           "description": "Which wake-up light. Not needed with one wake-up light or with a target."
         }
       }
+    },
+    "get_settings": {
+      "name": "Get settings",
+      "description": "Answers with the lights and how they build up, as they are now: the same fields as the configure action takes.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    },
+    "configure": {
+      "name": "Configure",
+      "description": "Changes the lights and how they build up, as Configure does. A field you leave out keeps what it has. A wake-up that is going ends first. Only an administrator can do this. Answers with the new settings.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "lights": {
+          "name": "Lights",
+          "description": "The lights that come on."
+        },
+        "ramp_mode": {
+          "name": "How the light builds up",
+          "description": "Steps, or a curve from a start to an end."
+        },
+        "steps": {
+          "name": "Steps",
+          "description": "A list of steps, each with a brightness in percent and a color temperature in kelvin."
+        },
+        "step_minutes": {
+          "name": "Time between steps",
+          "description": "Minutes from one step to the next."
+        },
+        "curve_start_brightness": {
+          "name": "Curve start brightness",
+          "description": "In percent."
+        },
+        "curve_start_kelvin": {
+          "name": "Curve start color temperature",
+          "description": "In kelvin: 2200 K is warm candlelight."
+        },
+        "curve_end_brightness": {
+          "name": "Curve end brightness",
+          "description": "In percent."
+        },
+        "curve_end_kelvin": {
+          "name": "Curve end color temperature",
+          "description": "In kelvin: 3000 K is warm white."
+        },
+        "curve_duration": {
+          "name": "Curve duration",
+          "description": "Minutes from the first step to the last."
+        },
+        "curve_interval": {
+          "name": "Time between curve steps",
+          "description": "Seconds between two steps of the curve."
+        },
+        "ramp_timing": {
+          "name": "When it begins",
+          "description": "At the wake time, or done at the wake time."
+        },
+        "transition": {
+          "name": "Fade per step",
+          "description": "Seconds a light takes to move to the next step."
+        },
+        "auto_off": {
+          "name": "Lights off after",
+          "description": "Minutes the lights stay on after the last step. 0 leaves them on."
+        },
+        "end_state": {
+          "name": "Set an end state before switching off",
+          "description": "Just before the lights go off they get the color and brightness of the end state."
+        },
+        "end_kelvin": {
+          "name": "End state color temperature",
+          "description": "In kelvin."
+        },
+        "end_brightness": {
+          "name": "End state brightness",
+          "description": "In percent."
+        },
+        "stop_on_light_off": {
+          "name": "Switching a light off stops the wake-up",
+          "description": "Switch one of the lights off while the wake-up is going, and it ends."
+        },
+        "sunrise_color": {
+          "name": "Sunrise colors",
+          "description": "Color lights go from deep red by way of orange to warm white in the first half."
+        },
+        "snooze": {
+          "name": "Snooze length",
+          "description": "Minutes the lights stay off."
+        },
+        "after_snooze": {
+          "name": "After a snooze",
+          "description": "Build up again in half the time, or go back to where the lights were."
+        }
+      }
     }
   },
   "exceptions": {
@@ -484,7 +584,10 @@
     },
     "nothing_to_skip": {
       "message": "There is no wake-up coming to skip."
-    }
+    },
+    "admin_only": "Only an administrator can change the settings of a wake-up light.",
+    "lights_required": "Choose at least one light.",
+    "invalid_steps": "Give at least one step, each with a brightness from 1 to 100% and a color temperature from 1000 to 10000 K."
   },
   "issues": {
     "missing_lights": {

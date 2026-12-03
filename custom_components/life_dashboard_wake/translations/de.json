@@ -461,6 +461,106 @@
           "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
         }
       }
+    },
+    "get_settings": {
+      "name": "Einstellungen abfragen",
+      "description": "Antwortet mit den Lampen und wie sie aufbauen, so wie sie jetzt sind: dieselben Felder, die die Aktion Einstellen nimmt.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    },
+    "configure": {
+      "name": "Einstellen",
+      "description": "Ändert die Lampen und wie sie aufbauen, so wie Konfigurieren es tut. Ein Feld, das du weglässt, behält seinen Wert. Ein laufendes Wecken endet zuerst. Nur ein Administrator kann das. Antwortet mit den neuen Einstellungen.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Die Lampen, die angehen."
+        },
+        "ramp_mode": {
+          "name": "Wie das Licht aufbaut",
+          "description": "Schritte, oder eine Kurve von einem Anfang zu einem Ende."
+        },
+        "steps": {
+          "name": "Schritte",
+          "description": "Eine Liste von Schritten, jeder mit einer Helligkeit in Prozent und einer Farbtemperatur in Kelvin."
+        },
+        "step_minutes": {
+          "name": "Zeit zwischen den Schritten",
+          "description": "Minuten von einem Schritt zum nächsten."
+        },
+        "curve_start_brightness": {
+          "name": "Helligkeit am Anfang der Kurve",
+          "description": "In Prozent."
+        },
+        "curve_start_kelvin": {
+          "name": "Farbtemperatur am Anfang der Kurve",
+          "description": "In Kelvin: 2200 K ist warmes Kerzenlicht."
+        },
+        "curve_end_brightness": {
+          "name": "Helligkeit am Ende der Kurve",
+          "description": "In Prozent."
+        },
+        "curve_end_kelvin": {
+          "name": "Farbtemperatur am Ende der Kurve",
+          "description": "In Kelvin: 3000 K ist warmweiß."
+        },
+        "curve_duration": {
+          "name": "Dauer der Kurve",
+          "description": "Minuten vom ersten bis zum letzten Schritt."
+        },
+        "curve_interval": {
+          "name": "Zeit zwischen den Schritten der Kurve",
+          "description": "Sekunden zwischen zwei Schritten der Kurve."
+        },
+        "ramp_timing": {
+          "name": "Wann es beginnt",
+          "description": "Zur Weckzeit, oder fertig zur Weckzeit."
+        },
+        "transition": {
+          "name": "Übergang pro Schritt",
+          "description": "Sekunden, die eine Lampe braucht, um zum nächsten Schritt zu wechseln."
+        },
+        "auto_off": {
+          "name": "Lampen aus nach",
+          "description": "Minuten, die die Lampen nach dem letzten Schritt an bleiben. Bei 0 bleiben sie an."
+        },
+        "end_state": {
+          "name": "Endzustand vor dem Ausschalten setzen",
+          "description": "Kurz bevor die Lampen ausgehen, bekommen sie Farbe und Helligkeit des Endzustands."
+        },
+        "end_kelvin": {
+          "name": "Farbtemperatur des Endzustands",
+          "description": "In Kelvin."
+        },
+        "end_brightness": {
+          "name": "Helligkeit des Endzustands",
+          "description": "In Prozent."
+        },
+        "stop_on_light_off": {
+          "name": "Eine Lampe ausschalten beendet das Wecken",
+          "description": "Schaltest du eine der Lampen aus, während der Lichtwecker läuft, endet er."
+        },
+        "sunrise_color": {
+          "name": "Farben eines Sonnenaufgangs",
+          "description": "Farblampen gehen in der ersten Hälfte von tiefem Rot über Orange zu warmem Weiß."
+        },
+        "snooze": {
+          "name": "Dauer des Schlummerns",
+          "description": "Minuten, die die Lampen aus bleiben."
+        },
+        "after_snooze": {
+          "name": "Nach dem Schlummern",
+          "description": "In der halben Zeit neu aufbauen, oder zurück dahin, wo die Lampen waren."
+        }
+      }
     }
   },
   "exceptions": {
@@ -484,7 +584,10 @@
     },
     "nothing_to_skip": {
       "message": "Es steht kein Wecken an, das ausgelassen werden kann."
-    }
+    },
+    "admin_only": "Nur ein Administrator kann die Einstellungen eines Lichtweckers ändern.",
+    "lights_required": "Wähle mindestens eine Lampe.",
+    "invalid_steps": "Gib mindestens einen Schritt an, jeden mit einer Helligkeit von 1 bis 100% und einer Farbtemperatur von 1000 bis 10000 K."
   },
   "issues": {
     "missing_lights": {

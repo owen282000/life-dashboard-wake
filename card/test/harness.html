@@ -444,7 +444,7 @@
     const goneLinks = [...gr.querySelectorAll(".foot .link")];
     goneLinks.forEach((button) => button.click());
     goneLinks.forEach((button) => button.click());
-    check("its buttons are off, with aria-disabled", goneLinks.length === 2 && goneLinks.every((button) => button.getAttribute("aria-disabled") === "true") && gone.world.calls.length === 0 && !gr.querySelector(".panel"));
+    check("its buttons are off, with aria-disabled", goneLinks.length === 3 && goneLinks.every((button) => button.getAttribute("aria-disabled") === "true") && gone.world.calls.length === 0 && !gr.querySelector(".panel"));
     const half = place("halfway", 360);
     const hr = half.shadowRoot;
     hr.querySelectorAll("button.row")[1].click();
@@ -755,6 +755,161 @@
     check("200% text: the time and its day stay on one line", bs.querySelector(".p .when").getBoundingClientRect().top < firstLine.top + firstLine.height / 2 && Math.round(bs.querySelector(".days").getBoundingClientRect().height) < 3 * 54 * 2, `${bs.querySelector(".p .when").getBoundingClientRect().top} ${firstLine.top}`);
     document.documentElement.style.fontSize = "";
 
+
+    // ---- round 5: the settings of the alarm, read with get_settings and saved with configure
+    const setCard = place("week", 360);
+    const st = setCard.shadowRoot;
+    await settle(30);
+    const setLink = () => st.querySelector('[data-focus="settings"]');
+    const sp = () => st.querySelector("#settings-panel");
+    const sfield = (name) => sp()?.querySelector(`[data-focus="set:${name}"]`);
+    const change = (input, value) => { input.value = value; input.dispatchEvent(new Event("change", { bubbles: true })); };
+    check("an administrator finds Settings in the foot, closed at first", setLink()?.textContent === "Settings" && setLink().getAttribute("aria-expanded") === "false" && !sp() && !st.querySelector(".note.lamps"));
+    setLink().click();
+    await settle(30);
+    check("Settings opens a panel under the schedule with what get_settings answers", sp() && setLink().getAttribute("aria-expanded") === "true" && setLink().getAttribute("aria-controls") === "settings-panel" && text(".p-title", sp()) === "Settings" && setCard.world.asks.some((ask) => ask.data.device_id === DEVICE && ask.returnResponse === true) && setCard.world.calls.length === 0);
+    check("the schedule stays first", Boolean(st.querySelector(".tl").compareDocumentPosition(sp()) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const lampBoxes = () => [...sp().querySelectorAll('.lamps input[type="checkbox"]')];
+    check("without Home Assistant's picker every light can be ticked, and the alarm's lights are", lampBoxes().length === 2 && lampBoxes().every((box) => box.checked) && text(".lamps", sp()).includes("Bedside lamp left"));
+    const preset = (name) => sfield(`preset-${name}`);
+    check("Standard is pressed, and each way says how long it takes", preset("standard").getAttribute("aria-pressed") === "true" && preset("gentle").getAttribute("aria-pressed") === "false" && /^15\smins?$/.test(text(".pt", preset("gentle"))) && /^4\smins?$/.test(text(".pt", preset("quick"))) && preset("gentle").getAttribute("aria-label") === "Gentle, 15 minutes", preset("gentle").getAttribute("aria-label"));
+    check("the preview says how long it takes and draws the colors of the steps", text(".pv-h", sp()) === "Takes 8 minutes" && /linear-gradient/.test(sp().querySelector(".pv-bar").style.background) && text(".pv-ends", sp()) === "5% · 2200 K70% · 3000 K", text(".pv-ends", sp()));
+    check("Custom is folded away until it is asked for", sp().querySelector(".sub").hidden && sfield("custom").getAttribute("aria-pressed") === "false");
+    check("with nothing changed there is nothing to save", sfield("save").getAttribute("aria-disabled") === "true");
+    sfield("save").click();
+    check("and a tap sends nothing", setCard.world.calls.length === 0);
+    preset("gentle").click();
+    check("Gentle is pressed and the preview follows", preset("gentle").getAttribute("aria-pressed") === "true" && preset("standard").getAttribute("aria-pressed") === "false" && text(".pv-h", sp()) === "Takes 15 minutes" && sfield("save").getAttribute("aria-disabled") === "false");
+    sfield("save").click();
+    await settle(30);
+    check("Save sends only what changed, for the device", last(setCard).service === "configure" && Object.keys(last(setCard).data).join() === "device_id,steps,step_minutes" && last(setCard).data.device_id === DEVICE && last(setCard).data.step_minutes === 3 && last(setCard).data.steps.length === 6, JSON.stringify(last(setCard)));
+    check("then it says it is saved, as a status a screen reader hears", text(".sstat", sp()) === "Saved" && sp().querySelector(".sstat").getAttribute("role") === "status" && sp().querySelector(".sstat.ok") && sfield("save").getAttribute("aria-disabled") === "true");
+    check("and the legend of the schedule follows the new build-up", /Brightening, 15m/.test(text(".key", st)), text(".key", st));
+    sfield("custom").click();
+    check("Custom shows the steps as they are: how many, the minutes between and both ends", !sp().querySelector(".sub").hidden && sfield("custom").getAttribute("aria-pressed") === "true" && sfield("count").value === "6" && sfield("between").value === "3" && sfield("bFrom").value === "5" && sfield("kTo").value === "3000" && sfield("duration").closest("label").hidden && sfield("bFrom").getAttribute("aria-label") === "Brightness at the start");
+    change(sfield("count"), "8");
+    check("more steps are drawn from one end to the other", text(".pv-h", sp()) === "Takes 21 minutes" && sfield("custom").getAttribute("aria-pressed") === "true", text(".pv-h", sp()));
+    change(sfield("between"), "0.2");
+    check("a value outside the limits is marked, said and not saved", sfield("between").getAttribute("aria-invalid") === "true" && text("#set-err-between", sp()) === "From 0.5 to 60" && sfield("between").getAttribute("aria-describedby") === "set-err-between" && sfield("save").getAttribute("aria-disabled") === "true");
+    change(sfield("between"), "1");
+    check("a good value takes the mark away", sfield("between").getAttribute("aria-invalid") === "false" && text(".pv-h", sp()) === "Takes 7 minutes");
+    sfield("mode-curve").click();
+    check("a curve has a length instead of a number of steps", !sfield("duration").closest("label").hidden && sfield("count").closest("label").hidden && sfield("duration").value === "8" && sfield("mode-curve").getAttribute("aria-pressed") === "true" && text(".pv-h", sp()) === "Takes 8 minutes");
+    const endSwitch = sfield("end_state");
+    check("the end state is a switch with a name", endSwitch.getAttribute("role") === "switch" && endSwitch.getAttribute("aria-checked") === "true" && endSwitch.getAttribute("aria-label") === "End state before switching off" && !sfield("end_kelvin").closest(".line2").hidden);
+    endSwitch.click();
+    check("switched off, its color and brightness go", sfield("end_state").getAttribute("aria-checked") === "false" && sfield("end_kelvin").closest(".line2").hidden);
+    lampBoxes().forEach((box) => { box.checked = false; box.dispatchEvent(new Event("change")); });
+    check("without a light it says so and cannot save", text(".ferr:not([hidden])", sp()) === "Choose at least one light" && sfield("save").getAttribute("aria-disabled") === "true");
+    lampBoxes()[0].checked = true;
+    lampBoxes()[0].dispatchEvent(new Event("change"));
+    sfield("save").click();
+    await settle(30);
+    check("Save sends everything that changed since: the curve, the steps, the end state and the light", Object.keys(last(setCard).data).sort().join() === "device_id,end_state,lights,ramp_mode,step_minutes,steps" && last(setCard).data.lights.length === 1 && last(setCard).data.ramp_mode === "curve", JSON.stringify(last(setCard).data));
+    setCard.world.store.configureError = { code: "home_assistant_error", message: "The integration is loading again" };
+    change(sfield("snooze"), "12");
+    sfield("save").click();
+    await settle(30);
+    check("a save that fails says why, in the warning color, and can be tried again", text(".sstat", sp()) === "Not saved: The integration is loading again" && sp().querySelector(".sstat.bad") && sfield("save").getAttribute("aria-disabled") === "false");
+    const moreLink = sp().querySelector("a.more");
+    check("More settings leads to the page of the integration, and says what is there", moreLink.getAttribute("href") === "/config/integrations/integration/life_dashboard_wake" && text("b", moreLink) === "More settings" && /Presence, conditions, calendar, phone alarm and notifications/.test(moreLink.textContent) && height(moreLink) >= 44);
+    check("every button in the settings is at least 44 by 44, every field 44 high", tapSize(sp()).length === 0 && [...sp().querySelectorAll('input[type="number"]')].filter(visible).every((input) => height(input) >= 44), tapSize(sp()).join(" "));
+    check("every field has a name", [...sp().querySelectorAll("input")].every((input) => input.getAttribute("aria-label") || input.closest("label")));
+    sfield("snooze").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true }));
+    check("Escape closes the settings and goes back to the link", !sp() && st.activeElement === setLink());
+    setLink().click();
+    await settle(30);
+    check("opened again it shows what is saved, not what was left", sfield("snooze").value === "9" && !text(".sstat", sp()) && sfield("mode-curve").getAttribute("aria-pressed") === "true");
+    st.querySelector('[data-focus="vacation"]').click();
+    check("the vacation and the settings take turns", !sp() && st.querySelector(".panel.wide"));
+
+    const runSet = place("ramping", 360);
+    runSet.shadowRoot.querySelector('[data-focus="settings"]').click();
+    await settle(30);
+    const runPanel = runSet.shadowRoot.querySelector("#settings-panel");
+    check("while the light is on, nothing warns before something changed", runPanel.querySelector(".srun").hidden);
+    runPanel.querySelector('[data-focus="set:preset-quick"]').click();
+    check("then it says saving turns the alarm off", !runPanel.querySelector(".srun").hidden && text(".srun", runPanel) === "Saving turns off the alarm that is running now.");
+
+    const guestCard = place("week", 360, { world: { admin: false } });
+    await settle(30);
+    const gs = guestCard.shadowRoot;
+    check("someone who is no administrator sees the lights in a line, and no Settings", !gs.querySelector('[data-focus="settings"]') && text(".note.lamps", gs) === "Lights: Bedside lamp left and Ceiling light" && guestCard.world.calls.length === 0, text(".note.lamps", gs));
+    const kidSet = place("kidweek", 360);
+    await settle(30);
+    check("the child's card has neither", !kidSet.shadowRoot.querySelector('[data-focus="settings"]') && !kidSet.shadowRoot.querySelector(".note.lamps") && kidSet.world.asks.length === 0);
+
+    const dutchSet = place("week", 360, { world: { language: "nl" } });
+    await settle(30);
+    dutchSet.shadowRoot.querySelector('[data-focus="settings"]').click();
+    await settle(30);
+    const dp = dutchSet.shadowRoot.querySelector("#settings-panel");
+    check("in Dutch", text(".p-title", dp) === "Instellingen" && ["gentle", "standard", "quick", "custom"].map((name) => dp.querySelector(`[data-focus="set:${name === "custom" ? name : `preset-${name}`}"]`).firstChild.textContent).join() === "Zacht,Standaard,Snel,Zelf instellen" && text(".pv-h", dp) === "Duurt 8 minuten" && text("a.more b", dp) === "Meer instellingen", text(".pv-h", dp));
+
+    // In Home Assistant's dialog, which the card opened above.
+    const setSlot = mount("small", 344);
+    ha.append(setSlot);
+    tap(setSlot.firstChild.shadowRoot.querySelector(".open"));
+    await settle(40);
+    const setInner = adaptive().querySelector(":scope > life-dashboard-wake-card");
+    setInner.shadowRoot.querySelector('[data-focus="settings"]').click();
+    await settle(30);
+    check("the settings are in the dialog too, and it can close itself to leave", setInner.shadowRoot.querySelector("#settings-panel") && typeof setInner.requestClose === "function");
+    setInner.requestClose();
+    await settle(20);
+    check("which closes the dialog", adaptive().open === false);
+
+    document.documentElement.style.fontSize = "200%";
+    const bigSet = place("week", 360);
+    await settle(30);
+    bigSet.shadowRoot.querySelector('[data-focus="settings"]').click();
+    await settle(30);
+    const bigPanel = bigSet.shadowRoot.querySelector("#settings-panel");
+    bigPanel.querySelector('[data-focus="set:custom"]').click();
+    const bigRoot = bigSet.shadowRoot.querySelector(".root");
+    const outside = [...bigPanel.querySelectorAll("*")].filter(visible).filter((node) => node.getBoundingClientRect().right > bigPanel.getBoundingClientRect().right + 1);
+    check("200% text: the settings fit, nothing sticks out", bigRoot.scrollWidth <= bigRoot.clientWidth + 1 && outside.length === 0, outside.map((node) => node.className || node.localName).slice(0, 5).join());
+    document.documentElement.style.fontSize = "";
+
+    // The editor: the alarm's settings under the card's options, saved as soon as they change.
+    const editWorld = makeWorld();
+    const wakeEditor = Card.getConfigElement();
+    document.body.append(wakeEditor);
+    wakeEditor.setConfig({ device_id: DEVICE });
+    wakeEditor.hass = editWorld.hass();
+    editWorld.listen(() => { wakeEditor.hass = editWorld.hass(); });
+    await settle(30);
+    const er = wakeEditor.shadowRoot;
+    check("the editor has a section for the alarm under the card's options", er.querySelector("ha-form").compareDocumentPosition(er.querySelector(".wake")) & Node.DOCUMENT_POSITION_FOLLOWING && text(".wake h3", er) === "The alarm" && text(".wake .wn", er) === "These settings belong to the alarm itself, not only to this card, and are saved right away.");
+    check("with the lights and the build-up, without Save", er.querySelectorAll('.lamps input[type="checkbox"]').length === 2 && er.querySelector('[data-focus="set:preset-standard"]').getAttribute("aria-pressed") === "true" && !er.querySelector('[data-focus="set:save"]') && !er.querySelector("a.more") && !er.querySelector('[data-focus="set:snooze"]'));
+    er.querySelector('[data-focus="set:preset-quick"]').click();
+    check("a change waits a moment", editWorld.calls.length === 0);
+    await settle(700);
+    check("and is then saved on its own", editWorld.calls.length === 1 && same(editWorld.calls[0].data, { device_id: DEVICE, step_minutes: 1 }) && text(".sstat", er) === "Saved", JSON.stringify(editWorld.calls[0]));
+    const pickEditor = Card.getConfigElement();
+    document.body.append(pickEditor);
+    pickEditor.setConfig({});
+    pickEditor.hass = editWorld.hass();
+    check("without an alarm chosen the editor asks for one first", text(".wake .wn", pickEditor.shadowRoot) === "Choose the alarm above first." && !pickEditor.shadowRoot.querySelector(".sets"));
+    const guestEditor = Card.getConfigElement();
+    document.body.append(guestEditor);
+    guestEditor.setConfig({ device_id: DEVICE });
+    guestEditor.hass = makeWorld({ admin: false }).hass();
+    check("and someone who is no administrator only reads that", text(".wake .wn", guestEditor.shadowRoot) === "Only an administrator can change these." && !guestEditor.shadowRoot.querySelector(".sets"));
+
+    // Home Assistant's own picker, once it is there.
+    class FakeHaSelector extends HTMLElement {}
+    customElements.define("ha-selector", FakeHaSelector);
+    await settle(30);
+    const picked = () => setCard.shadowRoot.querySelector("#settings-panel ha-selector");
+    setLink().click();
+    await settle(30);
+    check("with Home Assistant's picker the lights are chosen there", picked() && picked().selector.entity.multiple === true && picked().selector.entity.filter.domain === "light" && same(picked().value, ["light.bedside_left"]) && picked().label === "Lights" && !sp().querySelector(".lamps"), JSON.stringify(picked()?.value));
+    picked().dispatchEvent(new CustomEvent("value-changed", { detail: { value: ["light.bedside_left", "light.ceiling"] } }));
+    sfield("save").click();
+    await settle(30);
+    check("and what it gives is saved", same(last(setCard).data, { device_id: DEVICE, lights: ["light.bedside_left", "light.ceiling"] }), JSON.stringify(last(setCard).data));
+
     const fails = out.filter((result) => !result.ok);
     const pre = document.createElement("pre");
     pre.id = "results";
@@ -803,6 +958,92 @@
     }
     await settle(60);
     // For the renderer, which makes the screenshot as tall as the page.
+    document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
+  } else if (params.has("settings")) {
+    // The settings of the alarm for the screenshots: in the sheet of the schedule, or in the
+    // editor of the card. Home Assistant's picker and form are drawn by stand-ins here, as
+    // plain boxes in their place; they are not the real ones.
+    document.documentElement.classList.add("view");
+    const nl = dutch;
+    const world = makeWorld({ language: params.get("lang") || "en-GB", dark: theme !== "light", scenario: params.get("scenario") || "evening" });
+    const field = (label, value) => `<div class="sf"><span>${label}</span><b>${value}</b></div>`;
+    class StandInSelector extends HTMLElement {
+      set value(list) { this._value = list; this.draw(); }
+      get value() { return this._value; }
+      set hass(hass) { this._hass = hass; this.draw(); }
+      draw() {
+        if (!this._hass) return;
+        if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+        const rows = (this._value ?? []).map((id) => `<div class="si"><span class="sb"></span><span>${this._hass.states[id]?.attributes?.friendly_name ?? id}</span><i>×</i></div>`);
+        this.shadowRoot.innerHTML = `<style>${PICKER_STYLE}</style>${rows.join("")}<div class="si add">+ ${nl ? "Entiteit toevoegen" : "Add entity"}</div>`;
+      }
+    }
+    customElements.define("ha-selector", StandInSelector);
+    const PICKER_STYLE = `
+      .si { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; margin-bottom: 8px; border-radius: 8px;
+        border: 1px solid color-mix(in srgb, var(--primary-text-color) 30%, transparent); font-size: 15px; }
+      .si i { margin-left: auto; font-style: normal; color: var(--secondary-text-color); font-size: 18px; }
+      .si .sb { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--amber) 60%, transparent); }
+      .si.add { border-style: dashed; color: var(--primary-color); font-weight: 500; margin-bottom: 0; }
+    `;
+    const style = document.createElement("style");
+    style.textContent = `
+      html.view body.settings-view { padding: 16px; box-sizing: border-box; }
+    `;
+    const FORM_STYLE = `
+      .sf { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 6px 14px; margin-bottom: 16px;
+        box-sizing: border-box; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--primary-text-color) 45%, transparent); }
+      .sf span { font-size: 12px; color: var(--secondary-text-color); } .sf b { font-weight: 400; font-size: 16px; }
+    `;
+    style.textContent += `
+      .edbox { width: 480px; padding: 24px; box-sizing: border-box; border-radius: 16px; background: var(--card-background-color);
+        border: 1px solid var(--ha-card-border-color); }
+      .edhead { font-size: 20px; margin: 0 0 20px; }`;
+    document.head.append(style);
+    document.body.classList.add("settings-view");
+    if (params.get("settings") === "editor") {
+      class StandInForm extends HTMLElement {
+        set data(data) { this._data = data; this.draw(); }
+        set schema(schema) { this._schema = schema; this.draw(); }
+        draw() {
+          if (!this._schema || !this._data || !this.computeLabel) return;
+          const shown = { device_id: nl ? "Slaapkamer" : "Bedroom", display: nl ? "Klein, met de week" : "Small, with the week",
+            days: nl ? "Eén week" : "One week", controls: nl ? "Alles" : "Everything" };
+          if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+          this.shadowRoot.innerHTML = `<style>${FORM_STYLE}</style>` + this._schema.filter((item) => item.name !== "presets" && item.name !== "entity")
+            .map((item) => field(this.computeLabel(item), shown[item.name] ?? "")).join("");
+        }
+      }
+      customElements.define("ha-form", StandInForm);
+      const box = document.createElement("div");
+      box.className = "edbox";
+      box.innerHTML = `<h1 class="edhead">${nl ? "Kaart bewerken" : "Edit card"}</h1>`;
+      const editor = customElements.get(TAG).getConfigElement();
+      box.append(editor);
+      document.body.append(box);
+      editor.setConfig({ device_id: DEVICE });
+      editor.hass = world.hass();
+      world.listen(() => { editor.hass = world.hass(); });
+    } else {
+      const box = document.createElement("div");
+      box.style.width = `${Number(params.get("width") || 412)}px`;
+      document.body.append(box);
+      const dialog = document.createElement("life-dashboard-wake-dialog");
+      box.append(dialog);
+      dialog.hass = world.hass();
+      world.listen(() => { dialog.hass = world.hass(); });
+      dialog.showDialog({ config: { device_id: DEVICE }, now: () => world.now, inline: true });
+      await settle(120);
+      const inner = dialog.shadowRoot.querySelector(TAG).shadowRoot;
+      inner.querySelector('[data-focus="settings"]').click();
+      await settle(60);
+      if (params.has("custom")) inner.querySelector('[data-focus="set:custom"]').click();
+      if (params.has("pick")) inner.querySelector(`[data-focus="set:preset-${params.get("pick")}"]`).click();
+    }
+    await settle(120);
+    document.activeElement?.blur?.();
+    await settle(30);
     document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
   } else if (params.has("sheet") || params.has("dash") || params.has("hero")) {
     // Pictures for the screenshots and the README: the small card in every state, a dashboard

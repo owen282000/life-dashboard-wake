@@ -151,6 +151,15 @@ def _number(low: float, high: float, unit: str, step: float = 1) -> NumberSelect
 _PRESENCE_MODE = _select(CONF_PRESENCE_MODE, [PRESENCE_ANY, PRESENCE_ALL])
 _BRIGHTNESS = _number(1, 100, "%")
 _KELVIN = _number(MIN_KELVIN, MAX_KELVIN, "K", 50)
+_RAMP_MODE = _select(CONF_RAMP_MODE, [RAMP_STEPS, RAMP_CURVE])
+_RAMP_TIMING = _select(CONF_RAMP_TIMING, [TIMING_START, TIMING_FINISH])
+_AFTER_SNOOZE = _select(CONF_AFTER_SNOOZE, [AFTER_SNOOZE_RAMP, AFTER_SNOOZE_RESTORE])
+_TRANSITION = _number(0, 300, "s")
+_AUTO_OFF = _number(0, 240, "min")
+_SNOOZE = _number(1, 120, "min")
+_STEP_MINUTES = _number(0.5, 60, "min", 0.5)
+_CURVE_DURATION = _number(1, 120, "min")
+_CURVE_INTERVAL = _number(5, 600, "s")
 
 USER_SCHEMA = vol.Schema(
     {
@@ -193,10 +202,8 @@ def _init_schema(ask_presence_mode: bool, notify_choices: list[str] | None = Non
     return vol.Schema(
         {
             vol.Required(CONF_LIGHTS): _LIGHTS,
-            vol.Required(CONF_RAMP_MODE): _select(CONF_RAMP_MODE, [RAMP_STEPS, RAMP_CURVE]),
-            vol.Required(CONF_RAMP_TIMING): _select(
-                CONF_RAMP_TIMING, [TIMING_START, TIMING_FINISH]
-            ),
+            vol.Required(CONF_RAMP_MODE): _RAMP_MODE,
+            vol.Required(CONF_RAMP_TIMING): _RAMP_TIMING,
             vol.Required(CONF_DRY_RUN): BooleanSelector(),
             vol.Required(SECTION_CONDITIONS): section(vol.Schema(conditions), folded),
             vol.Required(SECTION_SOURCES): section(
@@ -213,8 +220,8 @@ def _init_schema(ask_presence_mode: bool, notify_choices: list[str] | None = Non
                 vol.Schema(
                     {
                         vol.Required(CONF_SUNRISE_COLOR): BooleanSelector(),
-                        vol.Required(CONF_TRANSITION): _number(0, 300, "s"),
-                        vol.Required(CONF_AUTO_OFF): _number(0, 240, "min"),
+                        vol.Required(CONF_TRANSITION): _TRANSITION,
+                        vol.Required(CONF_AUTO_OFF): _AUTO_OFF,
                         vol.Required(CONF_END_STATE): BooleanSelector(),
                         vol.Required(CONF_END_KELVIN): _KELVIN,
                         vol.Required(CONF_END_BRIGHTNESS): _BRIGHTNESS,
@@ -227,10 +234,8 @@ def _init_schema(ask_presence_mode: bool, notify_choices: list[str] | None = Non
             vol.Required(SECTION_SNOOZE): section(
                 vol.Schema(
                     {
-                        vol.Required(CONF_SNOOZE): _number(1, 120, "min"),
-                        vol.Required(CONF_AFTER_SNOOZE): _select(
-                            CONF_AFTER_SNOOZE, [AFTER_SNOOZE_RAMP, AFTER_SNOOZE_RESTORE]
-                        ),
+                        vol.Required(CONF_SNOOZE): _SNOOZE,
+                        vol.Required(CONF_AFTER_SNOOZE): _AFTER_SNOOZE,
                     }
                 ),
                 folded,
@@ -272,29 +277,31 @@ _SECTIONS: dict[str, tuple[str, ...]] = {
 
 # The fields of a step take their selector as a plain dict: the object selector
 # validates each field from its config, and only reads that form.
+_STEPS = ObjectSelector(
+    ObjectSelectorConfig(
+        fields={
+            STEP_BRIGHTNESS: {
+                "selector": _BRIGHTNESS.serialize()["selector"],
+                "required": True,
+                "label": "Brightness",
+            },
+            STEP_KELVIN: {
+                "selector": _KELVIN.serialize()["selector"],
+                "required": True,
+                "label": "Color temperature",
+            },
+        },
+        multiple=True,
+        label_field=STEP_BRIGHTNESS,
+        description_field=STEP_KELVIN,
+        translation_key=CONF_STEPS,
+    )
+)
+
 STEPS_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_STEPS): ObjectSelector(
-            ObjectSelectorConfig(
-                fields={
-                    STEP_BRIGHTNESS: {
-                        "selector": _BRIGHTNESS.serialize()["selector"],
-                        "required": True,
-                        "label": "Brightness",
-                    },
-                    STEP_KELVIN: {
-                        "selector": _KELVIN.serialize()["selector"],
-                        "required": True,
-                        "label": "Color temperature",
-                    },
-                },
-                multiple=True,
-                label_field=STEP_BRIGHTNESS,
-                description_field=STEP_KELVIN,
-                translation_key=CONF_STEPS,
-            )
-        ),
-        vol.Required(CONF_STEP_MINUTES): _number(0.5, 60, "min", 0.5),
+        vol.Required(CONF_STEPS): _STEPS,
+        vol.Required(CONF_STEP_MINUTES): _STEP_MINUTES,
     }
 )
 
@@ -304,8 +311,8 @@ CURVE_SCHEMA = vol.Schema(
         vol.Required(CONF_CURVE_START_KELVIN): _KELVIN,
         vol.Required(CONF_CURVE_END_BRIGHTNESS): _BRIGHTNESS,
         vol.Required(CONF_CURVE_END_KELVIN): _KELVIN,
-        vol.Required(CONF_CURVE_DURATION): _number(1, 120, "min"),
-        vol.Required(CONF_CURVE_INTERVAL): _number(5, 600, "s"),
+        vol.Required(CONF_CURVE_DURATION): _CURVE_DURATION,
+        vol.Required(CONF_CURVE_INTERVAL): _CURVE_INTERVAL,
     }
 )
 
@@ -357,6 +364,76 @@ def only_changes(entry: ConfigEntry, settings: Mapping[str, Any]) -> dict[str, A
     """The options that differ from the defaults and from what was set when adding."""
     base = {**DEFAULT_OPTIONS, **entry.data}
     return {key: value for key, value in settings.items() if base.get(key, ...) != value}
+
+
+# The lights and how they build up, as the card and the configure action change them:
+# the same fields as under Configure, checked by the same selectors. The interval between
+# steps is in minutes here too.
+SETTINGS_FIELDS: dict[str, Any] = {
+    CONF_LIGHTS: _LIGHTS,
+    CONF_RAMP_MODE: _RAMP_MODE,
+    CONF_STEPS: _STEPS,
+    CONF_STEP_MINUTES: _STEP_MINUTES,
+    CONF_CURVE_START_BRIGHTNESS: _BRIGHTNESS,
+    CONF_CURVE_START_KELVIN: _KELVIN,
+    CONF_CURVE_END_BRIGHTNESS: _BRIGHTNESS,
+    CONF_CURVE_END_KELVIN: _KELVIN,
+    CONF_CURVE_DURATION: _CURVE_DURATION,
+    CONF_CURVE_INTERVAL: _CURVE_INTERVAL,
+    CONF_RAMP_TIMING: _RAMP_TIMING,
+    CONF_TRANSITION: _TRANSITION,
+    CONF_AUTO_OFF: _AUTO_OFF,
+    CONF_END_STATE: BooleanSelector(),
+    CONF_END_KELVIN: _KELVIN,
+    CONF_END_BRIGHTNESS: _BRIGHTNESS,
+    CONF_STOP_ON_LIGHT_OFF: BooleanSelector(),
+    CONF_SUNRISE_COLOR: BooleanSelector(),
+    CONF_SNOOZE: _SNOOZE,
+    CONF_AFTER_SNOOZE: _AFTER_SNOOZE,
+}
+
+
+class SettingsError(ValueError):
+    """A change that Configure would refuse, with the error it would show."""
+
+    def __init__(self, field: str, error: str) -> None:
+        """Remember the field and the key of its error."""
+        super().__init__(error)
+        self.field = field
+        self.error = error
+
+
+def current_settings(entry: ConfigEntry) -> dict[str, Any]:
+    """The lights and the build-up as they are now, defaults included."""
+    current = settings_of(entry)
+    found = {key: current[key] for key in SETTINGS_FIELDS if key in current}
+    found[CONF_LIGHTS] = list(current[CONF_LIGHTS] or [])
+    found[CONF_STEPS] = [dict(step) for step in current[CONF_STEPS]]
+    minutes = current[CONF_STEP_INTERVAL] / 60
+    found[CONF_STEP_MINUTES] = int(minutes) if float(minutes).is_integer() else minutes
+    return found
+
+
+def changed_options(entry: ConfigEntry, changes: Mapping[str, Any]) -> dict[str, Any]:
+    """The options to store after `changes`, checked as Configure checks them.
+
+    Fields that are left out keep what they have. Raises SettingsError for lights that are
+    emptied or steps that are not steps.
+    """
+    changes = dict(changes)
+    options = settings_of(entry)
+    if CONF_LIGHTS in changes:
+        if not changes[CONF_LIGHTS]:
+            raise SettingsError(CONF_LIGHTS, "lights_required")
+        changes[CONF_LIGHTS] = list(dict.fromkeys(changes[CONF_LIGHTS]))
+    if CONF_STEPS in changes:
+        if (steps := clean_steps(changes.pop(CONF_STEPS))) is None:
+            raise SettingsError(CONF_STEPS, "invalid_steps")
+        options[CONF_STEPS] = steps
+    if CONF_STEP_MINUTES in changes:
+        options[CONF_STEP_INTERVAL] = round(float(changes.pop(CONF_STEP_MINUTES)) * 60)
+    options.update(_whole(changes))
+    return only_changes(entry, options)
 
 
 def _slug(name: str) -> str:

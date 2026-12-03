@@ -4,7 +4,7 @@
 // A single ES module with no dependencies and no build step. The pure data functions are
 // exported so card/test/data.test.mjs can run them under Node.
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 
 const TAG = "life-dashboard-wake-card";
 const DIALOG_TAG = "life-dashboard-wake-dialog";
@@ -171,6 +171,52 @@ const STRINGS = {
     edFullView: "Everything on the dashboard",
     edDisplayHelp: "Small and Tile open the schedule in a dialog",
     edDaysHelp: "Counts in the schedule",
+    setTitle: "Settings",
+    setLights: "Lights",
+    setLightsNone: "Choose at least one light",
+    setLightsLine: "Lights: {names}",
+    setNoLights: "No lights found",
+    setBuild: "How the light comes on",
+    setGentle: "Gentle",
+    setStandard: "Standard",
+    setQuick: "Quick",
+    setCustom: "Custom",
+    setSteps: "Steps",
+    setCurve: "Curve",
+    setCount: "Number of steps",
+    setBetween: "Minutes between steps",
+    setDuration: "Duration",
+    setBrightness: "Brightness",
+    setKelvin: "Color temperature",
+    setBegin: "Start",
+    setFinish: "End",
+    setBrightnessBegin: "Brightness at the start",
+    setBrightnessFinish: "Brightness at the end",
+    setKelvinBegin: "Color temperature at the start",
+    setKelvinFinish: "Color temperature at the end",
+    setTakes: "Takes {duration}",
+    setAfter: "Afterwards",
+    setAutoOff: "Lights off after",
+    setAutoOffHelp: "At 0 they stay on.",
+    setEndState: "End state before switching off",
+    setEndHelp: "So the lights come on warm the next time.",
+    setEndKelvin: "End state color temperature",
+    setEndBrightness: "End state brightness",
+    setSnooze: "Snooze length",
+    unitMin: "min",
+    setSaving: "Saving",
+    setSaved: "Saved",
+    setFailed: "Not saved: {error}",
+    setRunning: "Saving turns off the alarm that is running now.",
+    setMore: "More settings",
+    setMoreHelp: "Presence, conditions, calendar, phone alarm and notifications",
+    setLoading: "Reading the settings",
+    setLoadFailed: "The settings could not be read.",
+    setRange: "From {min} to {max}",
+    setAdminOnly: "Only an administrator can change these.",
+    edWake: "The alarm",
+    edWakeNote: "These settings belong to the alarm itself, not only to this card, and are saved right away.",
+    edWakePick: "Choose the alarm above first.",
   },
   nl: {
     title: "Wakker worden",
@@ -310,6 +356,52 @@ const STRINGS = {
     edFullView: "Alles op het dashboard",
     edDisplayHelp: "Klein en Tegel openen het schema in een venster",
     edDaysHelp: "Geldt in het schema",
+    setTitle: "Instellingen",
+    setLights: "Lampen",
+    setLightsNone: "Kies minstens één lamp",
+    setLightsLine: "Lampen: {names}",
+    setNoLights: "Geen lampen gevonden",
+    setBuild: "Hoe het licht aangaat",
+    setGentle: "Zacht",
+    setStandard: "Standaard",
+    setQuick: "Snel",
+    setCustom: "Zelf instellen",
+    setSteps: "Stappen",
+    setCurve: "Curve",
+    setCount: "Aantal stappen",
+    setBetween: "Minuten tussen de stappen",
+    setDuration: "Duur",
+    setBrightness: "Helderheid",
+    setKelvin: "Kleurtemperatuur",
+    setBegin: "Begin",
+    setFinish: "Eind",
+    setBrightnessBegin: "Helderheid aan het begin",
+    setBrightnessFinish: "Helderheid aan het eind",
+    setKelvinBegin: "Kleurtemperatuur aan het begin",
+    setKelvinFinish: "Kleurtemperatuur aan het eind",
+    setTakes: "Duurt {duration}",
+    setAfter: "Daarna",
+    setAutoOff: "Lampen uit na",
+    setAutoOffHelp: "Bij 0 blijven ze aan.",
+    setEndState: "Eindstand voor het uitgaan",
+    setEndHelp: "Zodat de lampen de volgende keer warm aangaan.",
+    setEndKelvin: "Kleurtemperatuur van de eindstand",
+    setEndBrightness: "Helderheid van de eindstand",
+    setSnooze: "Duur van een snooze",
+    unitMin: "min",
+    setSaving: "Bezig met opslaan",
+    setSaved: "Opgeslagen",
+    setFailed: "Niet opgeslagen: {error}",
+    setRunning: "Opslaan zet de wekker uit die nu loopt.",
+    setMore: "Meer instellingen",
+    setMoreHelp: "Aanwezigheid, voorwaarden, agenda, telefoonwekker en meldingen",
+    setLoading: "Instellingen ophalen",
+    setLoadFailed: "De instellingen konden niet worden gelezen.",
+    setRange: "Van {min} tot {max}",
+    setAdminOnly: "Alleen een beheerder kan dit veranderen.",
+    edWake: "De wekker",
+    edWakeNote: "Deze instellingen horen bij de wekker zelf, niet alleen bij deze kaart, en worden meteen opgeslagen.",
+    edWakePick: "Kies eerst hierboven de wekker.",
   },
   de: {
     title: "Aufwachen",
@@ -449,6 +541,52 @@ const STRINGS = {
     edFullView: "Alles auf dem Dashboard",
     edDisplayHelp: "Klein und Kachel öffnen den Plan in einem Fenster",
     edDaysHelp: "Gilt im Plan",
+    setTitle: "Einstellungen",
+    setLights: "Lampen",
+    setLightsNone: "Wähle mindestens eine Lampe",
+    setLightsLine: "Lampen: {names}",
+    setNoLights: "Keine Lampen gefunden",
+    setBuild: "Wie das Licht angeht",
+    setGentle: "Sanft",
+    setStandard: "Standard",
+    setQuick: "Schnell",
+    setCustom: "Selbst einstellen",
+    setSteps: "Stufen",
+    setCurve: "Kurve",
+    setCount: "Anzahl der Stufen",
+    setBetween: "Minuten zwischen den Stufen",
+    setDuration: "Dauer",
+    setBrightness: "Helligkeit",
+    setKelvin: "Farbtemperatur",
+    setBegin: "Anfang",
+    setFinish: "Ende",
+    setBrightnessBegin: "Helligkeit am Anfang",
+    setBrightnessFinish: "Helligkeit am Ende",
+    setKelvinBegin: "Farbtemperatur am Anfang",
+    setKelvinFinish: "Farbtemperatur am Ende",
+    setTakes: "Dauert {duration}",
+    setAfter: "Danach",
+    setAutoOff: "Lampen aus nach",
+    setAutoOffHelp: "Bei 0 bleiben sie an.",
+    setEndState: "Endzustand vor dem Ausschalten",
+    setEndHelp: "Damit die Lampen beim nächsten Mal warm angehen.",
+    setEndKelvin: "Farbtemperatur des Endzustands",
+    setEndBrightness: "Helligkeit des Endzustands",
+    setSnooze: "Dauer des Schlummerns",
+    unitMin: "min",
+    setSaving: "Wird gespeichert",
+    setSaved: "Gespeichert",
+    setFailed: "Nicht gespeichert: {error}",
+    setRunning: "Speichern schaltet den Wecker aus, der gerade läuft.",
+    setMore: "Weitere Einstellungen",
+    setMoreHelp: "Anwesenheit, Bedingungen, Kalender, Handywecker und Benachrichtigungen",
+    setLoading: "Einstellungen werden gelesen",
+    setLoadFailed: "Die Einstellungen konnten nicht gelesen werden.",
+    setRange: "Von {min} bis {max}",
+    setAdminOnly: "Nur ein Administrator kann das ändern.",
+    edWake: "Der Wecker",
+    edWakeNote: "Diese Einstellungen gehören zum Wecker selbst, nicht nur zu dieser Karte, und werden sofort gespeichert.",
+    edWakePick: "Wähle zuerst oben den Wecker.",
   },
   es: {
     title: "Despertar",
@@ -588,6 +726,52 @@ const STRINGS = {
     edFullView: "Todo en el panel",
     edDisplayHelp: "Pequeña y Mosaico abren el horario en una ventana",
     edDaysHelp: "Se aplica en el horario",
+    setTitle: "Ajustes",
+    setLights: "Luces",
+    setLightsNone: "Elige al menos una luz",
+    setLightsLine: "Luces: {names}",
+    setNoLights: "No hay luces",
+    setBuild: "Cómo se enciende la luz",
+    setGentle: "Suave",
+    setStandard: "Normal",
+    setQuick: "Rápido",
+    setCustom: "Personalizado",
+    setSteps: "Pasos",
+    setCurve: "Curva",
+    setCount: "Número de pasos",
+    setBetween: "Minutos entre pasos",
+    setDuration: "Duración",
+    setBrightness: "Brillo",
+    setKelvin: "Temperatura de color",
+    setBegin: "Inicio",
+    setFinish: "Final",
+    setBrightnessBegin: "Brillo al inicio",
+    setBrightnessFinish: "Brillo al final",
+    setKelvinBegin: "Temperatura de color al inicio",
+    setKelvinFinish: "Temperatura de color al final",
+    setTakes: "Dura {duration}",
+    setAfter: "Después",
+    setAutoOff: "Apagar las luces tras",
+    setAutoOffHelp: "Con 0 se quedan encendidas.",
+    setEndState: "Estado final antes de apagar",
+    setEndHelp: "Así la próxima vez se encienden cálidas.",
+    setEndKelvin: "Temperatura de color del estado final",
+    setEndBrightness: "Brillo del estado final",
+    setSnooze: "Tiempo al posponer",
+    unitMin: "min",
+    setSaving: "Guardando",
+    setSaved: "Guardado",
+    setFailed: "No se guardó: {error}",
+    setRunning: "Al guardar se apaga la alarma que está en marcha.",
+    setMore: "Más ajustes",
+    setMoreHelp: "Presencia, condiciones, calendario, alarma del móvil y notificaciones",
+    setLoading: "Leyendo los ajustes",
+    setLoadFailed: "No se pudieron leer los ajustes.",
+    setRange: "De {min} a {max}",
+    setAdminOnly: "Solo un administrador puede cambiar esto.",
+    edWake: "La alarma",
+    edWakeNote: "Estos ajustes son de la alarma, no solo de esta tarjeta, y se guardan al momento.",
+    edWakePick: "Elige primero la alarma arriba.",
   },
   fr: {
     title: "Réveil",
@@ -727,6 +911,52 @@ const STRINGS = {
     edFullView: "Tout sur le tableau de bord",
     edDisplayHelp: "Petite et Tuile ouvrent l'horaire dans une fenêtre",
     edDaysHelp: "S'applique à l'horaire",
+    setTitle: "Réglages",
+    setLights: "Lampes",
+    setLightsNone: "Choisissez au moins une lampe",
+    setLightsLine: "Lampes : {names}",
+    setNoLights: "Aucune lampe trouvée",
+    setBuild: "Comment la lumière s'allume",
+    setGentle: "Douce",
+    setStandard: "Standard",
+    setQuick: "Rapide",
+    setCustom: "Sur mesure",
+    setSteps: "Étapes",
+    setCurve: "Courbe",
+    setCount: "Nombre d'étapes",
+    setBetween: "Minutes entre les étapes",
+    setDuration: "Durée",
+    setBrightness: "Luminosité",
+    setKelvin: "Température de couleur",
+    setBegin: "Début",
+    setFinish: "Fin",
+    setBrightnessBegin: "Luminosité au début",
+    setBrightnessFinish: "Luminosité à la fin",
+    setKelvinBegin: "Température de couleur au début",
+    setKelvinFinish: "Température de couleur à la fin",
+    setTakes: "Dure {duration}",
+    setAfter: "Ensuite",
+    setAutoOff: "Lampes éteintes après",
+    setAutoOffHelp: "À 0, elles restent allumées.",
+    setEndState: "État final avant d'éteindre",
+    setEndHelp: "Pour qu'elles s'allument en chaud la fois suivante.",
+    setEndKelvin: "Température de couleur de l'état final",
+    setEndBrightness: "Luminosité de l'état final",
+    setSnooze: "Durée de la répétition",
+    unitMin: "min",
+    setSaving: "Enregistrement",
+    setSaved: "Enregistré",
+    setFailed: "Non enregistré : {error}",
+    setRunning: "Enregistrer éteint le réveil en cours.",
+    setMore: "Plus de réglages",
+    setMoreHelp: "Présence, conditions, agenda, réveil du téléphone et notifications",
+    setLoading: "Lecture des réglages",
+    setLoadFailed: "Les réglages n'ont pas pu être lus.",
+    setRange: "De {min} à {max}",
+    setAdminOnly: "Seul un administrateur peut modifier ceci.",
+    edWake: "Le réveil",
+    edWakeNote: "Ces réglages appartiennent au réveil lui-même, pas seulement à cette carte, et sont enregistrés tout de suite.",
+    edWakePick: "Choisissez d'abord le réveil ci-dessus.",
   },
   it: {
     title: "Risveglio",
@@ -866,6 +1096,52 @@ const STRINGS = {
     edFullView: "Tutto nella dashboard",
     edDisplayHelp: "Piccola e Riquadro aprono il programma in una finestra",
     edDaysHelp: "Vale nel programma",
+    setTitle: "Impostazioni",
+    setLights: "Luci",
+    setLightsNone: "Scegli almeno una luce",
+    setLightsLine: "Luci: {names}",
+    setNoLights: "Nessuna luce trovata",
+    setBuild: "Come si accende la luce",
+    setGentle: "Dolce",
+    setStandard: "Standard",
+    setQuick: "Veloce",
+    setCustom: "Personalizza",
+    setSteps: "Passi",
+    setCurve: "Curva",
+    setCount: "Numero di passi",
+    setBetween: "Minuti tra i passi",
+    setDuration: "Durata",
+    setBrightness: "Luminosità",
+    setKelvin: "Temperatura di colore",
+    setBegin: "Inizio",
+    setFinish: "Fine",
+    setBrightnessBegin: "Luminosità all'inizio",
+    setBrightnessFinish: "Luminosità alla fine",
+    setKelvinBegin: "Temperatura di colore all'inizio",
+    setKelvinFinish: "Temperatura di colore alla fine",
+    setTakes: "Dura {duration}",
+    setAfter: "Dopo",
+    setAutoOff: "Luci spente dopo",
+    setAutoOffHelp: "Con 0 restano accese.",
+    setEndState: "Stato finale prima di spegnere",
+    setEndHelp: "Così la prossima volta si accendono calde.",
+    setEndKelvin: "Temperatura di colore dello stato finale",
+    setEndBrightness: "Luminosità dello stato finale",
+    setSnooze: "Durata del posticipo",
+    unitMin: "min",
+    setSaving: "Salvataggio",
+    setSaved: "Salvato",
+    setFailed: "Non salvato: {error}",
+    setRunning: "Salvando si spegne la sveglia in corso.",
+    setMore: "Altre impostazioni",
+    setMoreHelp: "Presenza, condizioni, calendario, sveglia del telefono e notifiche",
+    setLoading: "Lettura delle impostazioni",
+    setLoadFailed: "Non è stato possibile leggere le impostazioni.",
+    setRange: "Da {min} a {max}",
+    setAdminOnly: "Solo un amministratore può cambiarlo.",
+    edWake: "La sveglia",
+    edWakeNote: "Queste impostazioni sono della sveglia stessa, non solo di questa scheda, e vengono salvate subito.",
+    edWakePick: "Scegli prima la sveglia qui sopra.",
   },
   pt: {
     title: "Despertar",
@@ -1005,6 +1281,52 @@ const STRINGS = {
     edFullView: "Tudo no painel",
     edDisplayHelp: "Pequeno e Mosaico abrem o horário numa janela",
     edDaysHelp: "Aplica-se no horário",
+    setTitle: "Definições",
+    setLights: "Luzes",
+    setLightsNone: "Escolha pelo menos uma luz",
+    setLightsLine: "Luzes: {names}",
+    setNoLights: "Nenhuma luz encontrada",
+    setBuild: "Como a luz acende",
+    setGentle: "Suave",
+    setStandard: "Normal",
+    setQuick: "Rápido",
+    setCustom: "Personalizado",
+    setSteps: "Passos",
+    setCurve: "Curva",
+    setCount: "Número de passos",
+    setBetween: "Minutos entre passos",
+    setDuration: "Duração",
+    setBrightness: "Brilho",
+    setKelvin: "Temperatura de cor",
+    setBegin: "Início",
+    setFinish: "Fim",
+    setBrightnessBegin: "Brilho no início",
+    setBrightnessFinish: "Brilho no fim",
+    setKelvinBegin: "Temperatura de cor no início",
+    setKelvinFinish: "Temperatura de cor no fim",
+    setTakes: "Demora {duration}",
+    setAfter: "Depois",
+    setAutoOff: "Desligar as luzes após",
+    setAutoOffHelp: "Com 0 ficam acesas.",
+    setEndState: "Estado final antes de desligar",
+    setEndHelp: "Assim acendem quentes da próxima vez.",
+    setEndKelvin: "Temperatura de cor do estado final",
+    setEndBrightness: "Brilho do estado final",
+    setSnooze: "Tempo ao adiar",
+    unitMin: "min",
+    setSaving: "A guardar",
+    setSaved: "Guardado",
+    setFailed: "Não guardado: {error}",
+    setRunning: "Guardar desliga o alarme que está a decorrer.",
+    setMore: "Mais definições",
+    setMoreHelp: "Presença, condições, calendário, alarme do telemóvel e notificações",
+    setLoading: "A ler as definições",
+    setLoadFailed: "Não foi possível ler as definições.",
+    setRange: "De {min} a {max}",
+    setAdminOnly: "Só um administrador pode alterar isto.",
+    edWake: "O alarme",
+    edWakeNote: "Estas definições são do próprio alarme, não só deste cartão, e são guardadas logo.",
+    edWakePick: "Escolha primeiro o alarme acima.",
   },
   ja: {
     title: "目覚まし",
@@ -1144,6 +1466,52 @@ const STRINGS = {
     edFullView: "すべてダッシュボードに表示",
     edDisplayHelp: "小とタイルはスケジュールをダイアログで開きます",
     edDaysHelp: "スケジュールに適用",
+    setTitle: "設定",
+    setLights: "ライト",
+    setLightsNone: "ライトを1つ以上選んでください",
+    setLightsLine: "ライト: {names}",
+    setNoLights: "ライトが見つかりません",
+    setBuild: "ライトのつき方",
+    setGentle: "ゆっくり",
+    setStandard: "標準",
+    setQuick: "速く",
+    setCustom: "カスタム",
+    setSteps: "ステップ",
+    setCurve: "カーブ",
+    setCount: "ステップ数",
+    setBetween: "ステップの間隔(分)",
+    setDuration: "長さ",
+    setBrightness: "明るさ",
+    setKelvin: "色温度",
+    setBegin: "開始",
+    setFinish: "終了",
+    setBrightnessBegin: "開始時の明るさ",
+    setBrightnessFinish: "終了時の明るさ",
+    setKelvinBegin: "開始時の色温度",
+    setKelvinFinish: "終了時の色温度",
+    setTakes: "所要 {duration}",
+    setAfter: "その後",
+    setAutoOff: "ライトを消すまで",
+    setAutoOffHelp: "0 ならつけたままです。",
+    setEndState: "消す前の最終状態",
+    setEndHelp: "次につけたときに暖かい色で点灯します。",
+    setEndKelvin: "最終状態の色温度",
+    setEndBrightness: "最終状態の明るさ",
+    setSnooze: "スヌーズの長さ",
+    unitMin: "分",
+    setSaving: "保存中",
+    setSaved: "保存しました",
+    setFailed: "保存できませんでした: {error}",
+    setRunning: "保存すると、いま動作中のアラームは止まります。",
+    setMore: "その他の設定",
+    setMoreHelp: "在宅、条件、カレンダー、スマホのアラーム、通知",
+    setLoading: "設定を読み込み中",
+    setLoadFailed: "設定を読み込めませんでした。",
+    setRange: "{min} から {max} まで",
+    setAdminOnly: "管理者だけが変更できます。",
+    edWake: "アラーム",
+    edWakeNote: "この設定はこのカードだけでなくアラームそのものに適用され、すぐに保存されます。",
+    edWakePick: "まず上でアラームを選んでください。",
   },
   zh: {
     title: "唤醒",
@@ -1283,6 +1651,52 @@ const STRINGS = {
     edFullView: "全部显示在仪表板上",
     edDisplayHelp: "小卡片和磁贴在对话框中打开日程",
     edDaysHelp: "用于日程",
+    setTitle: "设置",
+    setLights: "灯",
+    setLightsNone: "请至少选择一盏灯",
+    setLightsLine: "灯: {names}",
+    setNoLights: "没有找到灯",
+    setBuild: "灯光如何亮起",
+    setGentle: "柔和",
+    setStandard: "标准",
+    setQuick: "快速",
+    setCustom: "自定义",
+    setSteps: "步",
+    setCurve: "曲线",
+    setCount: "步数",
+    setBetween: "每步间隔(分钟)",
+    setDuration: "时长",
+    setBrightness: "亮度",
+    setKelvin: "色温",
+    setBegin: "开始",
+    setFinish: "结束",
+    setBrightnessBegin: "开始时的亮度",
+    setBrightnessFinish: "结束时的亮度",
+    setKelvinBegin: "开始时的色温",
+    setKelvinFinish: "结束时的色温",
+    setTakes: "共 {duration}",
+    setAfter: "之后",
+    setAutoOff: "多久后关灯",
+    setAutoOffHelp: "设为 0 则一直亮着。",
+    setEndState: "关灯前的最终状态",
+    setEndHelp: "这样下次开灯时是暖光。",
+    setEndKelvin: "最终状态的色温",
+    setEndBrightness: "最终状态的亮度",
+    setSnooze: "贪睡时长",
+    unitMin: "分钟",
+    setSaving: "正在保存",
+    setSaved: "已保存",
+    setFailed: "未保存: {error}",
+    setRunning: "保存会关闭正在运行的闹钟。",
+    setMore: "更多设置",
+    setMoreHelp: "在家、条件、日历、手机闹钟和通知",
+    setLoading: "正在读取设置",
+    setLoadFailed: "无法读取设置。",
+    setRange: "{min} 到 {max}",
+    setAdminOnly: "只有管理员可以更改这些。",
+    edWake: "闹钟",
+    edWakeNote: "这些设置属于闹钟本身,不只是这张卡片,并会立即保存。",
+    edWakePick: "请先在上方选择闹钟。",
   },
   hi: {
     title: "जागना",
@@ -1422,6 +1836,52 @@ const STRINGS = {
     edFullView: "सब कुछ डैशबोर्ड पर",
     edDisplayHelp: "छोटा और टाइल शेड्यूल को एक विंडो में खोलते हैं",
     edDaysHelp: "शेड्यूल में लागू",
+    setTitle: "सेटिंग्स",
+    setLights: "लाइटें",
+    setLightsNone: "कम से कम एक लाइट चुनें",
+    setLightsLine: "लाइटें: {names}",
+    setNoLights: "कोई लाइट नहीं मिली",
+    setBuild: "रोशनी कैसे बढ़ती है",
+    setGentle: "धीमा",
+    setStandard: "सामान्य",
+    setQuick: "तेज़",
+    setCustom: "अपने हिसाब से",
+    setSteps: "चरण",
+    setCurve: "वक्र",
+    setCount: "चरणों की संख्या",
+    setBetween: "चरणों के बीच मिनट",
+    setDuration: "अवधि",
+    setBrightness: "चमक",
+    setKelvin: "रंग तापमान",
+    setBegin: "शुरुआत",
+    setFinish: "अंत",
+    setBrightnessBegin: "शुरुआत में चमक",
+    setBrightnessFinish: "अंत में चमक",
+    setKelvinBegin: "शुरुआत में रंग तापमान",
+    setKelvinFinish: "अंत में रंग तापमान",
+    setTakes: "कुल {duration}",
+    setAfter: "उसके बाद",
+    setAutoOff: "लाइटें बंद होंगी इतने बाद",
+    setAutoOffHelp: "0 पर वे जलती रहती हैं।",
+    setEndState: "बंद होने से पहले अंतिम स्थिति",
+    setEndHelp: "ताकि अगली बार लाइटें गर्म रोशनी में जलें।",
+    setEndKelvin: "अंतिम स्थिति का रंग तापमान",
+    setEndBrightness: "अंतिम स्थिति की चमक",
+    setSnooze: "स्नूज़ की अवधि",
+    unitMin: "मिनट",
+    setSaving: "सहेजा जा रहा है",
+    setSaved: "सहेज दिया",
+    setFailed: "सहेजा नहीं गया: {error}",
+    setRunning: "सहेजने से अभी चल रहा अलार्म बंद हो जाएगा।",
+    setMore: "और सेटिंग्स",
+    setMoreHelp: "उपस्थिति, शर्तें, कैलेंडर, फ़ोन का अलार्म और सूचनाएँ",
+    setLoading: "सेटिंग्स पढ़ी जा रही हैं",
+    setLoadFailed: "सेटिंग्स पढ़ी नहीं जा सकीं।",
+    setRange: "{min} से {max} तक",
+    setAdminOnly: "इन्हें केवल व्यवस्थापक बदल सकता है।",
+    edWake: "अलार्म",
+    edWakeNote: "ये सेटिंग्स सिर्फ़ इस कार्ड की नहीं, अलार्म की ही हैं, और तुरंत सहेजी जाती हैं।",
+    edWakePick: "पहले ऊपर अलार्म चुनें।",
   },
   ar: {
     title: "الاستيقاظ",
@@ -1561,6 +2021,52 @@ const STRINGS = {
     edFullView: "كل شيء على اللوحة",
     edDisplayHelp: "الصغيرة والمربع يفتحان الجدول في نافذة",
     edDaysHelp: "ينطبق على الجدول",
+    setTitle: "الإعدادات",
+    setLights: "الأضواء",
+    setLightsNone: "اختر ضوءًا واحدًا على الأقل",
+    setLightsLine: "الأضواء: {names}",
+    setNoLights: "لم يُعثر على أضواء",
+    setBuild: "كيف يزداد الضوء",
+    setGentle: "هادئ",
+    setStandard: "عادي",
+    setQuick: "سريع",
+    setCustom: "مخصص",
+    setSteps: "خطوات",
+    setCurve: "منحنى",
+    setCount: "عدد الخطوات",
+    setBetween: "الدقائق بين الخطوات",
+    setDuration: "المدة",
+    setBrightness: "السطوع",
+    setKelvin: "حرارة اللون",
+    setBegin: "البداية",
+    setFinish: "النهاية",
+    setBrightnessBegin: "السطوع في البداية",
+    setBrightnessFinish: "السطوع في النهاية",
+    setKelvinBegin: "حرارة اللون في البداية",
+    setKelvinFinish: "حرارة اللون في النهاية",
+    setTakes: "يستغرق {duration}",
+    setAfter: "بعد ذلك",
+    setAutoOff: "إطفاء الأضواء بعد",
+    setAutoOffHelp: "عند 0 تبقى مضاءة.",
+    setEndState: "الحالة الأخيرة قبل الإطفاء",
+    setEndHelp: "لتضيء دافئة في المرة القادمة.",
+    setEndKelvin: "حرارة لون الحالة الأخيرة",
+    setEndBrightness: "سطوع الحالة الأخيرة",
+    setSnooze: "مدة الغفوة",
+    unitMin: "دقيقة",
+    setSaving: "جارٍ الحفظ",
+    setSaved: "تم الحفظ",
+    setFailed: "لم يُحفظ: {error}",
+    setRunning: "الحفظ يوقف المنبّه الذي يعمل الآن.",
+    setMore: "إعدادات أخرى",
+    setMoreHelp: "الحضور والشروط والتقويم ومنبّه الهاتف والإشعارات",
+    setLoading: "جارٍ قراءة الإعدادات",
+    setLoadFailed: "تعذرت قراءة الإعدادات.",
+    setRange: "من {min} إلى {max}",
+    setAdminOnly: "يستطيع المسؤول وحده تغيير هذه.",
+    edWake: "المنبّه",
+    edWakeNote: "هذه الإعدادات للمنبّه نفسه، وليست لهذه البطاقة فقط، وتُحفظ فورًا.",
+    edWakePick: "اختر المنبّه في الأعلى أولًا.",
   },
 };
 
@@ -1693,6 +2199,166 @@ export function readConfig(config) {
 /** The furthest the window of `count` days can be paged on, in whole weeks. */
 export function maxOffset(count) {
   return Math.max(0, Math.floor((REACH - count) / 7) * 7);
+}
+
+// ---------------------------------------------------------------- the settings of the alarm
+
+// The lights and how they build up, as get_settings gives them and configure takes them. They
+// live in the integration, so every card shows the same; these are its defaults.
+export const DEFAULT_SETTINGS = Object.freeze({
+  lights: Object.freeze([]), ramp_mode: "steps", steps: DEFAULT_RAMP.steps, step_minutes: 2,
+  curve_start_brightness: 5, curve_start_kelvin: 2200, curve_end_brightness: 70, curve_end_kelvin: 3000,
+  curve_duration: 8, curve_interval: 30, ramp_timing: "start_at_wake_time", transition: 10, auto_off: 40,
+  end_state: true, end_kelvin: 2200, end_brightness: 40, stop_on_light_off: true, sunrise_color: false, snooze: 9,
+  after_snooze: "ramp_again",
+});
+export const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
+
+// The limits the integration checks, the same as under Configure; `count` is the card's own.
+export const LIMITS = Object.freeze({
+  brightness: [1, 100], kelvin: [1000, 10000], step_minutes: [0.5, 60], curve_duration: [1, 120],
+  curve_interval: [5, 600], transition: [0, 300], auto_off: [0, 240], snooze: [1, 120], count: [1, 20],
+});
+
+// Three ways to come on that cover most mornings: the default of five steps in eight minutes,
+// slower in fifteen, and the same steps in four.
+export const RAMP_PRESETS = Object.freeze({
+  gentle: Object.freeze({ step_minutes: 3, steps: Object.freeze([
+    { brightness: 5, kelvin: 2200 }, { brightness: 10, kelvin: 2200 }, { brightness: 20, kelvin: 2300 },
+    { brightness: 35, kelvin: 2500 }, { brightness: 50, kelvin: 2700 }, { brightness: 70, kelvin: 3000 }]) }),
+  standard: Object.freeze({ step_minutes: 2, steps: DEFAULT_RAMP.steps }),
+  quick: Object.freeze({ step_minutes: 1, steps: DEFAULT_RAMP.steps }),
+});
+export const PRESETS = ["gentle", "standard", "quick"];
+
+function within(value, [low, high]) {
+  const number = finite(value);
+  return number !== null && number >= low && number <= high ? number : null;
+}
+
+/** The answer of get_settings, checked, with a default for whatever is missing or wrong. */
+export function readSettings(response) {
+  const given = response && typeof response === "object" && !Array.isArray(response) ? response : {};
+  const number = (key, limits) => within(given[key], limits) ?? DEFAULT_SETTINGS[key];
+  const flag = (key) => (typeof given[key] === "boolean" ? given[key] : DEFAULT_SETTINGS[key]);
+  const steps = (Array.isArray(given.steps) ? given.steps : [])
+    .map((step) => ({ brightness: within(step?.brightness, LIMITS.brightness), kelvin: within(step?.kelvin, LIMITS.kelvin) }))
+    .filter((step) => step.brightness !== null && step.kelvin !== null)
+    .map((step) => ({ brightness: Math.round(step.brightness), kelvin: Math.round(step.kelvin) }));
+  return {
+    lights: [...new Set((Array.isArray(given.lights) ? given.lights : []).filter((id) => typeof id === "string" && id))],
+    ramp_mode: given.ramp_mode === "curve" ? "curve" : "steps",
+    steps: steps.length ? steps : DEFAULT_SETTINGS.steps.map((step) => ({ ...step })),
+    step_minutes: number("step_minutes", LIMITS.step_minutes),
+    curve_start_brightness: number("curve_start_brightness", LIMITS.brightness),
+    curve_start_kelvin: number("curve_start_kelvin", LIMITS.kelvin),
+    curve_end_brightness: number("curve_end_brightness", LIMITS.brightness),
+    curve_end_kelvin: number("curve_end_kelvin", LIMITS.kelvin),
+    curve_duration: number("curve_duration", LIMITS.curve_duration),
+    curve_interval: number("curve_interval", LIMITS.curve_interval),
+    ramp_timing: given.ramp_timing === "finish_at_wake_time" ? given.ramp_timing : DEFAULT_SETTINGS.ramp_timing,
+    transition: number("transition", LIMITS.transition),
+    auto_off: number("auto_off", LIMITS.auto_off),
+    end_state: flag("end_state"),
+    end_kelvin: number("end_kelvin", LIMITS.kelvin),
+    end_brightness: number("end_brightness", LIMITS.brightness),
+    stop_on_light_off: flag("stop_on_light_off"),
+    sunrise_color: flag("sunrise_color"),
+    snooze: number("snooze", LIMITS.snooze),
+    after_snooze: given.after_snooze === "restore" ? given.after_snooze : DEFAULT_SETTINGS.after_snooze,
+  };
+}
+
+function sameSteps(a, b) {
+  return a.length === b.length && a.every((step, index) => step.brightness === b[index].brightness && step.kelvin === b[index].kelvin);
+}
+
+/** Which of the three ways the settings are, or "custom". */
+export function presetOf(settings) {
+  if (settings?.ramp_mode !== "steps") return "custom";
+  return PRESETS.find((name) => RAMP_PRESETS[name].step_minutes === settings.step_minutes &&
+    sameSteps(RAMP_PRESETS[name].steps, settings.steps)) ?? "custom";
+}
+
+/** The settings with one of the three ways in place of the build-up they had. */
+export function withPreset(settings, name) {
+  const preset = RAMP_PRESETS[name];
+  return { ...settings, ramp_mode: "steps", steps: preset.steps.map((step) => ({ ...step })), step_minutes: preset.step_minutes };
+}
+
+/**
+ * `count` steps from one end to the other. The brightness rises slowly at first, as the eye
+ * sees it: from 5% to 70% in five steps that is 5, 16, 31, 50 and 70. The color temperature
+ * goes evenly, in steps of 50 K between the two ends.
+ */
+export function evenSteps(count, from, to) {
+  const total = Math.min(Math.max(Math.round(count), 1), LIMITS.count[1]);
+  if (total === 1) return [{ brightness: to.brightness, kelvin: to.kelvin }];
+  return Array.from({ length: total }, (_, index) => {
+    if (index === 0) return { brightness: from.brightness, kelvin: from.kelvin };
+    if (index === total - 1) return { brightness: to.brightness, kelvin: to.kelvin };
+    const share = index / (total - 1);
+    return {
+      brightness: Math.max(1, Math.round(from.brightness + (to.brightness - from.brightness) * share ** 1.3)),
+      kelvin: Math.round((from.kelvin + (to.kelvin - from.kelvin) * share) / 50) * 50,
+    };
+  });
+}
+
+/** The steps the settings give and how long they take, the curve worked out as the integration does. */
+export function rampOf(settings) {
+  if (settings.ramp_mode === "curve") {
+    const interval = settings.curve_interval;
+    const count = Math.max(1, Math.round((settings.curve_duration * 60) / interval));
+    const step = (index) => ({
+      brightness: Math.round(settings.curve_start_brightness + (settings.curve_end_brightness - settings.curve_start_brightness) * index / count),
+      kelvin: Math.round(settings.curve_start_kelvin + (settings.curve_end_kelvin - settings.curve_start_kelvin) * index / count),
+    });
+    return { steps: Array.from({ length: count + 1 }, (_, index) => step(index)), minutes: (count * interval) / 60 };
+  }
+  return { steps: settings.steps, minutes: (settings.steps.length - 1) * settings.step_minutes };
+}
+
+/**
+ * The fields of "Custom": for steps their number, the minutes between them and both ends; for
+ * a curve its length and both ends.
+ */
+export function customOf(settings) {
+  if (settings.ramp_mode === "curve") {
+    return { duration: settings.curve_duration, bFrom: settings.curve_start_brightness, bTo: settings.curve_end_brightness,
+      kFrom: settings.curve_start_kelvin, kTo: settings.curve_end_kelvin };
+  }
+  const first = settings.steps[0];
+  const last = settings.steps[settings.steps.length - 1];
+  return { count: settings.steps.length, between: settings.step_minutes, bFrom: first.brightness, bTo: last.brightness,
+    kFrom: first.kelvin, kTo: last.kelvin };
+}
+
+const CURVE_FIELDS = { duration: "curve_duration", bFrom: "curve_start_brightness", bTo: "curve_end_brightness",
+  kFrom: "curve_start_kelvin", kTo: "curve_end_kelvin" };
+
+/**
+ * The settings with one field changed. A field of Custom with steps draws them again from end to
+ * end; the minutes between them leave the steps as they are. Other fields are set as such.
+ */
+export function applySetting(settings, name, value) {
+  if (settings.ramp_mode === "curve" && CURVE_FIELDS[name]) return { ...settings, [CURVE_FIELDS[name]]: value };
+  if (name === "between") return { ...settings, step_minutes: value };
+  if (["count", "bFrom", "bTo", "kFrom", "kTo"].includes(name)) {
+    const custom = { ...customOf(settings), [name]: value };
+    return { ...settings, steps: evenSteps(custom.count, { brightness: custom.bFrom, kelvin: custom.kFrom },
+      { brightness: custom.bTo, kelvin: custom.kTo }) };
+  }
+  return { ...settings, [name]: value };
+}
+
+/** What differs between two sets of settings: what configure gets, so nothing else is touched. */
+export function settingsChanges(before, after) {
+  const out = {};
+  for (const key of SETTING_KEYS) {
+    if (JSON.stringify(after?.[key]) !== JSON.stringify(before?.[key])) out[key] = after[key];
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- what the integration tells
@@ -2398,6 +3064,69 @@ const TOKENS = `
   @media (prefers-reduced-motion: reduce) { .sw i, .sw i::after { transition: none; } }
 `;
 
+// The settings of the alarm, in the window and in the editor. The panel around them is the
+// card's own; in the editor they sit under the card's options.
+const SETTINGS_STYLE = `
+  .sets { display: grid; gap: 10px; container-type: inline-size; color: var(--_ink); }
+  .sets .p-sec { border-radius: 12px; padding: 12px; background: var(--_surface); box-shadow: inset 0 0 0 1px var(--_hairline); }
+  .sets .p-k { font-size: 0.93em; font-weight: 600; }
+  .sets .sub { display: grid; gap: 10px; }
+  .sets .chips { display: flex; flex-wrap: wrap; }
+  .sets .pick { min-height: 44px; min-width: 3.4em; padding: 4px 14px; border: 0; border-radius: 999px; cursor: pointer;
+    font-weight: 600; font-size: 0.96em; line-height: 1.2; font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--_ink) 9%, transparent); }
+  .sets .pick[aria-pressed="true"] { color: var(--_warm); background: color-mix(in srgb, var(--_warm) 20%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warm) 50%, transparent); }
+  .sets .pick.primary { background: var(--_accent); color: var(--text-primary-color, #fff); }
+  .sets .pick .pt { font-weight: 500; opacity: 0.75; margin-inline-start: 0.35em; }
+  .sets .field.stack { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+  .sets [hidden] { display: none !important; }
+  .sets .p-sec { display: grid; gap: 10px; }
+  .sets .p-k { margin-bottom: 0; }
+  .sets .p-k2 { font-size: 0.86em; font-weight: 600; color: var(--_muted); margin-bottom: -4px; }
+  .sets .chips { gap: 8px; }
+  .sets .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @container (min-width: 36em) { .sets .ways { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sets .ways .pick { padding-inline: 10px; }
+  .sets .pick.mode { flex: 0 1 auto; }
+  .sets .help { margin: -4px 0 0; font-size: 0.86em; color: var(--_muted); }
+  .sets .line2 { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+  .sets .field.stack { flex: 1 1 7.5em; color: var(--_muted); font-size: 0.86em; gap: 4px; }
+  .sets .num { display: flex; align-items: center; gap: 6px; color: var(--_ink); font-size: calc(1em / 0.86); }
+  .sets .num .u { color: var(--_muted); font-size: 0.93em; }
+  .sets input[type="number"] { font-size: max(16px, 1.07em); font-variant-numeric: tabular-nums; min-height: 44px; width: 100%;
+    max-width: 6.5em; min-width: 0; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; color: var(--_ink);
+    background: var(--_surface); border: 1px solid color-mix(in srgb, var(--_ink) 38%, transparent); }
+  .sets input[aria-invalid="true"] { border-color: var(--_warn); box-shadow: 0 0 0 1px var(--_warn); }
+  .sets .ferr { color: var(--_warn); font-weight: 600; font-size: 0.93em; }
+  .sets .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .sets .row2 > span { min-width: 0; }
+  .sets .pv { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--_raised); }
+  .sets .pv-h { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sets .pv-bar { height: 12px; border-radius: 6px; direction: ltr;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warm) 40%, transparent); }
+  .sets .pv-ends { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.86em; color: var(--_muted);
+    font-variant-numeric: tabular-nums; }
+  .sets .lamps { display: grid; gap: 2px; max-height: 15em; overflow: auto; overscroll-behavior: contain; margin: 0 -4px; }
+  .sets .lamp { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border-radius: 8px; cursor: pointer;
+    font-size: 0.96em; overflow-wrap: anywhere; }
+  .sets .lamp input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--_accent); }
+  .sets ha-selector { display: block; }
+  .sets .sfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .sets .sfoot .pick { flex: 0 0 auto; min-width: 7em; }
+  .sets .sstat { margin: 0; font-size: 0.93em; font-weight: 600; min-width: 0; }
+  .sets .sstat.ok { color: var(--success-color, #2e7d32); }
+  .sets .sstat.bad { color: var(--_warn); }
+  .sets .srun { margin: 0; font-size: 0.86em; color: var(--_warn); font-weight: 600; }
+  .sets .more { display: grid; gap: 2px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; border-radius: 12px;
+    text-decoration: none; color: var(--_ink); box-shadow: inset 0 0 0 1px var(--_hairline); }
+  .sets .more b { color: var(--_accent); font-weight: 600; }
+  .sets .more span { color: var(--_muted); font-size: 0.86em; }
+  .sets .more:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
+  @media (hover: hover) { .sets .more:hover { background: color-mix(in srgb, var(--_ink) 4%, transparent); } }
+  .sets .quiet-line { margin: 0; color: var(--_muted); font-size: 0.93em; }
+`;
+
 const STYLE = `${TOKENS}
   :host { display: block; height: 100%; }
   ha-card { height: 100%; box-sizing: border-box; }
@@ -2689,7 +3418,424 @@ const STYLE = `${TOKENS}
     .days { grid-template-columns: repeat(auto-fill, minmax(2.7em, 1fr)); row-gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { .sum { transition: none; } }
-`;
+  .note.lamps { margin: 10px 2px 0; }
+${SETTINGS_STYLE}`;
+
+// Where the rest of the settings are: presence, conditions, calendar, phone and notifications.
+export const INTEGRATION_PATH = `/config/integrations/integration/${DOMAIN}`;
+
+// The number fields of the settings: their limits, the step they go by, and their unit.
+const NUMBER_FIELDS = {
+  count: { limits: LIMITS.count, step: 1, label: "setCount" },
+  between: { limits: LIMITS.step_minutes, step: 0.5, unit: "min", label: "setBetween" },
+  duration: { limits: LIMITS.curve_duration, step: 1, unit: "min", label: "setDuration" },
+  bFrom: { limits: LIMITS.brightness, step: 1, unit: "%", label: "setBegin", spoken: "setBrightnessBegin" },
+  bTo: { limits: LIMITS.brightness, step: 1, unit: "%", label: "setFinish", spoken: "setBrightnessFinish" },
+  kFrom: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setBegin", spoken: "setKelvinBegin" },
+  kTo: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setFinish", spoken: "setKelvinFinish" },
+  auto_off: { limits: LIMITS.auto_off, step: 1, unit: "min", label: "setAutoOff" },
+  end_kelvin: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setKelvin", spoken: "setEndKelvin" },
+  end_brightness: { limits: LIMITS.brightness, step: 1, unit: "%", label: "setBrightness", spoken: "setEndBrightness" },
+  snooze: { limits: LIMITS.snooze, step: 1, unit: "min", label: "setSnooze" },
+};
+
+/**
+ * The lights and the build-up of the alarm, read with get_settings and saved with configure.
+ * The same in the window, where Save sends what changed, and in the editor, where each change
+ * is sent on its own once it rests (`instant`). The host gives the language, the target and
+ * hass, and hears when something it shows may have changed.
+ */
+class WakeSettings {
+  constructor(host, { instant = false, full = true } = {}) {
+    this.host = host;
+    this.instant = instant;
+    this.full = full;
+    this.data = null;
+    this.draft = null;
+    this.loading = false;
+    this.failed = false;
+    this.status = null;
+    this.invalid = new Set();
+    this.custom = false;
+    this._key = null;
+    this._sending = false;
+    this._again = false;
+    this._build();
+  }
+
+  _t(key, values) {
+    return this.host.t(key, values);
+  }
+
+  get hass() {
+    return this.host.hass();
+  }
+
+  /** Reads the settings again, unless nothing changed since or the user is in the middle of a change. */
+  load(key = null, force = false) {
+    const hass = this.hass;
+    const target = this.host.target();
+    if (!hass || !target || typeof hass.callService !== "function") return;
+    const ask = JSON.stringify([target, key]);
+    if (!force && (ask === this._key || this.dirty || this._sending)) return;
+    this._key = ask;
+    this.loading = this.data === null;
+    this.failed = false;
+    let pending;
+    try {
+      pending = hass.callService(DOMAIN, "get_settings", { ...target }, undefined, false, true);
+    } catch {
+      pending = Promise.reject(new Error("no answer"));
+    }
+    Promise.resolve(pending).then((result) => {
+      if (this._key !== ask) return;
+      this.loading = false;
+      if (!result?.response) throw new Error("no answer");
+      this._take(readSettings(result.response));
+    }).catch(() => {
+      if (this._key !== ask) return;
+      this.loading = false;
+      this.failed = this.data === null;
+      this._key = null;
+      this.render();
+      this.host.changed?.();
+    });
+    this.render();
+  }
+
+  /** New settings from the integration; what the user is changing stays. */
+  _take(fresh) {
+    const edits = this.data && this.draft ? settingsChanges(this.data, this.draft) : {};
+    this.data = fresh;
+    this.draft = { ...fresh, ...edits };
+    if (!Object.keys(edits).length) this.custom = presetOf(fresh) === "custom";
+    this.render();
+    this.host.changed?.();
+  }
+
+  get dirty() {
+    return Boolean(this.data && this.draft) && Object.keys(settingsChanges(this.data, this.draft)).length > 0;
+  }
+
+  /** Back to what is saved, as when the window closes. */
+  reset() {
+    if (this.data) this.draft = { ...this.data };
+    this.invalid.clear();
+    this.status = null;
+    this.custom = this.data ? presetOf(this.data) === "custom" : false;
+    this.render();
+  }
+
+  // ---------------------------------------------------------------- the form
+
+  _number(name) {
+    const field = NUMBER_FIELDS[name];
+    const [low, high] = field.limits;
+    const input = el("input", { type: "number", inputmode: field.step < 1 ? "decimal" : "numeric", min: low, max: high,
+      step: field.step, "data-focus": `set:${name}` });
+    const label = el("span");
+    const error = el("span", { class: "ferr", id: `set-err-${name}`, hidden: true });
+    const node = el("label", { class: "field stack" }, label,
+      el("span", { class: "num" }, input, field.unit ? el("span", { class: "u", "aria-hidden": "true" }, field.unit) : null), error);
+    input.addEventListener("change", () => this._commit(name, input.value));
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") this._commit(name, input.value); });
+    return { name, field, node, input, label, error };
+  }
+
+  _chip(key, action) {
+    const button = el("button", { type: "button", class: "pick", "data-focus": `set:${key}` });
+    button.addEventListener("click", () => { if (button.getAttribute("aria-disabled") !== "true") action(); });
+    return button;
+  }
+
+  _build() {
+    this.node = el("div", { class: "sets" });
+    // The lights.
+    this.lightsTitle = el("div", { class: "p-k" });
+    this.picker = el("div");
+    this.lightsError = el("p", { class: "ferr", hidden: true });
+    this.lightsSec = el("div", { class: "p-sec" }, this.lightsTitle, this.picker, this.lightsError);
+    // How the light comes on.
+    this.buildTitle = el("div", { class: "p-k" });
+    this.presets = PRESETS.map((name) => ({ name, button: this._chip(`preset-${name}`, () => {
+      this.custom = false;
+      this.draft = withPreset(this.draft, name);
+      this.invalid.clear();
+      this._changed();
+    }) }));
+    this.customButton = this._chip("custom", () => {
+      this.custom = true;
+      this.render();
+    });
+    this.modeSteps = this._chip("mode-steps", () => { this.draft = { ...this.draft, ramp_mode: "steps" }; this._changed(); });
+    this.modeCurve = this._chip("mode-curve", () => { this.draft = { ...this.draft, ramp_mode: "curve" }; this._changed(); });
+    this.modeSteps.classList.add("mode");
+    this.modeCurve.classList.add("mode");
+    this.fields = Object.fromEntries(Object.keys(NUMBER_FIELDS).map((name) => [name, this._number(name)]));
+    const f = this.fields;
+    this.brightnessTitle = el("div", { class: "p-k2", "aria-hidden": "true" });
+    this.kelvinTitle = el("div", { class: "p-k2", "aria-hidden": "true" });
+    this.customBox = el("div", { class: "sub" },
+      el("div", { class: "chips" }, this.modeSteps, this.modeCurve),
+      el("div", { class: "line2" }, f.count.node, f.between.node, f.duration.node),
+      this.brightnessTitle, el("div", { class: "line2" }, f.bFrom.node, f.bTo.node),
+      this.kelvinTitle, el("div", { class: "line2" }, f.kFrom.node, f.kTo.node));
+    this.previewHead = el("div", { class: "pv-h" });
+    this.previewBar = el("div", { class: "pv-bar", "aria-hidden": "true" });
+    this.previewFrom = el("span");
+    this.previewTo = el("span");
+    this.preview = el("div", { class: "pv" }, this.previewHead, this.previewBar, el("div", { class: "pv-ends" }, this.previewFrom, this.previewTo));
+    this.buildSec = el("div", { class: "p-sec" }, this.buildTitle,
+      el("div", { class: "ways" }, this.presets.map((preset) => preset.button), this.customButton), this.customBox, this.preview);
+    // Afterwards: off, the end state and the snooze.
+    this.afterTitle = el("div", { class: "p-k" });
+    this.autoOffHelp = el("p", { class: "help" });
+    this.endLabel = el("span");
+    this.endSwitch = el("button", { type: "button", class: "sw", role: "switch", "data-focus": "set:end_state" }, el("i"));
+    this.endSwitch.addEventListener("click", () => {
+      this.draft = { ...this.draft, end_state: !this.draft.end_state };
+      this._changed();
+    });
+    this.endHelp = el("p", { class: "help" });
+    this.endLine = el("div", { class: "line2" }, f.end_kelvin.node, f.end_brightness.node);
+    this.afterSec = el("div", { class: "p-sec" }, this.afterTitle, el("div", { class: "line2" }, f.auto_off.node), this.autoOffHelp,
+      el("div", { class: "row2" }, this.endLabel, this.endSwitch), this.endHelp, this.endLine, el("div", { class: "line2" }, f.snooze.node));
+    // Save, what it did, and the rest of the settings.
+    this.save = this._chip("save", () => this._save());
+    this.save.classList.add("primary");
+    this.state = el("p", { class: "sstat", role: "status", "aria-live": "polite" });
+    this.running = el("p", { class: "srun" });
+    this.foot = el("div", { class: "sfoot" }, this.instant ? null : this.save, this.state);
+    this.more = el("a", { class: "more", href: INTEGRATION_PATH }, el("b"), el("span"));
+    this.more.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      this.host.leave?.(INTEGRATION_PATH);
+    });
+    this.message = el("p", { class: "quiet-line" });
+    this.node.append(...[this.message, this.lightsSec, this.buildSec, this.full ? this.afterSec : null, this.running, this.foot,
+      this.full ? this.more : null].filter(Boolean));
+  }
+
+  /** The lights: Home Assistant's own picker when it is there, else a list of every light to tick. */
+  _picker(hass) {
+    const lights = this.draft?.lights ?? [];
+    if (customElements.get("ha-selector")) {
+      if (!this.selector) {
+        this.selector = document.createElement("ha-selector");
+        this.selector.selector = { entity: { multiple: true, filter: { domain: "light" } } };
+        this.selector.addEventListener("value-changed", (event) => {
+          event.stopPropagation();
+          const value = event.detail?.value;
+          this._setLights(Array.isArray(value) ? value : value ? [value] : []);
+        });
+        this.picker.replaceChildren(this.selector);
+        this._fallbackKey = null;
+      }
+      this.selector.hass = hass;
+      this.selector.label = this._t("setLights");
+      this.selector.required = true;
+      if (JSON.stringify(this.selector.value ?? []) !== JSON.stringify(lights)) this.selector.value = [...lights];
+      return;
+    }
+    if (!this._waiting && typeof customElements.whenDefined === "function") {
+      this._waiting = true;
+      customElements.whenDefined("ha-selector").then(() => this.render());
+    }
+    const ids = [...new Set([...Object.keys(hass?.states ?? {}).filter((id) => id.startsWith("light.")), ...lights])]
+      .map((id) => ({ id, name: entityName(hass, id) }))
+      .sort((a, b) => a.name.localeCompare(b.name, localeSettings(hass).language));
+    const key = JSON.stringify([ids, lights, localeSettings(hass).language]);
+    if (key === this._fallbackKey) return;
+    this._fallbackKey = key;
+    const held = this.host.root?.()?.activeElement?.getAttribute?.("data-focus");
+    if (!ids.length) {
+      this.picker.replaceChildren(el("p", { class: "quiet-line" }, this._t("setNoLights")));
+      return;
+    }
+    const list = el("div", { class: "lamps", role: "group", "aria-label": this._t("setLights") }, ids.map(({ id, name }) => {
+      const box = el("input", { type: "checkbox", "data-focus": `lamp:${id}` });
+      box.checked = lights.includes(id);
+      box.addEventListener("change", () => {
+        const now = this.draft.lights.filter((light) => light !== id);
+        this._setLights(box.checked ? [...now, id] : now);
+      });
+      return el("label", { class: "lamp" }, box, el("span", {}, name));
+    }));
+    this.picker.replaceChildren(list);
+    if (held?.startsWith("lamp:")) list.querySelector(`[data-focus="${CSS.escape(held)}"]`)?.focus();
+  }
+
+  _setLights(lights) {
+    this.draft = { ...this.draft, lights: [...new Set(lights.filter((id) => typeof id === "string" && id))] };
+    this._changed();
+  }
+
+  _commit(name, raw) {
+    if (!this.draft) return;
+    const { field } = this.fields[name];
+    const text = String(raw ?? "").trim().replace(",", ".");
+    const value = Number(text);
+    const [low, high] = field.limits;
+    if (text === "" || !Number.isFinite(value) || value < low || value > high) {
+      this.invalid.add(name);
+      this.status = null;
+      this.render();
+      return;
+    }
+    this.invalid.delete(name);
+    const rounded = Math.round(value / field.step) * field.step;
+    const current = name in customOf(this.draft) ? customOf(this.draft)[name] : this.draft[name];
+    if (rounded === current) {
+      this.render();
+      return;
+    }
+    this.draft = applySetting(this.draft, name, rounded);
+    this._changed();
+  }
+
+  _changed() {
+    this.status = null;
+    this.render();
+    if (this.instant) {
+      clearTimeout(this._timer);
+      this._timer = setTimeout(() => this._save(), 600);
+    }
+  }
+
+  /** Sends what changed to configure, and says how it went. */
+  async _save() {
+    const hass = this.hass;
+    const target = this.host.target();
+    if (!this.data || !this.draft || !hass || !target) return;
+    if (this._sending) {
+      this._again = true;
+      return;
+    }
+    const changes = settingsChanges(this.data, this.draft);
+    if (!Object.keys(changes).length || this.invalid.size || !this.draft.lights.length) {
+      this.render();
+      return;
+    }
+    this._sending = true;
+    this.status = { kind: "saving", text: this._t("setSaving") };
+    this.render();
+    const sent = this.draft;
+    try {
+      const result = await hass.callService(DOMAIN, "configure", { ...target, ...changes }, undefined, false, true);
+      const fresh = result?.response && !result.response.entries ? readSettings(result.response) : { ...sent };
+      const later = settingsChanges(sent, this.draft);
+      this.data = fresh;
+      this.draft = { ...fresh, ...later };
+      this.status = { kind: "ok", text: this._t("setSaved") };
+    } catch (error) {
+      const why = typeof error?.message === "string" && error.message ? error.message : String(error?.code ?? error ?? "");
+      this.status = { kind: "bad", text: this._t("setFailed", { error: why }) };
+    }
+    this._sending = false;
+    this.render();
+    this.host.changed?.();
+    if (this._again) {
+      this._again = false;
+      if (this.dirty) this._save();
+    }
+  }
+
+  // ---------------------------------------------------------------- drawing
+
+  render() {
+    const hass = this.hass;
+    if (!hass) return;
+    const t = (key, values) => this._t(key, values);
+    const settings = localeSettings(hass);
+    const { language } = settings;
+    const ready = Boolean(this.draft);
+    const off = this.host.off?.() === true;
+    this.message.hidden = ready;
+    this.message.textContent = this.failed ? t("setLoadFailed") : t("setLoading");
+    this.message.classList.toggle("ferr", this.failed);
+    for (const part of [this.lightsSec, this.buildSec, this.afterSec, this.foot]) part.hidden = !ready;
+    this.running.hidden = true;
+    this.more.firstChild.textContent = t("setMore");
+    this.more.lastChild.textContent = t("setMoreHelp");
+    if (!ready) return;
+    const draft = this.draft;
+
+    this.lightsTitle.textContent = t("setLights");
+    this._picker(hass);
+    this.lightsError.hidden = draft.lights.length > 0;
+    this.lightsError.textContent = t("setLightsNone");
+
+    this.buildTitle.textContent = t("setBuild");
+    const preset = this.custom ? "custom" : presetOf(draft);
+    if (preset === "custom") this.custom = true;
+    const names = { gentle: "setGentle", standard: "setStandard", quick: "setQuick" };
+    for (const { name, button } of this.presets) {
+      const { minutes } = rampOf(withPreset(draft, name));
+      // "15 min" rather than "15m": in Dutch "15 m" reads as metres.
+      button.replaceChildren(t(names[name]), el("span", { class: "pt" }, unitFormat(language, "minute", "short").format(minutes)));
+      button.setAttribute("aria-pressed", String(preset === name));
+      button.setAttribute("aria-label", `${t(names[name])}, ${formatDuration(minutes, language, "long")}`);
+    }
+    this.customButton.textContent = t("setCustom");
+    this.customButton.setAttribute("aria-pressed", String(preset === "custom"));
+    this.customBox.hidden = preset !== "custom";
+    const curve = draft.ramp_mode === "curve";
+    this.modeSteps.textContent = t("setSteps");
+    this.modeSteps.setAttribute("aria-pressed", String(!curve));
+    this.modeCurve.textContent = t("setCurve");
+    this.modeCurve.setAttribute("aria-pressed", String(curve));
+    const custom = customOf(draft);
+    this.fields.count.node.hidden = curve;
+    this.fields.between.node.hidden = curve;
+    this.fields.duration.node.hidden = !curve;
+    this.brightnessTitle.textContent = t("setBrightness");
+    this.kelvinTitle.textContent = t("setKelvin");
+    const values = { ...custom, auto_off: draft.auto_off, end_kelvin: draft.end_kelvin, end_brightness: draft.end_brightness,
+      snooze: draft.snooze };
+    const active = this.host.root?.()?.activeElement;
+    for (const item of Object.values(this.fields)) {
+      const { name, field, input, label, error } = item;
+      label.textContent = t(field.label);
+      input.setAttribute("aria-label", t(field.spoken ?? field.label));
+      const bad = this.invalid.has(name);
+      input.setAttribute("aria-invalid", String(bad));
+      error.hidden = !bad;
+      error.textContent = t("setRange", { min: field.limits[0], max: field.limits[1] });
+      if (bad) input.setAttribute("aria-describedby", error.id);
+      else input.removeAttribute("aria-describedby");
+      const value = values[name];
+      if (!bad && active !== input && value !== undefined && Number(input.value) !== value) input.value = String(value);
+    }
+    const ramp = rampOf(draft);
+    const first = ramp.steps[0];
+    const last = ramp.steps[ramp.steps.length - 1];
+    const percent = (value) => unitFormat(language, "percent").format(value);
+    this.previewHead.textContent = t("setTakes", { duration: formatDuration(ramp.minutes, language, "long") });
+    this.previewBar.style.background = rampGradient(ramp.steps, this.host.dark?.() === true);
+    this.previewFrom.textContent = `${percent(first.brightness)} · ${first.kelvin} K`;
+    this.previewTo.textContent = `${percent(last.brightness)} · ${last.kelvin} K`;
+
+    this.afterTitle.textContent = t("setAfter");
+    this.autoOffHelp.textContent = t("setAutoOffHelp");
+    this.endLabel.textContent = t("setEndState");
+    this.endSwitch.setAttribute("aria-checked", String(draft.end_state));
+    this.endSwitch.setAttribute("aria-label", t("setEndState"));
+    this.endHelp.textContent = t("setEndHelp");
+    this.endLine.hidden = !draft.end_state;
+
+    const changes = this.dirty;
+    const blocked = off || this._sending || this.invalid.size > 0 || !draft.lights.length;
+    this.save.textContent = t("save");
+    this.save.setAttribute("aria-disabled", String(!changes || blocked));
+    this.state.textContent = this.status?.text ?? "";
+    this.state.className = `sstat${this.status?.kind === "ok" ? " ok" : this.status?.kind === "bad" ? " bad" : ""}`;
+    this.state.hidden = !this.status;
+    this.foot.hidden = this.instant && !this.status;
+    this.running.textContent = t("setRunning");
+    this.running.hidden = !(this.host.live?.() === true && (changes || this.instant));
+  }
+}
 
 // ---------------------------------------------------------------- card
 
@@ -2718,6 +3864,9 @@ class WakeCard extends Base {
     this._renders = 0;
     this._embedded = false;
     this._returnFocus = "open";
+    this._settingsOpen = false;
+    this._settingsPanel = null;
+    this._sets = null;
   }
 
   /** Set by the dialog: the full card inside it, without its own head and frame. */
@@ -2749,6 +3898,9 @@ class WakeCard extends Base {
     this._vacationOpen = false;
     this._vacationForm = null;
     this._scheduleKey = null;
+    this._settingsOpen = false;
+    this._settingsPanel = null;
+    this._sets = null;
     if (this._hass) this._update();
   }
 
@@ -2816,7 +3968,7 @@ class WakeCard extends Base {
       this._ids = resolveEntities(hass, this._config);
     }
     const view = [Math.floor(this._now() / MIN), hass.locale?.language, hass.locale?.time_format, hass.config?.time_zone,
-      hass.themes?.darkMode, this._ids, hass.devices, this._schedule, ...entityList(this._ids).map((id) => hass.states?.[id]),
+      hass.themes?.darkMode, hass.user?.is_admin, this._ids, hass.devices, this._schedule, ...entityList(this._ids).map((id) => hass.states?.[id]),
       ...(this._model?.unavailableLights ?? []).map(({ id }) => hass.states?.[id])];
     if (this._seen && view.length === this._seen.length && view.every((value, index) => value === this._seen[index])) return;
     this._seen = view;
@@ -2880,6 +4032,8 @@ class WakeCard extends Base {
       this._root.className = "root";
       if (this._open && (!this._editable(model) || !model.rows.some((row) => row.date === this._open))) this._open = null;
       if (!this._editable(model)) this._vacationOpen = false;
+      if (this._kid || !this._admin) this._settingsOpen = false;
+      this._loadSettings(model);
       sync(this._root, this._build(model));
     }
     if (held && this.shadowRoot.activeElement?.getAttribute?.("data-focus") !== held) {
@@ -2888,9 +4042,9 @@ class WakeCard extends Base {
     if (!small) {
       if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => this._fitTicks());
       // In the dialog a panel that opens is scrolled into view, the way a sheet should.
-      const shown = this._open ? `day:${this._open}` : this._vacationOpen ? "vacation" : null;
+      const shown = this._open ? `day:${this._open}` : this._vacationOpen ? "vacation" : this._settingsOpen ? "settings" : null;
       if (this._embedded && shown && shown !== this._shown) {
-        const node = this._open ? this._panel?.node : this._vacationForm?.node;
+        const node = this._open ? this._panel?.node : this._vacationOpen ? this._vacationForm?.node : this._settingsPanel?.node;
         const scroll = () => node?.scrollIntoView?.({ block: "nearest" });
         if (typeof requestAnimationFrame === "function") requestAnimationFrame(scroll);
         else scroll();
@@ -3034,8 +4188,11 @@ class WakeCard extends Base {
       this._list.setAttribute("aria-label", range);
       nodes.push(this._list, this._key(model, settings));
     }
+    const lamps = this._kid || this._admin ? null : this._lamps(settings);
+    if (lamps) nodes.push(lamps);
     if (!this._kid) nodes.push(this._foot(model));
     if (this._vacationOpen) nodes.push(this._vacation(model, settings));
+    if (this._settingsOpen) nodes.push(this._settingsNode(model));
     nodes.push(this._said);
     return nodes;
   }
@@ -3656,9 +4813,123 @@ class WakeCard extends Base {
       this._button("link", this._t("vacationSet"), "vacation", () => {
         this._vacationOpen = !this._vacationOpen;
         if (!this._vacationOpen) this._vacationForm = null;
+        else this._closeSettings();
         this._render();
       }, { "aria-expanded": String(this._vacationOpen) }, off),
+      this._admin ? this._button("link", this._t("setTitle"), "settings", () => {
+        if (this._settingsOpen) this._closeSettings();
+        else {
+          this._settingsOpen = true;
+          this._vacationOpen = false;
+          this._vacationForm = null;
+          this._ensureSets().reset();
+          this._loadSettings(model, true);
+        }
+        this._render();
+      }, { "aria-expanded": String(this._settingsOpen), "aria-controls": this._settingsOpen ? "settings-panel" : null },
+      off && !this._settingsOpen) : null,
       model.live ? null : this._confirm("link", this._t("startNow"), this._t("confirmStart"), "start", () => this._wake("start"), {}, off));
+  }
+
+  // ---------------------------------------------------------------- the settings
+
+  /** An administrator can change the settings of the alarm; anyone else sees its lights. */
+  get _admin() {
+    return this._hass?.user?.is_admin === true;
+  }
+
+  _ensureSets() {
+    if (!this._sets) {
+      this._sets = new WakeSettings({
+        t: (key, values) => this._t(key, values),
+        hass: () => this._hass,
+        target: () => this._model?.target ?? null,
+        dark: () => this._hass?.themes?.darkMode === true,
+        live: () => Boolean(this._model?.live),
+        off: () => this._model?.unreachable === true,
+        root: () => this.shadowRoot,
+        changed: () => this._render(),
+        leave: (path) => this._leave(path),
+      });
+    }
+    return this._sets;
+  }
+
+  /** Asks the integration for the settings when they may have changed: their traces on the next sensor tell. */
+  _loadSettings(model, force = false) {
+    if (this._kid || model.unreachable || !model.ids.next) return;
+    const next = this._hass.states?.[model.ids.next];
+    const attributes = next?.attributes ?? {};
+    const key = JSON.stringify([next?.state, attributes.ramp_minutes, attributes.ramp_lead_minutes, attributes.hold_minutes,
+      attributes.ramp_steps, attributes.sunrise_color]);
+    this._ensureSets().load(key, force);
+  }
+
+  _closeSettings() {
+    this._settingsOpen = false;
+    this._sets?.reset();
+  }
+
+  /** The lights of the alarm in a line, for someone who may not change them. */
+  _lamps(settings) {
+    const lights = this._sets?.data?.lights ?? [];
+    if (!lights.length) return null;
+    return el("p", { class: "note lamps" },
+      this._t("setLightsLine", { names: formatList(lights.map((id) => entityName(this._hass, id)), settings.language) }));
+  }
+
+  _settingsNode(model) {
+    const sets = this._ensureSets();
+    if (!this._settingsPanel) {
+      const shut = () => {
+        this._closeSettings();
+        this._render();
+        [...this.shadowRoot.querySelectorAll("[data-focus]")].find((node) => node.getAttribute("data-focus") === "settings")?.focus();
+      };
+      const title = el("div", { class: "p-title" });
+      const close = this._button("x", icon(CROSS), "settings-close", shut);
+      const node = el("div", { class: "panel wide", role: "group", id: "settings-panel" }, el("div", { class: "p-head" }, title, close), sets.node);
+      // Escape closes the panel, unless Home Assistant's picker took it to close its list.
+      node.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (event.composedPath().some((item) => item?.localName === "ha-selector")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        shut();
+      });
+      this._settingsPanel = { node, title, close };
+    }
+    const panel = this._settingsPanel;
+    panel.title.textContent = this._t("setTitle");
+    panel.node.setAttribute("aria-label", this._t("setTitle"));
+    panel.close.setAttribute("aria-label", this._t("close"));
+    sets.render();
+    return panel.node;
+  }
+
+  /**
+   * Goes to the page of the integration in Home Assistant. From the dialog it closes first, and
+   * goes once Home Assistant has taken its dialog off the history.
+   */
+  _leave(path) {
+    const go = () => {
+      history.pushState(null, "", path);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    };
+    if (!this._embedded || typeof this.requestClose !== "function") {
+      go();
+      return;
+    }
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("popstate", once);
+      setTimeout(go, 0);
+    };
+    window.addEventListener("popstate", once);
+    setTimeout(once, 400);
+    this.requestClose();
   }
 
   _vacation(model, settings) {
@@ -3803,6 +5074,7 @@ class WakeDialog extends Base {
     // The clock of the card that opened it, which a test can hold still.
     if (typeof params.now === "function") body._now = params.now;
     body.onRender = () => this._head();
+    body.requestClose = () => this.closeDialog();
     body.setConfig({ ...params.config, display: "full" });
     if (params.date) body._open = params.date;
     this._content.append(body);
@@ -3921,16 +5193,74 @@ class WakeDialog extends Base {
 
 // ---------------------------------------------------------------- editor
 
+const EDITOR_STYLE = `${TOKENS}
+  :host { display: block; }
+  .wake { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--_hairline); display: grid; gap: 10px; color: var(--_ink); }
+  .wake h3 { margin: 0; font-size: 1.07em; font-weight: 500; line-height: 1.3; }
+  .wake p.wn { margin: -4px 0 0; color: var(--_muted); font-size: 0.93em; line-height: 1.4; }
+${SETTINGS_STYLE}`;
+
 class WakeEditor extends Base {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._config = {};
+    this.shadowRoot.append(el("style", {}, EDITOR_STYLE));
+    this._title = el("h3");
+    this._note = el("p", { class: "wn" });
+    this._wake = el("section", { class: "wake" }, this._title, this._note);
+    this._sets = null;
   }
 
   setConfig(config) {
     this._config = { ...config };
     this._render();
+  }
+
+  /**
+   * The lights and the build-up of the alarm under the card's options: the same as in the
+   * window, for the alarm and not for this card, and saved as soon as they change.
+   */
+  _renderWake() {
+    const hass = this._hass;
+    const language = localeSettings(hass).language;
+    const t = (key, values) => translate(language, key, values);
+    this.toggleAttribute("dark", hass.themes?.darkMode === true);
+    if (this._registry !== hass.entities || JSON.stringify(this._picked) !== JSON.stringify([this._config.device_id, this._config.entity])) {
+      this._registry = hass.entities;
+      this._picked = [this._config.device_id, this._config.entity];
+      const ids = resolveEntities(hass, this._config);
+      const target = ids?.deviceId ? { device_id: ids.deviceId } : ids?.status ? { entity_id: ids.status } : null;
+      if (JSON.stringify(target) !== JSON.stringify(this._target)) {
+        this._target = target;
+        this._ids = ids;
+        this._sets?.node.remove();
+        this._sets = null;
+      }
+    }
+    this._title.textContent = t("edWake");
+    const admin = hass.user?.is_admin === true;
+    this._note.textContent = !this._target ? t("edWakePick") : admin ? t("edWakeNote") : t("setAdminOnly");
+    if (!this._target || !admin) {
+      this._sets?.node.remove();
+      return;
+    }
+    if (!this._sets) {
+      this._sets = new WakeSettings({
+        t,
+        hass: () => this._hass,
+        target: () => this._target,
+        dark: () => this._hass?.themes?.darkMode === true,
+        live: () => ["ramping", "holding", "snoozed"].includes(this._hass?.states?.[this._ids?.status]?.state),
+        off: () => GONE.includes(this._hass?.states?.[this._ids?.status]?.state),
+        root: () => this.shadowRoot,
+        changed: () => this._sets?.render(),
+      }, { instant: true, full: false });
+    }
+    if (!this._sets.node.isConnected) this._wake.append(this._sets.node);
+    const next = hass.states?.[this._ids?.next];
+    this._sets.load(JSON.stringify([next?.state, next?.attributes?.ramp_minutes, next?.attributes?.ramp_steps]));
+    this._sets.render();
   }
 
   set hass(hass) {
@@ -4002,7 +5332,7 @@ class WakeEditor extends Base {
         this._config = config;
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
       });
-      this.shadowRoot.replaceChildren(this._form);
+      this.shadowRoot.append(this._form, this._wake);
     }
     const language = localeSettings(this._hass).language;
     this._form.hass = this._hass;
@@ -4013,6 +5343,7 @@ class WakeEditor extends Base {
     const { compact, ...config } = this._config;
     this._form.data = { ...config, display: config.display ?? "summary", days: String(config.days ?? 7),
       controls: config.controls ?? "full" };
+    this._renderWake();
   }
 }
 

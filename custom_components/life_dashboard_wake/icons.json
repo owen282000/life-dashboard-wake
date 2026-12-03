@@ -129,6 +129,12 @@
     },
     "unskip_next": {
       "service": "mdi:undo"
+    },
+    "get_settings": {
+      "service": "mdi:cog-outline"
+    },
+    "configure": {
+      "service": "mdi:cog"
     }
   }
 }

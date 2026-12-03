@@ -25,6 +25,8 @@ SERVICES = (
     "get_schedule",
     "skip_next",
     "unskip_next",
+    "get_settings",
+    "configure",
 )
 
 
