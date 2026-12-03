@@ -23,6 +23,8 @@ SERVICES = (
     "set_vacation",
     "clear_vacation",
     "get_schedule",
+    "skip_next",
+    "unskip_next",
 )
 
 

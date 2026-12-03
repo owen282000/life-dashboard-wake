@@ -6,10 +6,12 @@ Everything you can set on a wake-up light, from adding it to removing it. The ti
 - [Configure](#configure)
   - [How the light builds up](#how-the-light-builds-up)
   - [Color temperature](#color-temperature)
+  - [Sunrise colors](#sunrise-colors)
   - [When it does not go](#when-it-does-not-go)
   - [Phone and calendar](#phone-and-calendar)
   - [The lights](#the-lights)
   - [Snooze](#snooze)
+  - [Notification on the phone](#notification-on-the-phone)
   - [Trial mode](#trial-mode)
   - [Driving the lights yourself](#driving-the-lights-yourself)
 - [Name and lights](#name-and-lights)
@@ -28,7 +30,7 @@ A new wake-up light is on right away, at 07:00 from Monday to Friday. Saturday a
 
 ## Configure
 
-Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and trial mode. The rest is folded away in four sections and works as it is for most people. The steps or the curve are on the next page.
+Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and trial mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
 
 ### How the light builds up
 
@@ -44,6 +46,22 @@ There are two kinds of ramp:
 Color temperature is in kelvin: the lower, the warmer. 2200 K is the orange of a sunrise or a candle, 2700 K a regular warm bulb, 4000 K neutral white and 6500 K daylight. Starting low and ending around 3000 K feels like the sun coming up, not like a light being switched on.
 
 Each light stays within what it can do: a bulb that goes down to 2700 K gets 2700 K for a step at 2200 K. A light without color temperature only gets the brightness.
+
+### Sunrise colors
+
+**Sunrise colors** under **The lights** is off by default. Switch it on and lights that can show a color (hs, xy or rgb) go from deep red by way of orange to warm white over the first half of the steps, and follow the color temperature of the steps after that. Lights with only color temperature or only brightness get the steps as before.
+
+With the default five steps:
+
+| Step | Brightness | A color light gets | Other lights get |
+| --- | --- | --- | --- |
+| 1 | 5% | Deep red | 2200 K |
+| 2 | 15% | Orange | 2200 K |
+| 3 | 30% | Warm white | 2500 K |
+| 4 | 50% | 2800 K | 2800 K |
+| 5 | 70% | 3000 K | 3000 K |
+
+The brightness and the color go out in one command, so a light does not flash its last color first. A sunrise always starts dim: in the colored half the brightness is at most 5% at the first step, rising evenly to 100% at the end of that half, and never more than the step asks for. Steps that start at 60% begin at 5% red. A ramp of one step has no sunrise.
 
 ### When it does not go
 
@@ -74,6 +92,7 @@ What the lights do during and after the ramp.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Sunrise colors | Off | Color lights go from deep red by way of orange to warm white in the first half, see [above](#sunrise-colors) |
 | Fade per step | 10 seconds | How long a light takes to move to the next step, so the steps don't jump |
 | Lights off after | 40 minutes | How long the lights stay on after the last step. 0 leaves them on |
 | Set an end state before switching off | On, 2200 K at 40% | Just before the lights go off they get this color temperature and brightness, so they come on warm the next time you switch them on |
@@ -88,6 +107,14 @@ What **Snooze** on the card or the snooze action does.
 | --- | --- | --- |
 | Snooze length | 9 minutes | How long the lights stay off |
 | After a snooze | Build up again in half the time | Or **Back to where the lights were**, straight away |
+
+### Notification on the phone
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Send to | Empty | The notify services of the Home Assistant app, such as `notify.mobile_app_pixel_8`. While the lights come on, each of these phones gets a notification with Snooze, a longer snooze, Switch off and Skip the next one |
+
+[Notifications on your phone](notifications.md) shows what it looks like on Android and on an iPhone.
 
 ### Trial mode
 

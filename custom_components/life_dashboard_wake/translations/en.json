@@ -103,6 +103,7 @@
             "name": "The lights",
             "description": "What the lights do during and after the build-up.",
             "data": {
+              "sunrise_color": "Sunrise colors",
               "transition": "Fade per step",
               "auto_off": "Lights off after",
               "end_state": "Set an end state before switching off",
@@ -112,6 +113,7 @@
               "control_lights": "Send the lights their steps"
             },
             "data_description": {
+              "sunrise_color": "Lights that can show a color go from deep red by way of orange to warm white in the first half, starting dim, and then follow the steps. Lights with only color temperature or only brightness stay as they are.",
               "transition": "Seconds a light takes to move to the next step.",
               "auto_off": "Minutes the lights stay on after the last step. 0 leaves them on.",
               "end_state": "Just before the lights go off they get the color and brightness below, so they come on warm the next time you switch them on.",
@@ -131,6 +133,16 @@
             "data_description": {
               "snooze": "Minutes the lights stay off.",
               "after_snooze": "Build up again from the first step in half the time, or go straight back to where the lights were."
+            }
+          },
+          "notifications": {
+            "name": "Notification on the phone",
+            "description": "While the lights come on, a notification on your phone with Snooze and More: a longer snooze, Switch off and skipping the next wake-up. It goes away when the wake-up ends or snoozes.",
+            "data": {
+              "notify_services": "Send to"
+            },
+            "data_description": {
+              "notify_services": "The notify services of the Home Assistant app on your phones, such as notify.mobile_app_pixel. Leave empty for no notification."
             }
           }
         }
@@ -224,6 +236,9 @@
       },
       "sunday": {
         "name": "Sunday"
+      },
+      "skip_next": {
+        "name": "Skip next"
       }
     },
     "time": {
@@ -426,6 +441,26 @@
           "description": "How many days, from 1 to 31."
         }
       }
+    },
+    "skip_next": {
+      "name": "Skip next",
+      "description": "Skips the next wake-up that would go, with an exception for its date, and remembers what that date had before. Asked again while that skip stands, it changes nothing. Answers with skipped, the date and the wake moment.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    },
+    "unskip_next": {
+      "name": "Undo skip next",
+      "description": "Gives the date that Skip next skipped back what it had before, as long as that wake-up is still ahead. Answers with unskipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
     }
   },
   "exceptions": {
@@ -446,6 +481,9 @@
     },
     "range_too_long": {
       "message": "A run of dates can be at most {days} days."
+    },
+    "nothing_to_skip": {
+      "message": "There is no wake-up coming to skip."
     }
   },
   "issues": {

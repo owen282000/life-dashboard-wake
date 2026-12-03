@@ -37,6 +37,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from .alarm import LIGHT_DOMAIN, WakeAlarm, WakeStore, domain_data, issue_ids
+from .assist import async_setup_intents
 from .const import (
     ATTR_AUTO_OFF,
     ATTR_CONFIG_ENTRY,
@@ -58,9 +59,11 @@ from .const import (
     SERVICE_GET_SCHEDULE,
     SERVICE_SET_EXCEPTION,
     SERVICE_SET_VACATION,
+    SERVICE_SKIP_NEXT,
     SERVICE_SNOOZE,
     SERVICE_START,
     SERVICE_STOP,
+    SERVICE_UNSKIP_NEXT,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
@@ -146,8 +149,9 @@ async def _async_alarms(call: ServiceCall) -> list[WakeAlarm]:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the card and the services, which are shared by all wake-up lights."""
+    """Register the card, the services and the intents, shared by all wake-up lights."""
     domain_data(hass)["card_url"] = await async_register_card(hass)
+    async_setup_intents(hass)
 
     def register(
         service: str,
@@ -207,6 +211,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         _GET_SCHEDULE_SCHEMA,
         lambda alarm, call: {"days": alarm.schedule_days(call.data[ATTR_DAYS])},
         SupportsResponse.ONLY,
+    )
+    register(
+        SERVICE_SKIP_NEXT,
+        _SCHEMA,
+        lambda alarm, call: alarm.skip_next(),
+        SupportsResponse.OPTIONAL,
+        flag="skipped",
+    )
+    register(
+        SERVICE_UNSKIP_NEXT,
+        _SCHEMA,
+        lambda alarm, call: {"unskipped": alarm.unskip_next()},
+        SupportsResponse.OPTIONAL,
+        flag="unskipped",
     )
     return True
 

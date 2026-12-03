@@ -1,0 +1,58 @@
+# Zinnen voor Life Dashboard Wake en de ingebouwde gespreksagent van Home Assistant.
+# Zet dit bestand in config/custom_sentences/nl/ en start Home Assistant opnieuw.
+# Met meer dan één wekker eindig je een zin met "voor" en de naam.
+language: "nl"
+intents:
+  LifeDashboardWakeSetAlarm:
+    data:
+      - sentences:
+          - "<wek> {day} om <tijd> [<welke>]"
+          - "<wek> om <tijd> {day} [<welke>]"
+          - "<wek> om <tijd> [<welke>]"
+  LifeDashboardWakeSkipNext:
+    data:
+      - sentences:
+          - "sla [de|mijn] [volgende|eerstvolgende] wekker over [<welke>]"
+          - "[de|mijn] [volgende|eerstvolgende] wekker overslaan [<welke>]"
+          - "sla de volgende over [<welke>]"
+  LifeDashboardWakeNext:
+    data:
+      - sentences:
+          - "wanneer gaat [de|mijn] [volgende] wekker [af] [<welke>]"
+          - "hoe laat gaat [de|mijn] [volgende] wekker [af] [<welke>]"
+          - "wanneer word ik [weer] gewekt [<welke>]"
+expansion_rules:
+  wek: "(wek me|maak me wakker|zet [de|mijn] wekker)"
+  tijd: "({hours}[:{minutes}] [uur]|{hours} uur [{minutes}])"
+  welke: "(voor|met) [de] {wake_name:name}"
+lists:
+  day:
+    values:
+      - in: "vandaag"
+        out: "today"
+      - in: "morgen [ochtend|vroeg]"
+        out: "tomorrow"
+      - in: "[op] maandag"
+        out: "monday"
+      - in: "[op] dinsdag"
+        out: "tuesday"
+      - in: "[op] woensdag"
+        out: "wednesday"
+      - in: "[op] donderdag"
+        out: "thursday"
+      - in: "[op] vrijdag"
+        out: "friday"
+      - in: "[op] zaterdag"
+        out: "saturday"
+      - in: "[op] zondag"
+        out: "sunday"
+  hours:
+    range:
+      from: 0
+      to: 23
+  minutes:
+    range:
+      from: 0
+      to: 59
+  wake_name:
+    wildcard: true

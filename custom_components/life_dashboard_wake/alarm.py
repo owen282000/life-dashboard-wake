@@ -19,7 +19,7 @@ import asyncio
 import logging
 from collections import deque
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
@@ -71,6 +71,7 @@ from .const import (
     CONF_END_KELVIN,
     CONF_END_STATE,
     CONF_LIGHTS,
+    CONF_NOTIFY,
     CONF_PHONE_ALARM,
     CONF_PRESENCE,
     CONF_PRESENCE_MODE,
@@ -78,6 +79,7 @@ from .const import (
     CONF_SKIP_IF_LIGHT_ON,
     CONF_SNOOZE,
     CONF_STOP_ON_LIGHT_OFF,
+    CONF_SUNRISE_COLOR,
     DEFAULT_OPTIONS,
     DOMAIN,
     END_STATE_DELAY,
@@ -114,6 +116,7 @@ from .const import (
     STORAGE_VERSION,
     TIMING_FINISH,
 )
+from .notifications import EVENT_NOTIFICATION_ACTION, PhoneNotifier
 from .ramp import Ramp, build_ramp, light_data
 from .schedule import (
     DayException,
@@ -162,6 +165,11 @@ def _parse(value: Any) -> datetime | None:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _hs(value: tuple[float, float] | None) -> list[float] | None:
+    """A color as the attributes and events show it."""
+    return list(value) if value is not None else None
 
 
 def settings_of(entry: ConfigEntry) -> dict[str, Any]:
@@ -300,6 +308,7 @@ class WakeAlarm:
         self.lead: timedelta = (
             self.ramp.duration if settings[CONF_RAMP_TIMING] == TIMING_FINISH else timedelta(0)
         )
+        self.phone = PhoneNotifier(self, list(settings.get(CONF_NOTIFY) or []))
         self.schedule = Schedule.default()
         self.next: DayPlan | None = None
         self.today: DayPlan | None = None
@@ -322,6 +331,9 @@ class WakeAlarm:
         self._done: date | None = None
         # The date that was passed over at its start, and why.
         self._skipped: tuple[date, str] | None = None
+        # The date skip_next gave a skip, with the exception it replaced.
+        self._skip_next: tuple[date, DayException | None] | None = None
+        self._unsub_skip_next: CALLBACK_TYPE | None = None
         self._calendar_days: frozenset[date] = frozenset()
         self._active = False
         self._listeners: set[Callable[[], None]] = set()
@@ -354,6 +366,7 @@ class WakeAlarm:
         except (TypeError, ValueError):
             self._done = None
         self._skipped = self._read_skipped(data.get("skipped"))
+        self._skip_next = self._read_skip_next(data.get("skip_next"))
         self.run = Run.from_dict(data.get("run"))
         self.schedule.prune(self._today())
         self._compute()
@@ -363,6 +376,16 @@ class WakeAlarm:
         try:
             return date.fromisoformat(value["date"]), str(value["reason"])
         except (TypeError, ValueError, KeyError):
+            return None
+
+    @staticmethod
+    def _read_skip_next(value: Any) -> tuple[date, DayException | None] | None:
+        try:
+            previous = value.get("previous")
+            return date.fromisoformat(value["date"]), (
+                DayException.from_dict(previous) if isinstance(previous, Mapping) else None
+            )
+        except (AttributeError, TypeError, ValueError, KeyError):
             return None
 
     @callback
@@ -389,6 +412,10 @@ class WakeAlarm:
         if self.presence:
             self._unsubs.append(
                 async_track_state_change_event(self.hass, self.presence, self._on_presence)
+            )
+        if self.phone.services:
+            self._unsubs.append(
+                self.hass.bus.async_listen(EVENT_NOTIFICATION_ACTION, self.phone.on_action)
             )
         if self.phone_alarm:
             self._unsubs.append(
@@ -417,10 +444,16 @@ class WakeAlarm:
         self._active = False
         if self._alarms.get(self.entry.entry_id) is self:
             del self._alarms[self.entry.entry_id]
-        for unsub in (self._unsub_plan, self._unsub_run, self._unsub_lights, *self._unsubs):
+        for unsub in (
+            self._unsub_plan,
+            self._unsub_run,
+            self._unsub_lights,
+            self._unsub_skip_next,
+            *self._unsubs,
+        ):
             if unsub is not None:
                 unsub()
-        self._unsub_plan = self._unsub_run = self._unsub_lights = None
+        self._unsub_plan = self._unsub_run = self._unsub_lights = self._unsub_skip_next = None
         self._tracked = frozenset()
         self._unsubs.clear()
         if self._unsub_off is not None:
@@ -474,6 +507,7 @@ class WakeAlarm:
             "step_count": len(self.ramp.steps),
             "brightness": None,
             "kelvin": None,
+            "hs_color": None,
             "ramp_start": None,
             "ramp_end": None,
             "ends_at": None,
@@ -499,6 +533,7 @@ class WakeAlarm:
             attributes["step"] = run.step + 1
             attributes["brightness"] = ramp.steps[run.step].brightness
             attributes["kelvin"] = ramp.steps[run.step].kelvin
+            attributes["hs_color"] = _hs(ramp.steps[run.step].hs_color)
         # When the lights go off, or nothing when they stay on.
         if (minutes := self._auto_off(run)) > 0:
             attributes["ends_at"] = _iso(ramp_end + timedelta(minutes=minutes))
@@ -512,8 +547,14 @@ class WakeAlarm:
             "ramp_lead_minutes": round(self.lead.total_seconds() / 60, 2),
             "hold_minutes": float(self.options[CONF_AUTO_OFF]),
             "ramp_steps": [
-                {"brightness": step.brightness, "kelvin": step.kelvin} for step in self.ramp.steps
+                {
+                    "brightness": step.brightness,
+                    "kelvin": step.kelvin,
+                    "hs_color": _hs(step.hs_color),
+                }
+                for step in self.ramp.steps
             ],
+            "sunrise_color": bool(self.options[CONF_SUNRISE_COLOR]),
         }
 
     @property
@@ -624,6 +665,7 @@ class WakeAlarm:
             "planned": self._planned,
             "done": self._done.isoformat() if self._done else None,
             "skipped": self._skipped_dict(),
+            "skip_next": self._skip_next_dict(),
             "run": self.run.as_dict() if self.run else None,
             "ramp": {
                 "steps": [[step.brightness, step.kelvin] for step in self.ramp.steps],
@@ -689,6 +731,68 @@ class WakeAlarm:
         self.schedule.remove_vacation(day)
         self._replan()
 
+    @callback
+    def skip_next(self) -> dict[str, Any]:
+        """Skip the next wake-up that would go, and remember what that date had before.
+
+        Asked again while that skip stands, it answers with the same date: one tap on a
+        button does not skip two mornings.
+        """
+        if (skipped := self.skipped_next) is not None:
+            return {"skipped": True, **skipped}
+        plan = self.next
+        if plan is None:
+            return {"skipped": False}
+        self._skip_next = (plan.day, self.schedule.exceptions.get(plan.day))
+        self.schedule.exceptions[plan.day] = DayException(skip=True)
+        self._replan()
+        return {"skipped": True, **(self.skipped_next or {})}
+
+    @callback
+    def unskip_next(self) -> bool:
+        """Undo skip_next: the date gets back what it had. False when nothing was skipped."""
+        if self.skipped_next is None or self._skip_next is None:
+            return False
+        day, previous = self._skip_next
+        self._skip_next = None
+        if previous is None:
+            self.schedule.exceptions.pop(day, None)
+        else:
+            self.schedule.exceptions[day] = previous
+        self._replan()
+        return True
+
+    @property
+    def skipped_next(self) -> dict[str, Any] | None:
+        """The wake-up skip_next skipped, as long as that skip stands and lies ahead.
+
+        `wake` is the moment it would have gone, or None when the date would not have
+        gone anyway, such as in a vacation set later.
+        """
+        if self._skip_next is None:
+            return None
+        day, previous = self._skip_next
+        if day < self._today() or self.schedule.exceptions.get(day) != DayException(skip=True):
+            return None
+        wake = self._unskipped_wake(day, previous)
+        if wake is not None and wake <= dt_util.utcnow():
+            return None
+        return {"date": day.isoformat(), "wake": _iso(wake)}
+
+    def _unskipped_wake(self, day: date, previous: DayException | None) -> datetime | None:
+        """The moment a date would wake at without the skip of skip_next."""
+        exceptions = {key: value for key, value in self.schedule.exceptions.items() if key != day}
+        if previous is not None:
+            exceptions[day] = previous
+        plan = resolve_day(
+            replace(self.schedule, enabled=True, exceptions=exceptions),
+            day,
+            self._zone(),
+            self.lead,
+            self._outside(),
+        )
+        return plan.wake or plan.skipped_wake
+
     def today_date(self) -> date:
         """Today in Home Assistant's time zone."""
         return self._today()
@@ -734,6 +838,7 @@ class WakeAlarm:
                 self._planned = None
                 self._start_planned(planned)
         timer = self._compute()
+        self._watch_skip_next()
         if self._active:
             if timer is not None and timer.start is not None and timer.wake is not None:
                 self._planned = {
@@ -755,6 +860,27 @@ class WakeAlarm:
                     self.hass, self._on_start, _parse(self._planned["start"])
                 )
         self._changed()
+
+    def _watch_skip_next(self) -> None:
+        """Forget a skip_next that no longer stands, and look again when its moment passes."""
+        if self._unsub_skip_next is not None:
+            self._unsub_skip_next()
+            self._unsub_skip_next = None
+        if self._skip_next is None:
+            return
+        skipped = self.skipped_next
+        if skipped is None:
+            self._skip_next = None
+            return
+        if self._active and (wake := _parse(skipped["wake"])) is not None:
+            self._unsub_skip_next = async_track_point_in_time(
+                self.hass, self._on_skip_next_passed, wake
+            )
+
+    @callback
+    def _on_skip_next_passed(self, _now: datetime) -> None:
+        self._unsub_skip_next = None
+        self._replan()
 
     @callback
     def _on_start(self, _scheduled: datetime) -> None:
@@ -943,7 +1069,13 @@ class WakeAlarm:
         return True
 
     @callback
-    def async_snooze(self, minutes: float | None = None, context: Context | None = None) -> bool:
+    def async_snooze(
+        self,
+        minutes: float | None = None,
+        context: Context | None = None,
+        *,
+        reason: str = REASON_SERVICE,
+    ) -> bool:
         """Lights off, and on again later. False when no light is on for a run."""
         run = self.run
         if run is None or run.phase == STATUS_SNOOZED:
@@ -960,8 +1092,9 @@ class WakeAlarm:
         self._unsub_run = async_track_point_in_time(
             self.hass, self._on_snooze_end, run.snooze_until
         )
-        self._fire_run(EVENT_SNOOZED, REASON_SERVICE, run, context, until=_iso(run.snooze_until))
+        self._fire_run(EVENT_SNOOZED, reason, run, context, until=_iso(run.snooze_until))
         self._hand_over(self._run_lights(run))
+        self.phone.clear()
         self._changed()
         return True
 
@@ -1029,6 +1162,8 @@ class WakeAlarm:
             step_count=len(self.ramp.steps),
         )
         self._advance()
+        if self.run is run:
+            self.phone.show()
 
     @callback
     def _advance(self, _scheduled: datetime | None = None) -> None:
@@ -1047,7 +1182,11 @@ class WakeAlarm:
         if index > run.step:
             step = ramp.steps[index]
             self._apply(
-                step.brightness, step.kelvin, ramp.transition, self._mine(self._run_lights(run))
+                step.brightness,
+                step.kelvin,
+                ramp.transition,
+                self._mine(self._run_lights(run)),
+                hs_color=step.hs_color,
             )
             run.step = index
             self._fire(
@@ -1056,6 +1195,7 @@ class WakeAlarm:
                 step_count=len(ramp.steps),
                 brightness=step.brightness,
                 kelvin=step.kelvin,
+                hs_color=_hs(step.hs_color),
                 progress=round(index / ramp.last, 4) if ramp.last else 1.0,
             )
         if index < ramp.last:
@@ -1088,6 +1228,8 @@ class WakeAlarm:
         if (run := self.run) is not None:
             self._leave_snooze(run)
             self._advance()
+            if self.run is run:
+                self.phone.show()
 
     def _leave_snooze(self, run: Run) -> None:
         """Set the ramp that follows a snooze: again in half the time, or where it was."""
@@ -1113,7 +1255,8 @@ class WakeAlarm:
         """
         run = self.run
         assert run is not None
-        if run.phase == STATUS_SNOOZED:
+        snoozed = run.phase == STATUS_SNOOZED
+        if snoozed:
             if run.snooze_until is not None and run.snooze_until > now:
                 self._unsub_run = async_track_point_in_time(
                     self.hass, self._on_snooze_end, run.snooze_until
@@ -1133,6 +1276,9 @@ class WakeAlarm:
             )
             return
         self._advance()
+        if snoozed and self.run is run:
+            # The snooze ended while Home Assistant was down: the notification is back.
+            self.phone.show()
 
     def _end(
         self,
@@ -1153,6 +1299,7 @@ class WakeAlarm:
         if lights_off:
             self._lights_off(self._mine(self._still_on(run) if only_on else lights, ending=True))
         self._fire_run(event, reason, run, context)
+        self.phone.clear()
         self._track_lights()
         self._hand_over(lights)
         self._changed()
@@ -1225,7 +1372,13 @@ class WakeAlarm:
         ramp = self._run_ramp(run)
         step = ramp.steps[max(0, min(run.step, ramp.last))]
         lights = [light for light in lights if light in self._run_lights(run)]
-        self._apply(step.brightness, step.kelvin, ramp.transition, self._mine(lights))
+        self._apply(
+            step.brightness,
+            step.kelvin,
+            ramp.transition,
+            self._mine(lights),
+            hs_color=step.hs_color,
+        )
 
     def _others(self) -> list[WakeAlarm]:
         """The other wake-up lights with lights on for a run."""
@@ -1268,11 +1421,19 @@ class WakeAlarm:
             found.append(entity_id)
         return found
 
-    def _apply(self, brightness: int, kelvin: int, transition: float, lights: list[str]) -> None:
-        """Send a brightness and a color temperature, to each light what it can take."""
+    def _apply(
+        self,
+        brightness: int,
+        kelvin: int,
+        transition: float,
+        lights: list[str],
+        *,
+        hs_color: tuple[float, float] | None = None,
+    ) -> None:
+        """Send a brightness with a color temperature or a color, as each light takes it."""
         for entity_id in lights:
             state = self.hass.states.get(entity_id)
-            data = light_data(brightness, kelvin, state.attributes if state else None)
+            data = light_data(brightness, kelvin, state.attributes if state else None, hs_color)
             self._queue(entity_id, SERVICE_TURN_ON, {**data, "transition": transition})
         self._flush()
 
@@ -1444,8 +1605,15 @@ class WakeAlarm:
             "planned": self._planned,
             "done": self._done.isoformat() if self._done else None,
             "skipped": self._skipped_dict(),
+            "skip_next": self._skip_next_dict(),
             "run": self.run.as_dict() if self.run else None,
         }
+
+    def _skip_next_dict(self) -> dict[str, Any] | None:
+        if self._skip_next is None:
+            return None
+        day, previous = self._skip_next
+        return {"date": day.isoformat(), "previous": previous.as_dict() if previous else None}
 
     def _changed(self) -> None:
         self._store.async_delay_save(self._data, SAVE_DELAY)

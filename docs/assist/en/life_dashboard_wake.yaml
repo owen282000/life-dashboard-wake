@@ -1,0 +1,57 @@
+# Sentences for Life Dashboard Wake and the built-in conversation agent of Home Assistant.
+# Copy this file to config/custom_sentences/en/ and restart Home Assistant.
+# With more than one wake-up light, end a sentence with "for" and its name.
+language: "en"
+intents:
+  LifeDashboardWakeSetAlarm:
+    data:
+      - sentences:
+          - "<wake> {day} at <time> [<which>]"
+          - "<wake> at <time> {day} [<which>]"
+          - "<wake> at <time> [<which>]"
+  LifeDashboardWakeSkipNext:
+    data:
+      - sentences:
+          - "skip [my|the] [next] (alarm|wake-up [light]) [<which>]"
+          - "skip the next one [<which>]"
+  LifeDashboardWakeNext:
+    data:
+      - sentences:
+          - "when is [my|the] next (alarm|wake-up) [<which>]"
+          - "when (does|will) [my|the] (alarm|wake-up light) go [off] [<which>]"
+          - "what time (is|does) [my|the] (alarm|wake-up light) [go off] [<which>]"
+expansion_rules:
+  wake: "(wake me [up]|set [my|the] (alarm|wake-up [light]) [for])"
+  time: "({hours}[:{minutes}] [(am|o'clock)]|{hours} {minutes} [am])"
+  which: "(for|with) [the] {wake_name:name}"
+lists:
+  day:
+    values:
+      - in: "today"
+        out: "today"
+      - in: "tomorrow"
+        out: "tomorrow"
+      - in: "[on] monday"
+        out: "monday"
+      - in: "[on] tuesday"
+        out: "tuesday"
+      - in: "[on] wednesday"
+        out: "wednesday"
+      - in: "[on] thursday"
+        out: "thursday"
+      - in: "[on] friday"
+        out: "friday"
+      - in: "[on] saturday"
+        out: "saturday"
+      - in: "[on] sunday"
+        out: "sunday"
+  hours:
+    range:
+      from: 0
+      to: 23
+  minutes:
+    range:
+      from: 0
+      to: 59
+  wake_name:
+    wildcard: true

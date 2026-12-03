@@ -7,8 +7,9 @@ starting at the wake time. Reconfigure changes the name and the lights.
 
 Configure has two pages. The first holds the lights and the way the light builds up at
 the top, and the rest in sections that start folded: when the wake-up does not go,
-where the wake time can come from besides the schedule, what the lights do, and the
-snooze. The second page is the build-up itself, as a list of steps or as a curve.
+where the wake time can come from besides the schedule, what the lights do, the snooze
+and the notification on the phone. The second page is the build-up itself, as a list
+of steps or as a curve.
 Saving reloads the wake-up light, which plans again. Only what differs from the
 defaults is stored, so a better default later reaches everyone who never changed it.
 """
@@ -66,6 +67,7 @@ from .const import (
     CONF_END_KELVIN,
     CONF_END_STATE,
     CONF_LIGHTS,
+    CONF_NOTIFY,
     CONF_PHONE_ALARM,
     CONF_PRESENCE,
     CONF_PRESENCE_MODE,
@@ -76,6 +78,7 @@ from .const import (
     CONF_STEP_INTERVAL,
     CONF_STEPS,
     CONF_STOP_ON_LIGHT_OFF,
+    CONF_SUNRISE_COLOR,
     CONF_TRANSITION,
     DEFAULT_NAME,
     DEFAULT_OPTIONS,
@@ -89,6 +92,7 @@ from .const import (
     TIMING_FINISH,
     TIMING_START,
 )
+from .notifications import NOTIFY_DOMAIN, notify_service
 from .ramp import build_ramp
 
 # The interval between steps is kept in seconds and asked in minutes.
@@ -99,6 +103,10 @@ SECTION_CONDITIONS = "conditions"
 SECTION_SOURCES = "sources"
 SECTION_LIGHTS = "light_behavior"
 SECTION_SNOOZE = "snoozing"
+SECTION_NOTIFY = "notifications"
+
+# The notify services of the Home Assistant app start with this.
+MOBILE_APP_PREFIX = "mobile_app_"
 
 MIN_KELVIN = 1000
 MAX_KELVIN = 10000
@@ -162,7 +170,19 @@ RECONFIGURE_SCHEMA = vol.Schema(
 PRESENCE_MODE_SCHEMA = vol.Schema({vol.Required(CONF_PRESENCE_MODE): _PRESENCE_MODE})
 
 
-def _init_schema(ask_presence_mode: bool) -> vol.Schema:
+def _notify_selector(choices: list[str]) -> SelectSelector:
+    """The notify services of the app to choose from; another one can be typed in."""
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=choices,
+            multiple=True,
+            custom_value=True,
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+def _init_schema(ask_presence_mode: bool, notify_choices: list[str] | None = None) -> vol.Schema:
     """The first page of Configure. Who has to be there only counts with two or more."""
     conditions: dict[vol.Marker, Any] = {vol.Optional(CONF_PRESENCE): _PRESENCE}
     if ask_presence_mode:
@@ -192,6 +212,7 @@ def _init_schema(ask_presence_mode: bool) -> vol.Schema:
             vol.Required(SECTION_LIGHTS): section(
                 vol.Schema(
                     {
+                        vol.Required(CONF_SUNRISE_COLOR): BooleanSelector(),
                         vol.Required(CONF_TRANSITION): _number(0, 300, "s"),
                         vol.Required(CONF_AUTO_OFF): _number(0, 240, "min"),
                         vol.Required(CONF_END_STATE): BooleanSelector(),
@@ -214,6 +235,10 @@ def _init_schema(ask_presence_mode: bool) -> vol.Schema:
                 ),
                 folded,
             ),
+            vol.Required(SECTION_NOTIFY): section(
+                vol.Schema({vol.Optional(CONF_NOTIFY): _notify_selector(notify_choices or [])}),
+                folded,
+            ),
         }
     )
 
@@ -226,11 +251,13 @@ _EMPTIED: dict[str, Any] = {
     CONF_PHONE_ALARM: None,
     CONF_CALENDAR: None,
     CONF_CALENDAR_KEYWORD: "",
+    CONF_NOTIFY: [],
 }
 _SECTIONS: dict[str, tuple[str, ...]] = {
     SECTION_CONDITIONS: (CONF_PRESENCE, CONF_PRESENCE_MODE, CONF_BLOCKERS, CONF_SKIP_IF_LIGHT_ON),
     SECTION_SOURCES: (CONF_PHONE_ALARM, CONF_CALENDAR, CONF_CALENDAR_KEYWORD),
     SECTION_LIGHTS: (
+        CONF_SUNRISE_COLOR,
         CONF_TRANSITION,
         CONF_AUTO_OFF,
         CONF_END_STATE,
@@ -240,6 +267,7 @@ _SECTIONS: dict[str, tuple[str, ...]] = {
         CONF_CONTROL_LIGHTS,
     ),
     SECTION_SNOOZE: (CONF_SNOOZE, CONF_AFTER_SNOOZE),
+    SECTION_NOTIFY: (CONF_NOTIFY,),
 }
 
 # The fields of a step take their selector as a plain dict: the object selector
@@ -519,6 +547,13 @@ class WakeOptionsFlow(OptionsFlowWithReload):
                     **_EMPTIED,
                     **_whole(flat),
                     CONF_CALENDAR_KEYWORD: str(flat.get(CONF_CALENDAR_KEYWORD) or "").strip(),
+                    CONF_NOTIFY: list(
+                        dict.fromkeys(
+                            notify_service(service)
+                            for service in flat.get(CONF_NOTIFY) or []
+                            if service.strip()
+                        )
+                    ),
                 }
                 if len(self._options[CONF_PRESENCE]) > 1 and CONF_PRESENCE_MODE not in flat:
                     return await self.async_step_presence_mode()
@@ -526,10 +561,20 @@ class WakeOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                _init_schema(ask_presence_mode), user_input or self._suggested()
+                _init_schema(ask_presence_mode, self._notify_choices()),
+                user_input or self._suggested(),
             ),
             errors=errors,
         )
+
+    def _notify_choices(self) -> list[str]:
+        """The notify services of the Home Assistant app, and those chosen already."""
+        found = [
+            f"{NOTIFY_DOMAIN}.{name}"
+            for name in self.hass.services.async_services_for_domain(NOTIFY_DOMAIN)
+            if name.startswith(MOBILE_APP_PREFIX)
+        ]
+        return sorted({*found, *(self._current()[CONF_NOTIFY] or [])})
 
     async def async_step_presence_mode(
         self, user_input: dict[str, Any] | None = None

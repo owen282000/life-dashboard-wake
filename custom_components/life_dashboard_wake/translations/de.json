@@ -103,6 +103,7 @@
             "name": "Die Lampen",
             "description": "Was die Lampen während und nach dem Aufbau tun.",
             "data": {
+              "sunrise_color": "Farben eines Sonnenaufgangs",
               "transition": "Übergang pro Schritt",
               "auto_off": "Lampen aus nach",
               "end_state": "Endzustand vor dem Ausschalten setzen",
@@ -112,6 +113,7 @@
               "control_lights": "Den Lampen ihre Schritte senden"
             },
             "data_description": {
+              "sunrise_color": "Lampen, die Farbe zeigen können, gehen in der ersten Hälfte von tiefem Rot über Orange zu warmem Weiß, gedämpft beginnend, und folgen danach den Schritten. Lampen mit nur Farbtemperatur oder nur Helligkeit bleiben, wie sie sind.",
               "transition": "Sekunden, die eine Lampe braucht, um zum nächsten Schritt zu wechseln.",
               "auto_off": "Minuten, die die Lampen nach dem letzten Schritt an bleiben. Bei 0 bleiben sie an.",
               "end_state": "Kurz bevor die Lampen ausgehen, bekommen sie die Farbe und Helligkeit unten, damit sie beim nächsten Einschalten warm angehen.",
@@ -131,6 +133,16 @@
             "data_description": {
               "snooze": "Minuten, die die Lampen aus bleiben.",
               "after_snooze": "Ab dem ersten Schritt in der halben Zeit neu aufbauen, oder sofort zurück dahin, wo die Lampen waren."
+            }
+          },
+          "notifications": {
+            "name": "Benachrichtigung auf dem Telefon",
+            "description": "Während die Lampen angehen, eine Benachrichtigung auf deinem Telefon mit Schlummern und Mehr: länger schlummern, Ausschalten und das nächste Wecken auslassen. Sie verschwindet, wenn das Wecken endet oder schlummert.",
+            "data": {
+              "notify_services": "Senden an"
+            },
+            "data_description": {
+              "notify_services": "Die Notify-Dienste der Home Assistant App auf deinen Telefonen, etwa notify.mobile_app_pixel. Leer lassen für keine Benachrichtigung."
             }
           }
         }
@@ -224,6 +236,9 @@
       },
       "sunday": {
         "name": "Sonntag"
+      },
+      "skip_next": {
+        "name": "Nächsten auslassen"
       }
     },
     "time": {
@@ -426,6 +441,26 @@
           "description": "Wie viele Tage, von 1 bis 31."
         }
       }
+    },
+    "skip_next": {
+      "name": "Nächsten auslassen",
+      "description": "Lässt das nächste Wecken mit einer Ausnahme für dessen Datum aus und merkt sich, was dieses Datum vorher hatte. Erneut aufgerufen, solange das Auslassen besteht, ändert sich nichts. Antwortet mit skipped, dem Datum und dem Weckzeitpunkt.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    },
+    "unskip_next": {
+      "name": "Auslassen rückgängig machen",
+      "description": "Gibt dem Datum, das Nächsten auslassen ausgelassen hat, zurück, was es vorher hatte, solange dieses Wecken noch bevorsteht. Antwortet mit unskipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        }
+      }
     }
   },
   "exceptions": {
@@ -446,6 +481,9 @@
     },
     "range_too_long": {
       "message": "Eine Reihe von Daten kann höchstens {days} Tage lang sein."
+    },
+    "nothing_to_skip": {
+      "message": "Es steht kein Wecken an, das ausgelassen werden kann."
     }
   },
   "issues": {

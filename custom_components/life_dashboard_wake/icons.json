@@ -67,6 +67,12 @@
         "state": {
           "off": "mdi:calendar-remove"
         }
+      },
+      "skip_next": {
+        "default": "mdi:skip-next-outline",
+        "state": {
+          "on": "mdi:skip-next"
+        }
       }
     },
     "time": {
@@ -117,6 +123,12 @@
     },
     "get_schedule": {
       "service": "mdi:calendar-clock"
+    },
+    "skip_next": {
+      "service": "mdi:skip-next"
+    },
+    "unskip_next": {
+      "service": "mdi:undo"
     }
   }
 }

@@ -48,6 +48,7 @@ async def test_the_entities_are_found_by_device_and_translation_key(
         *(("switch", day) for day in WEEKDAYS),
         # The master switch is the one switch that is not a day.
         ("switch", "enabled"),
+        ("switch", "skip_next"),
         ("sensor", "next"),
         ("sensor", "today"),
         ("sensor", "status"),
@@ -75,7 +76,9 @@ async def test_the_attributes_are_there_without_a_next_wake_up(
     # The lights stay on.
     assert found["hold_minutes"] == 0
     assert len(found["ramp_steps"]) == 5
-    assert set(found["ramp_steps"][0]) == {"brightness", "kelvin"}
+    assert set(found["ramp_steps"][0]) == {"brightness", "kelvin", "hs_color"}
+    assert found["ramp_steps"][0]["hs_color"] is None
+    assert found["sunrise_color"] is False
 
 
 async def test_the_services_take_the_device_in_their_data(
@@ -194,6 +197,8 @@ NEXT_ATTRIBUTES = {
     "vacations",
     "dry_run",
     "control_lights",
+    "skipped_next",
+    "sunrise_color",
 }
 STATUS_ATTRIBUTES = {
     "step",

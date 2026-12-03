@@ -8,6 +8,25 @@ All notable changes to this integration are documented here. The format follows
 
 ### Added
 
+- A notification on the phone while the lights come on, with Snooze and More: a longer
+  snooze, Switch off with a question first, and skipping the next wake-up. It goes to the
+  notify services of the Home Assistant app chosen under Configure, works on Android and
+  an iPhone without a sound, is replaced and cleared by its tag, goes away when the
+  wake-up ends or snoozes and comes back after a snooze. English, Dutch and German, and
+  in trial mode with Trial mode in the title. A snooze or stop from it has the reason
+  `notification`.
+- Skipping the next wake-up with one tap: the services `skip_next` and `unskip_next`, the
+  switch `switch.<name>_skip_next`, and `skipped_next` on the next sensor with the date
+  and the moment that was skipped. Taking it back gives that date the exception it had.
+- Assist: the intents `LifeDashboardWakeSetAlarm`, `LifeDashboardWakeSkipNext` and
+  `LifeDashboardWakeNext` set a one-off wake-up for a day and time, skip the next one and
+  say when it is, in English, Dutch or German. An AI model gets them as tools; for the
+  built-in agent there are sentences in `docs/assist/` to copy to `custom_sentences`.
+- Sunrise colors, off by default: lights that can show a color go from deep red by way of
+  orange to warm white in the first half of the steps, starting dim, and follow the
+  color temperature after that. `ramp_steps`, the status and the step event carry
+  `hs_color`, and the next sensor `sunrise_color`.
+
 - A wake-up light per config entry: a name, one or more lights, and optionally who or what
   has to be there (a person, a device tracker, a zone or a binary sensor, anyone or all of
   them), checked at the moment the ramp starts.

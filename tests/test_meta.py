@@ -42,6 +42,8 @@ SERVICES = (
     "set_vacation",
     "clear_vacation",
     "get_schedule",
+    "skip_next",
+    "unskip_next",
 )
 
 
@@ -75,7 +77,7 @@ def test_manifest() -> None:
     assert manifest["iot_class"] == "calculated"
     assert manifest["documentation"].startswith("https://github.com/owen282000/")
     assert manifest["issue_tracker"].endswith("/issues")
-    assert manifest["version"] == VERSION == "0.2.0"
+    assert manifest["version"] == VERSION == "0.3.0"
     # The card is served over http and loaded by the frontend when there is one.
     assert manifest["dependencies"] == ["http"]
     assert manifest["after_dependencies"] == ["frontend"]
@@ -145,7 +147,7 @@ def test_every_entity_has_a_name_and_an_icon() -> None:
     strings = _json(INTEGRATION / "strings.json")["entity"]
     icons = _json(INTEGRATION / "icons.json")["entity"]
     assert set(strings["sensor"]) == {"next", "today", "status"}
-    assert set(strings["switch"]) == set(WEEKDAYS)
+    assert set(strings["switch"]) == {*WEEKDAYS, "skip_next"}
     assert set(strings["time"]) == set(WEEKDAYS)
     assert set(strings["sensor"]["status"]["state"]) == set(STATUSES)
     assert set(icons["sensor"]["status"]["state"]) == set(STATUSES)
@@ -172,11 +174,11 @@ def test_every_error_of_the_flows_has_a_text() -> None:
         "shared_lights",
         "reconfigure",
     }
-    source = (INTEGRATION / "__init__.py").read_text(encoding="utf-8")
-    assert set(re.findall(r'_error\(\s*"(\w+)"', source)) | {
-        "choose_a_wake",
-        "wake_not_loaded",
-    } == set(strings["exceptions"])
+    source = "".join(path.read_text(encoding="utf-8") for path in INTEGRATION.glob("*.py"))
+    raised = set(re.findall(r'_error\(\s*"(\w+)"', source)) | set(
+        re.findall(r'translation_key="(\w+)"', source)
+    )
+    assert raised | {"choose_a_wake", "wake_not_loaded"} == set(strings["exceptions"])
 
 
 def test_the_events_are_named_after_the_domain() -> None:
