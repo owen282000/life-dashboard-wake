@@ -197,7 +197,14 @@ def test_the_docs_name_every_service_and_event() -> None:
     )
     for service in SERVICES:
         assert f"{DOMAIN}.{service}" in docs, service
-    for event in (EVENT_STARTED, EVENT_STEP, EVENT_FINISHED, EVENT_STOPPED, EVENT_SNOOZED, EVENT_SKIPPED):
+    for event in (
+        EVENT_STARTED,
+        EVENT_STEP,
+        EVENT_FINISHED,
+        EVENT_STOPPED,
+        EVENT_SNOOZED,
+        EVENT_SKIPPED,
+    ):
         assert event in docs, event
 
 
