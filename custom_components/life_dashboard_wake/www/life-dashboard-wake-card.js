@@ -174,7 +174,6 @@ const STRINGS = {
     setTitle: "Settings",
     setLights: "Lights",
     setLightsNone: "Choose at least one light",
-    setLightsLine: "Lights: {names}",
     setNoLights: "No lights found",
     setBuild: "How the light comes on",
     setGentle: "Gentle",
@@ -195,7 +194,6 @@ const STRINGS = {
     setKelvinBegin: "Color temperature at the start",
     setKelvinFinish: "Color temperature at the end",
     setTakes: "Takes {duration}",
-    setAfter: "Afterwards",
     setAutoOff: "Lights off after",
     setAutoOffHelp: "At 0 they stay on.",
     setEndState: "End state before switching off",
@@ -208,8 +206,6 @@ const STRINGS = {
     setSaved: "Saved",
     setFailed: "Not saved: {error}",
     setRunning: "Saving turns off the alarm that is running now.",
-    setMore: "More settings",
-    setMoreHelp: "Presence, conditions, calendar, phone alarm and notifications",
     setLoading: "Reading the settings",
     setLoadFailed: "The settings could not be read.",
     setRange: "From {min} to {max}",
@@ -217,6 +213,63 @@ const STRINGS = {
     edWake: "The alarm",
     edWakeNote: "These settings belong to the alarm itself, not only to this card, and are saved right away.",
     edWakePick: "Choose the alarm above first.",
+    setGroupBuild: "Lights and build-up",
+    setGroupWhen: "When it does not go",
+    setGroupSources: "Phone and calendar",
+    setGroupAfter: "After waking",
+    setGroupSnooze: "Snooze",
+    setGroupNotify: "Notification on your phone",
+    setTiming: "When it begins",
+    setTimingStart: "At the wake time",
+    setTimingFinish: "Done at the wake time",
+    setTimingHelp: "Done at the wake time starts earlier, so the light is at its brightest by then.",
+    setTransition: "Fade per step",
+    setStopOnOff: "Stop when a light goes off",
+    setStopOnOffHelp: "Switch a light off while it runs, and the wake-up ends.",
+    setSunrise: "Sunrise colors",
+    setSunriseHelp: "Color lights start deep red and go by way of orange to warm white.",
+    setSelf: "I drive the lights myself",
+    setSelfHelp: "The alarm then sends no light commands, only its events, for an automation of your own.",
+    setPresence: "Only when present",
+    setPresenceHelp: "A person, a tracker, a zone or a sensor such as a bed sensor. Empty: always.",
+    setPresenceMode: "Who has to be there",
+    setPresenceAny: "Anyone",
+    setPresenceAll: "Everyone",
+    setBlockers: "Not when",
+    setBlockersHelp: "While one of these is on or home, it does not go, such as a Day off switch.",
+    setLightOn: "Not when a light is already on",
+    setLightOnHelp: "Then you are up already.",
+    setPhone: "Follow the alarm of a phone",
+    setPhoneHelp: "The Next alarm sensor of the Home Assistant app. On that date the light follows your phone.",
+    setCalendar: "Skip days with an appointment",
+    setCalendarHelp: "A calendar with days off or shifts.",
+    setKeyword: "Word in the appointment",
+    setKeywordHelp: "Only appointments with this word count. Empty: every all-day appointment.",
+    setNone: "None",
+    setAfterSnooze: "Afterwards",
+    setSnoozeRamp: "Build up again",
+    setSnoozeRestore: "Straight back",
+    setNotifyHelp: "While the light comes on, a notification with Snooze and Turn off.",
+    setNoPhones: "No phones with the Home Assistant app found",
+    setTestSwitch: "Lights stay off",
+    setTestHelp: "Everything else runs as usual: the times, the card and the events. Handy to check the times first.",
+    setTestOn: "Test mode is on",
+    setTestOff: "Test mode is off",
+    setAlso: "This is also under {path}",
+    setAlsoPath: "Settings > Devices & services",
+    sumLights: "{count} lights",
+    sumPresentOne: "Only when {name} is home",
+    sumPresentAny: "Only when {names} is home",
+    sumPresentAll: "Only when {names} are home",
+    sumBlockers: "Not when {names}",
+    sumLightOn: "Not when a light is on",
+    sumAlways: "Every day on the schedule",
+    sumPhone: "Follows {name}",
+    sumCalendar: "Calendar {name}",
+    sumOff: "Off",
+    sumOn: "On",
+    sumStaysOn: "Lights stay on",
+    sumOffAfter: "Off after {duration}",
   },
   nl: {
     title: "Wakker worden",
@@ -359,7 +412,6 @@ const STRINGS = {
     setTitle: "Instellingen",
     setLights: "Lampen",
     setLightsNone: "Kies minstens één lamp",
-    setLightsLine: "Lampen: {names}",
     setNoLights: "Geen lampen gevonden",
     setBuild: "Hoe het licht aangaat",
     setGentle: "Zacht",
@@ -380,7 +432,6 @@ const STRINGS = {
     setKelvinBegin: "Kleurtemperatuur aan het begin",
     setKelvinFinish: "Kleurtemperatuur aan het eind",
     setTakes: "Duurt {duration}",
-    setAfter: "Daarna",
     setAutoOff: "Lampen uit na",
     setAutoOffHelp: "Bij 0 blijven ze aan.",
     setEndState: "Eindstand voor het uitgaan",
@@ -393,8 +444,6 @@ const STRINGS = {
     setSaved: "Opgeslagen",
     setFailed: "Niet opgeslagen: {error}",
     setRunning: "Opslaan zet de wekker uit die nu loopt.",
-    setMore: "Meer instellingen",
-    setMoreHelp: "Aanwezigheid, voorwaarden, agenda, telefoonwekker en meldingen",
     setLoading: "Instellingen ophalen",
     setLoadFailed: "De instellingen konden niet worden gelezen.",
     setRange: "Van {min} tot {max}",
@@ -402,6 +451,63 @@ const STRINGS = {
     edWake: "De wekker",
     edWakeNote: "Deze instellingen horen bij de wekker zelf, niet alleen bij deze kaart, en worden meteen opgeslagen.",
     edWakePick: "Kies eerst hierboven de wekker.",
+    setGroupBuild: "Lampen en opbouw",
+    setGroupWhen: "Wanneer hij niet gaat",
+    setGroupSources: "Telefoon en agenda",
+    setGroupAfter: "Na het wekken",
+    setGroupSnooze: "Snooze",
+    setGroupNotify: "Melding op je telefoon",
+    setTiming: "Wanneer hij begint",
+    setTimingStart: "Op de wektijd",
+    setTimingFinish: "Klaar op de wektijd",
+    setTimingHelp: "Klaar op de wektijd begint eerder, zodat het licht dan op zijn felst is.",
+    setTransition: "Overgang per stap",
+    setStopOnOff: "Afzetten als een lamp uit gaat",
+    setStopOnOffHelp: "Zet je een lamp uit terwijl hij loopt, dan stopt de wekker.",
+    setSunrise: "Zonsopkomstkleur",
+    setSunriseHelp: "Kleurlampen beginnen diep rood en gaan via oranje naar warm wit.",
+    setSelf: "De lampen stuur ik zelf",
+    setSelfHelp: "De wekker stuurt dan geen lampen aan, alleen zijn events, voor een eigen automatisering.",
+    setPresence: "Alleen bij aanwezigheid",
+    setPresenceHelp: "Een persoon, tracker, zone of sensor, zoals een bedsensor. Leeg: altijd.",
+    setPresenceMode: "Wie er moet zijn",
+    setPresenceAny: "Iemand",
+    setPresenceAll: "Allemaal",
+    setBlockers: "Niet als",
+    setBlockersHelp: "Zolang een hiervan aan of thuis is, gaat hij niet, zoals een schakelaar Vrij.",
+    setLightOn: "Niet als een lamp al aan is",
+    setLightOnHelp: "Dan ben je al op.",
+    setPhone: "De wekker van een telefoon volgen",
+    setPhoneHelp: "De sensor Volgende wekker van de Home Assistant-app. Op die datum volgt het licht je telefoon.",
+    setCalendar: "Dagen met een afspraak overslaan",
+    setCalendarHelp: "Een agenda met vrije dagen of diensten.",
+    setKeyword: "Woord in de afspraak",
+    setKeywordHelp: "Alleen afspraken met dit woord tellen. Leeg: elke afspraak van een hele dag.",
+    setNone: "Geen",
+    setAfterSnooze: "Daarna",
+    setSnoozeRamp: "Opnieuw opbouwen",
+    setSnoozeRestore: "Meteen terug",
+    setNotifyHelp: "Zolang het licht aangaat een melding met Snooze en Uitzetten.",
+    setNoPhones: "Geen telefoons met de Home Assistant-app gevonden",
+    setTestSwitch: "Lampen blijven uit",
+    setTestHelp: "De rest loopt gewoon: de tijden, de kaart en de events. Handig om eerst te zien of de tijden kloppen.",
+    setTestOn: "Proefstand staat aan",
+    setTestOff: "Proefstand staat uit",
+    setAlso: "Dit staat ook onder {path}",
+    setAlsoPath: "Instellingen > Apparaten & diensten",
+    sumLights: "{count} lampen",
+    sumPresentOne: "Alleen als {name} thuis is",
+    sumPresentAny: "Alleen als {names} thuis is",
+    sumPresentAll: "Alleen als {names} thuis zijn",
+    sumBlockers: "Niet als {names}",
+    sumLightOn: "Niet als er een lamp aan is",
+    sumAlways: "Elke dag van het schema",
+    sumPhone: "Volgt {name}",
+    sumCalendar: "Agenda {name}",
+    sumOff: "Uit",
+    sumOn: "Aan",
+    sumStaysOn: "Lampen blijven aan",
+    sumOffAfter: "Uit na {duration}",
   },
   de: {
     title: "Aufwachen",
@@ -544,7 +650,6 @@ const STRINGS = {
     setTitle: "Einstellungen",
     setLights: "Lampen",
     setLightsNone: "Wähle mindestens eine Lampe",
-    setLightsLine: "Lampen: {names}",
     setNoLights: "Keine Lampen gefunden",
     setBuild: "Wie das Licht angeht",
     setGentle: "Sanft",
@@ -565,7 +670,6 @@ const STRINGS = {
     setKelvinBegin: "Farbtemperatur am Anfang",
     setKelvinFinish: "Farbtemperatur am Ende",
     setTakes: "Dauert {duration}",
-    setAfter: "Danach",
     setAutoOff: "Lampen aus nach",
     setAutoOffHelp: "Bei 0 bleiben sie an.",
     setEndState: "Endzustand vor dem Ausschalten",
@@ -578,8 +682,6 @@ const STRINGS = {
     setSaved: "Gespeichert",
     setFailed: "Nicht gespeichert: {error}",
     setRunning: "Speichern schaltet den Wecker aus, der gerade läuft.",
-    setMore: "Weitere Einstellungen",
-    setMoreHelp: "Anwesenheit, Bedingungen, Kalender, Handywecker und Benachrichtigungen",
     setLoading: "Einstellungen werden gelesen",
     setLoadFailed: "Die Einstellungen konnten nicht gelesen werden.",
     setRange: "Von {min} bis {max}",
@@ -587,6 +689,63 @@ const STRINGS = {
     edWake: "Der Wecker",
     edWakeNote: "Diese Einstellungen gehören zum Wecker selbst, nicht nur zu dieser Karte, und werden sofort gespeichert.",
     edWakePick: "Wähle zuerst oben den Wecker.",
+    setGroupBuild: "Lampen und Aufbau",
+    setGroupWhen: "Wann er nicht weckt",
+    setGroupSources: "Telefon und Kalender",
+    setGroupAfter: "Nach dem Wecken",
+    setGroupSnooze: "Schlummern",
+    setGroupNotify: "Benachrichtigung aufs Telefon",
+    setTiming: "Wann er beginnt",
+    setTimingStart: "Zur Weckzeit",
+    setTimingFinish: "Fertig zur Weckzeit",
+    setTimingHelp: "Fertig zur Weckzeit beginnt früher, damit das Licht dann am hellsten ist.",
+    setTransition: "Übergang pro Schritt",
+    setStopOnOff: "Beenden, wenn eine Lampe ausgeht",
+    setStopOnOffHelp: "Schaltest du eine Lampe aus, während er läuft, endet das Wecken.",
+    setSunrise: "Sonnenaufgangsfarben",
+    setSunriseHelp: "Farblampen beginnen tiefrot und gehen über Orange zu warmem Weiß.",
+    setSelf: "Ich steuere die Lampen selbst",
+    setSelfHelp: "Der Wecker sendet dann keine Lampenbefehle, nur seine Events, für eine eigene Automatisierung.",
+    setPresence: "Nur bei Anwesenheit",
+    setPresenceHelp: "Eine Person, ein Tracker, eine Zone oder ein Sensor wie ein Bettsensor. Leer: immer.",
+    setPresenceMode: "Wer da sein muss",
+    setPresenceAny: "Jemand",
+    setPresenceAll: "Alle",
+    setBlockers: "Nicht wenn",
+    setBlockersHelp: "Solange eins davon an oder zu Hause ist, weckt er nicht, etwa ein Schalter Frei.",
+    setLightOn: "Nicht wenn schon eine Lampe an ist",
+    setLightOnHelp: "Dann bist du schon wach.",
+    setPhone: "Dem Wecker eines Telefons folgen",
+    setPhoneHelp: "Der Sensor Nächster Wecker der Home Assistant App. An diesem Tag folgt das Licht deinem Telefon.",
+    setCalendar: "Tage mit einem Termin auslassen",
+    setCalendarHelp: "Ein Kalender mit freien Tagen oder Schichten.",
+    setKeyword: "Wort im Termin",
+    setKeywordHelp: "Nur Termine mit diesem Wort zählen. Leer: jeder ganztägige Termin.",
+    setNone: "Keiner",
+    setAfterSnooze: "Danach",
+    setSnoozeRamp: "Neu aufbauen",
+    setSnoozeRestore: "Sofort zurück",
+    setNotifyHelp: "Während das Licht angeht, eine Benachrichtigung mit Schlummern und Ausschalten.",
+    setNoPhones: "Keine Telefone mit der Home Assistant App gefunden",
+    setTestSwitch: "Lampen bleiben aus",
+    setTestHelp: "Alles andere läuft: die Zeiten, die Karte und die Events. Praktisch, um erst die Zeiten zu prüfen.",
+    setTestOn: "Testmodus ist an",
+    setTestOff: "Testmodus ist aus",
+    setAlso: "Das steht auch unter {path}",
+    setAlsoPath: "Einstellungen > Geräte & Dienste",
+    sumLights: "{count} Lampen",
+    sumPresentOne: "Nur wenn {name} zu Hause ist",
+    sumPresentAny: "Nur wenn {names} zu Hause ist",
+    sumPresentAll: "Nur wenn {names} zu Hause sind",
+    sumBlockers: "Nicht wenn {names}",
+    sumLightOn: "Nicht wenn eine Lampe an ist",
+    sumAlways: "Jeden Tag laut Plan",
+    sumPhone: "Folgt {name}",
+    sumCalendar: "Kalender {name}",
+    sumOff: "Aus",
+    sumOn: "An",
+    sumStaysOn: "Lampen bleiben an",
+    sumOffAfter: "Aus nach {duration}",
   },
   es: {
     title: "Despertar",
@@ -729,7 +888,6 @@ const STRINGS = {
     setTitle: "Ajustes",
     setLights: "Luces",
     setLightsNone: "Elige al menos una luz",
-    setLightsLine: "Luces: {names}",
     setNoLights: "No hay luces",
     setBuild: "Cómo se enciende la luz",
     setGentle: "Suave",
@@ -750,7 +908,6 @@ const STRINGS = {
     setKelvinBegin: "Temperatura de color al inicio",
     setKelvinFinish: "Temperatura de color al final",
     setTakes: "Dura {duration}",
-    setAfter: "Después",
     setAutoOff: "Apagar las luces tras",
     setAutoOffHelp: "Con 0 se quedan encendidas.",
     setEndState: "Estado final antes de apagar",
@@ -763,8 +920,6 @@ const STRINGS = {
     setSaved: "Guardado",
     setFailed: "No se guardó: {error}",
     setRunning: "Al guardar se apaga la alarma que está en marcha.",
-    setMore: "Más ajustes",
-    setMoreHelp: "Presencia, condiciones, calendario, alarma del móvil y notificaciones",
     setLoading: "Leyendo los ajustes",
     setLoadFailed: "No se pudieron leer los ajustes.",
     setRange: "De {min} a {max}",
@@ -772,6 +927,63 @@ const STRINGS = {
     edWake: "La alarma",
     edWakeNote: "Estos ajustes son de la alarma, no solo de esta tarjeta, y se guardan al momento.",
     edWakePick: "Elige primero la alarma arriba.",
+    setGroupBuild: "Luces y encendido",
+    setGroupWhen: "Cuándo no suena",
+    setGroupSources: "Móvil y calendario",
+    setGroupAfter: "Después de despertar",
+    setGroupSnooze: "Posponer",
+    setGroupNotify: "Aviso en el móvil",
+    setTiming: "Cuándo empieza",
+    setTimingStart: "A la hora de despertar",
+    setTimingFinish: "Lista a la hora de despertar",
+    setTimingHelp: "Lista a la hora empieza antes, para que la luz esté al máximo a esa hora.",
+    setTransition: "Transición por paso",
+    setStopOnOff: "Parar si se apaga una luz",
+    setStopOnOffHelp: "Si apagas una luz mientras está en marcha, la alarma termina.",
+    setSunrise: "Colores de amanecer",
+    setSunriseHelp: "Las luces de color empiezan en rojo intenso y pasan por naranja a blanco cálido.",
+    setSelf: "Yo controlo las luces",
+    setSelfHelp: "La alarma no envía órdenes a las luces, solo sus eventos, para una automatización propia.",
+    setPresence: "Solo con presencia",
+    setPresenceHelp: "Una persona, un rastreador, una zona o un sensor como uno de cama. Vacío: siempre.",
+    setPresenceMode: "Quién tiene que estar",
+    setPresenceAny: "Alguien",
+    setPresenceAll: "Todos",
+    setBlockers: "No si",
+    setBlockersHelp: "Mientras uno esté encendido o en casa, no suena, como un interruptor Día libre.",
+    setLightOn: "No si ya hay una luz encendida",
+    setLightOnHelp: "Entonces ya estás despierto.",
+    setPhone: "Seguir la alarma de un móvil",
+    setPhoneHelp: "El sensor Próxima alarma de la app de Home Assistant. Ese día la luz sigue a tu móvil.",
+    setCalendar: "Saltar días con una cita",
+    setCalendarHelp: "Un calendario con días libres o turnos.",
+    setKeyword: "Palabra en la cita",
+    setKeywordHelp: "Solo cuentan las citas con esta palabra. Vacío: toda cita de día completo.",
+    setNone: "Ninguno",
+    setAfterSnooze: "Después",
+    setSnoozeRamp: "Volver a subir",
+    setSnoozeRestore: "Volver al instante",
+    setNotifyHelp: "Mientras la luz se enciende, un aviso con Posponer y Apagar.",
+    setNoPhones: "No hay móviles con la app de Home Assistant",
+    setTestSwitch: "Las luces siguen apagadas",
+    setTestHelp: "Todo lo demás funciona: las horas, la tarjeta y los eventos. Útil para comprobar antes las horas.",
+    setTestOn: "El modo de prueba está activado",
+    setTestOff: "El modo de prueba está desactivado",
+    setAlso: "También está en {path}",
+    setAlsoPath: "Ajustes > Dispositivos y servicios",
+    sumLights: "{count} luces",
+    sumPresentOne: "Solo si {name} está en casa",
+    sumPresentAny: "Solo si {names} está en casa",
+    sumPresentAll: "Solo si {names} están en casa",
+    sumBlockers: "No si {names}",
+    sumLightOn: "No si hay una luz encendida",
+    sumAlways: "Cada día del horario",
+    sumPhone: "Sigue {name}",
+    sumCalendar: "Calendario {name}",
+    sumOff: "Desactivado",
+    sumOn: "Activado",
+    sumStaysOn: "Las luces siguen encendidas",
+    sumOffAfter: "Apagado tras {duration}",
   },
   fr: {
     title: "Réveil",
@@ -914,7 +1126,6 @@ const STRINGS = {
     setTitle: "Réglages",
     setLights: "Lampes",
     setLightsNone: "Choisissez au moins une lampe",
-    setLightsLine: "Lampes : {names}",
     setNoLights: "Aucune lampe trouvée",
     setBuild: "Comment la lumière s'allume",
     setGentle: "Douce",
@@ -935,7 +1146,6 @@ const STRINGS = {
     setKelvinBegin: "Température de couleur au début",
     setKelvinFinish: "Température de couleur à la fin",
     setTakes: "Dure {duration}",
-    setAfter: "Ensuite",
     setAutoOff: "Lampes éteintes après",
     setAutoOffHelp: "À 0, elles restent allumées.",
     setEndState: "État final avant d'éteindre",
@@ -948,8 +1158,6 @@ const STRINGS = {
     setSaved: "Enregistré",
     setFailed: "Non enregistré : {error}",
     setRunning: "Enregistrer éteint le réveil en cours.",
-    setMore: "Plus de réglages",
-    setMoreHelp: "Présence, conditions, agenda, réveil du téléphone et notifications",
     setLoading: "Lecture des réglages",
     setLoadFailed: "Les réglages n'ont pas pu être lus.",
     setRange: "De {min} à {max}",
@@ -957,6 +1165,63 @@ const STRINGS = {
     edWake: "Le réveil",
     edWakeNote: "Ces réglages appartiennent au réveil lui-même, pas seulement à cette carte, et sont enregistrés tout de suite.",
     edWakePick: "Choisissez d'abord le réveil ci-dessus.",
+    setGroupBuild: "Lampes et montée",
+    setGroupWhen: "Quand il ne sonne pas",
+    setGroupSources: "Téléphone et agenda",
+    setGroupAfter: "Après le réveil",
+    setGroupSnooze: "Répétition",
+    setGroupNotify: "Notification sur le téléphone",
+    setTiming: "Quand il commence",
+    setTimingStart: "À l'heure du réveil",
+    setTimingFinish: "Terminé à l'heure du réveil",
+    setTimingHelp: "Terminé à l'heure commence plus tôt, pour que la lumière soit au plus fort à ce moment.",
+    setTransition: "Transition par étape",
+    setStopOnOff: "Arrêter si une lampe s'éteint",
+    setStopOnOffHelp: "Éteignez une lampe pendant qu'il tourne, et le réveil s'arrête.",
+    setSunrise: "Couleurs de lever du soleil",
+    setSunriseHelp: "Les lampes couleur partent d'un rouge profond et passent par l'orange au blanc chaud.",
+    setSelf: "Je pilote les lampes moi-même",
+    setSelfHelp: "Le réveil n'envoie alors aucune commande aux lampes, seulement ses événements, pour votre propre automatisation.",
+    setPresence: "Seulement si présent",
+    setPresenceHelp: "Une personne, un traceur, une zone ou un capteur comme un capteur de lit. Vide : toujours.",
+    setPresenceMode: "Qui doit être là",
+    setPresenceAny: "Quelqu'un",
+    setPresenceAll: "Tout le monde",
+    setBlockers: "Pas si",
+    setBlockersHelp: "Tant que l'un d'eux est allumé ou là, il ne sonne pas, comme un interrupteur Congé.",
+    setLightOn: "Pas si une lampe est déjà allumée",
+    setLightOnHelp: "Vous êtes alors déjà levé.",
+    setPhone: "Suivre le réveil d'un téléphone",
+    setPhoneHelp: "Le capteur Prochaine alarme de l'app Home Assistant. Ce jour-là, la lumière suit votre téléphone.",
+    setCalendar: "Sauter les jours avec un rendez-vous",
+    setCalendarHelp: "Un agenda avec des congés ou des horaires.",
+    setKeyword: "Mot dans le rendez-vous",
+    setKeywordHelp: "Seuls les rendez-vous avec ce mot comptent. Vide : tout rendez-vous d'une journée entière.",
+    setNone: "Aucun",
+    setAfterSnooze: "Ensuite",
+    setSnoozeRamp: "Remonter",
+    setSnoozeRestore: "Retour direct",
+    setNotifyHelp: "Pendant que la lumière s'allume, une notification avec Répéter et Éteindre.",
+    setNoPhones: "Aucun téléphone avec l'app Home Assistant",
+    setTestSwitch: "Les lampes restent éteintes",
+    setTestHelp: "Tout le reste tourne : les heures, la carte et les événements. Pratique pour vérifier d'abord les heures.",
+    setTestOn: "Le mode test est activé",
+    setTestOff: "Le mode test est désactivé",
+    setAlso: "C'est aussi dans {path}",
+    setAlsoPath: "Paramètres > Appareils et services",
+    sumLights: "{count} lampes",
+    sumPresentOne: "Seulement si {name} est là",
+    sumPresentAny: "Seulement si {names} est là",
+    sumPresentAll: "Seulement si {names} sont là",
+    sumBlockers: "Pas si {names}",
+    sumLightOn: "Pas si une lampe est allumée",
+    sumAlways: "Chaque jour du planning",
+    sumPhone: "Suit {name}",
+    sumCalendar: "Agenda {name}",
+    sumOff: "Désactivé",
+    sumOn: "Activé",
+    sumStaysOn: "Les lampes restent allumées",
+    sumOffAfter: "Éteint après {duration}",
   },
   it: {
     title: "Risveglio",
@@ -1099,7 +1364,6 @@ const STRINGS = {
     setTitle: "Impostazioni",
     setLights: "Luci",
     setLightsNone: "Scegli almeno una luce",
-    setLightsLine: "Luci: {names}",
     setNoLights: "Nessuna luce trovata",
     setBuild: "Come si accende la luce",
     setGentle: "Dolce",
@@ -1120,7 +1384,6 @@ const STRINGS = {
     setKelvinBegin: "Temperatura di colore all'inizio",
     setKelvinFinish: "Temperatura di colore alla fine",
     setTakes: "Dura {duration}",
-    setAfter: "Dopo",
     setAutoOff: "Luci spente dopo",
     setAutoOffHelp: "Con 0 restano accese.",
     setEndState: "Stato finale prima di spegnere",
@@ -1133,8 +1396,6 @@ const STRINGS = {
     setSaved: "Salvato",
     setFailed: "Non salvato: {error}",
     setRunning: "Salvando si spegne la sveglia in corso.",
-    setMore: "Altre impostazioni",
-    setMoreHelp: "Presenza, condizioni, calendario, sveglia del telefono e notifiche",
     setLoading: "Lettura delle impostazioni",
     setLoadFailed: "Non è stato possibile leggere le impostazioni.",
     setRange: "Da {min} a {max}",
@@ -1142,6 +1403,63 @@ const STRINGS = {
     edWake: "La sveglia",
     edWakeNote: "Queste impostazioni sono della sveglia stessa, non solo di questa scheda, e vengono salvate subito.",
     edWakePick: "Scegli prima la sveglia qui sopra.",
+    setGroupBuild: "Luci e accensione",
+    setGroupWhen: "Quando non suona",
+    setGroupSources: "Telefono e calendario",
+    setGroupAfter: "Dopo il risveglio",
+    setGroupSnooze: "Posticipo",
+    setGroupNotify: "Notifica sul telefono",
+    setTiming: "Quando inizia",
+    setTimingStart: "All'ora della sveglia",
+    setTimingFinish: "Finita all'ora della sveglia",
+    setTimingHelp: "Finita all'ora inizia prima, così la luce è al massimo a quell'ora.",
+    setTransition: "Transizione per passo",
+    setStopOnOff: "Fermare se si spegne una luce",
+    setStopOnOffHelp: "Se spegni una luce mentre è in corso, la sveglia finisce.",
+    setSunrise: "Colori dell'alba",
+    setSunriseHelp: "Le luci colorate partono rosso intenso e passano per l'arancione al bianco caldo.",
+    setSelf: "Le luci le comando io",
+    setSelfHelp: "La sveglia non invia comandi alle luci, solo i suoi eventi, per un'automazione tua.",
+    setPresence: "Solo con presenza",
+    setPresenceHelp: "Una persona, un tracker, una zona o un sensore come quello del letto. Vuoto: sempre.",
+    setPresenceMode: "Chi deve esserci",
+    setPresenceAny: "Qualcuno",
+    setPresenceAll: "Tutti",
+    setBlockers: "Non se",
+    setBlockersHelp: "Finché uno di questi è acceso o a casa, non suona, come un interruttore Giorno libero.",
+    setLightOn: "Non se una luce è già accesa",
+    setLightOnHelp: "Allora sei già sveglio.",
+    setPhone: "Seguire la sveglia di un telefono",
+    setPhoneHelp: "Il sensore Prossima sveglia dell'app Home Assistant. In quel giorno la luce segue il telefono.",
+    setCalendar: "Saltare i giorni con un appuntamento",
+    setCalendarHelp: "Un calendario con giorni liberi o turni.",
+    setKeyword: "Parola nell'appuntamento",
+    setKeywordHelp: "Contano solo gli appuntamenti con questa parola. Vuoto: ogni appuntamento di tutto il giorno.",
+    setNone: "Nessuno",
+    setAfterSnooze: "Dopo",
+    setSnoozeRamp: "Riaccendere piano",
+    setSnoozeRestore: "Subito come prima",
+    setNotifyHelp: "Mentre la luce si accende, una notifica con Posticipa e Spegni.",
+    setNoPhones: "Nessun telefono con l'app Home Assistant",
+    setTestSwitch: "Le luci restano spente",
+    setTestHelp: "Tutto il resto funziona: gli orari, la scheda e gli eventi. Utile per controllare prima gli orari.",
+    setTestOn: "La modalità prova è attiva",
+    setTestOff: "La modalità prova è disattivata",
+    setAlso: "Si trova anche in {path}",
+    setAlsoPath: "Impostazioni > Dispositivi e servizi",
+    sumLights: "{count} luci",
+    sumPresentOne: "Solo se {name} è a casa",
+    sumPresentAny: "Solo se {names} è a casa",
+    sumPresentAll: "Solo se {names} sono a casa",
+    sumBlockers: "Non se {names}",
+    sumLightOn: "Non se una luce è accesa",
+    sumAlways: "Ogni giorno del programma",
+    sumPhone: "Segue {name}",
+    sumCalendar: "Calendario {name}",
+    sumOff: "Disattivato",
+    sumOn: "Attivato",
+    sumStaysOn: "Le luci restano accese",
+    sumOffAfter: "Spente dopo {duration}",
   },
   pt: {
     title: "Despertar",
@@ -1284,7 +1602,6 @@ const STRINGS = {
     setTitle: "Definições",
     setLights: "Luzes",
     setLightsNone: "Escolha pelo menos uma luz",
-    setLightsLine: "Luzes: {names}",
     setNoLights: "Nenhuma luz encontrada",
     setBuild: "Como a luz acende",
     setGentle: "Suave",
@@ -1305,7 +1622,6 @@ const STRINGS = {
     setKelvinBegin: "Temperatura de cor no início",
     setKelvinFinish: "Temperatura de cor no fim",
     setTakes: "Demora {duration}",
-    setAfter: "Depois",
     setAutoOff: "Desligar as luzes após",
     setAutoOffHelp: "Com 0 ficam acesas.",
     setEndState: "Estado final antes de desligar",
@@ -1318,8 +1634,6 @@ const STRINGS = {
     setSaved: "Guardado",
     setFailed: "Não guardado: {error}",
     setRunning: "Guardar desliga o alarme que está a decorrer.",
-    setMore: "Mais definições",
-    setMoreHelp: "Presença, condições, calendário, alarme do telemóvel e notificações",
     setLoading: "A ler as definições",
     setLoadFailed: "Não foi possível ler as definições.",
     setRange: "De {min} a {max}",
@@ -1327,6 +1641,63 @@ const STRINGS = {
     edWake: "O alarme",
     edWakeNote: "Estas definições são do próprio alarme, não só deste cartão, e são guardadas logo.",
     edWakePick: "Escolha primeiro o alarme acima.",
+    setGroupBuild: "Luzes e acendimento",
+    setGroupWhen: "Quando não toca",
+    setGroupSources: "Telemóvel e calendário",
+    setGroupAfter: "Depois de acordar",
+    setGroupSnooze: "Adiar",
+    setGroupNotify: "Notificação no telemóvel",
+    setTiming: "Quando começa",
+    setTimingStart: "À hora de acordar",
+    setTimingFinish: "Pronta à hora de acordar",
+    setTimingHelp: "Pronta à hora começa mais cedo, para a luz estar no máximo a essa hora.",
+    setTransition: "Transição por passo",
+    setStopOnOff: "Parar se uma luz se apagar",
+    setStopOnOffHelp: "Se apagar uma luz enquanto decorre, o alarme termina.",
+    setSunrise: "Cores do nascer do sol",
+    setSunriseHelp: "As luzes de cor começam vermelho intenso e passam por laranja até branco quente.",
+    setSelf: "Eu controlo as luzes",
+    setSelfHelp: "O alarme não envia comandos às luzes, só os seus eventos, para uma automação sua.",
+    setPresence: "Só com presença",
+    setPresenceHelp: "Uma pessoa, um rastreador, uma zona ou um sensor como o da cama. Vazio: sempre.",
+    setPresenceMode: "Quem tem de estar",
+    setPresenceAny: "Alguém",
+    setPresenceAll: "Todos",
+    setBlockers: "Não se",
+    setBlockersHelp: "Enquanto um destes estiver ligado ou em casa, não toca, como um interruptor Folga.",
+    setLightOn: "Não se uma luz já estiver acesa",
+    setLightOnHelp: "Então já está acordado.",
+    setPhone: "Seguir o alarme de um telemóvel",
+    setPhoneHelp: "O sensor Próximo alarme da app Home Assistant. Nesse dia a luz segue o telemóvel.",
+    setCalendar: "Saltar dias com um compromisso",
+    setCalendarHelp: "Um calendário com folgas ou turnos.",
+    setKeyword: "Palavra no compromisso",
+    setKeywordHelp: "Só contam compromissos com esta palavra. Vazio: todo compromisso de dia inteiro.",
+    setNone: "Nenhum",
+    setAfterSnooze: "Depois",
+    setSnoozeRamp: "Voltar a subir",
+    setSnoozeRestore: "Voltar logo",
+    setNotifyHelp: "Enquanto a luz acende, uma notificação com Adiar e Desligar.",
+    setNoPhones: "Nenhum telemóvel com a app Home Assistant",
+    setTestSwitch: "As luzes ficam apagadas",
+    setTestHelp: "O resto funciona: as horas, o cartão e os eventos. Útil para verificar primeiro as horas.",
+    setTestOn: "O modo de teste está ligado",
+    setTestOff: "O modo de teste está desligado",
+    setAlso: "Também está em {path}",
+    setAlsoPath: "Definições > Dispositivos e serviços",
+    sumLights: "{count} luzes",
+    sumPresentOne: "Só se {name} estiver em casa",
+    sumPresentAny: "Só se {names} estiver em casa",
+    sumPresentAll: "Só se {names} estiverem em casa",
+    sumBlockers: "Não se {names}",
+    sumLightOn: "Não se uma luz estiver acesa",
+    sumAlways: "Todos os dias do horário",
+    sumPhone: "Segue {name}",
+    sumCalendar: "Calendário {name}",
+    sumOff: "Desligado",
+    sumOn: "Ligado",
+    sumStaysOn: "As luzes ficam acesas",
+    sumOffAfter: "Desligam após {duration}",
   },
   ja: {
     title: "目覚まし",
@@ -1469,7 +1840,6 @@ const STRINGS = {
     setTitle: "設定",
     setLights: "ライト",
     setLightsNone: "ライトを1つ以上選んでください",
-    setLightsLine: "ライト: {names}",
     setNoLights: "ライトが見つかりません",
     setBuild: "ライトのつき方",
     setGentle: "ゆっくり",
@@ -1490,7 +1860,6 @@ const STRINGS = {
     setKelvinBegin: "開始時の色温度",
     setKelvinFinish: "終了時の色温度",
     setTakes: "所要 {duration}",
-    setAfter: "その後",
     setAutoOff: "ライトを消すまで",
     setAutoOffHelp: "0 ならつけたままです。",
     setEndState: "消す前の最終状態",
@@ -1503,8 +1872,6 @@ const STRINGS = {
     setSaved: "保存しました",
     setFailed: "保存できませんでした: {error}",
     setRunning: "保存すると、いま動作中のアラームは止まります。",
-    setMore: "その他の設定",
-    setMoreHelp: "在宅、条件、カレンダー、スマホのアラーム、通知",
     setLoading: "設定を読み込み中",
     setLoadFailed: "設定を読み込めませんでした。",
     setRange: "{min} から {max} まで",
@@ -1512,6 +1879,63 @@ const STRINGS = {
     edWake: "アラーム",
     edWakeNote: "この設定はこのカードだけでなくアラームそのものに適用され、すぐに保存されます。",
     edWakePick: "まず上でアラームを選んでください。",
+    setGroupBuild: "ライトとつき方",
+    setGroupWhen: "鳴らないとき",
+    setGroupSources: "スマホとカレンダー",
+    setGroupAfter: "起きたあと",
+    setGroupSnooze: "スヌーズ",
+    setGroupNotify: "スマホへの通知",
+    setTiming: "始まるタイミング",
+    setTimingStart: "起床時刻に開始",
+    setTimingFinish: "起床時刻に完了",
+    setTimingHelp: "起床時刻に完了は早めに始まり、その時刻に最も明るくなります。",
+    setTransition: "ステップごとの移行",
+    setStopOnOff: "ライトが消えたら止める",
+    setStopOnOffHelp: "動作中にライトを消すとアラームが終わります。",
+    setSunrise: "日の出の色",
+    setSunriseHelp: "カラーライトは深い赤から始まり、オレンジを経て暖かい白になります。",
+    setSelf: "ライトは自分で操作する",
+    setSelfHelp: "ライトへの命令は送らず、イベントだけを出します。自分のオートメーション用です。",
+    setPresence: "在宅のときだけ",
+    setPresenceHelp: "人、トラッカー、ゾーン、ベッドセンサーなど。空なら常に鳴ります。",
+    setPresenceMode: "誰がいる必要があるか",
+    setPresenceAny: "誰か",
+    setPresenceAll: "全員",
+    setBlockers: "鳴らさない条件",
+    setBlockersHelp: "これらのどれかがオンまたは在宅の間は鳴りません。たとえば休みスイッチ。",
+    setLightOn: "ライトがもうついていたら鳴らさない",
+    setLightOnHelp: "もう起きているということです。",
+    setPhone: "スマホのアラームに合わせる",
+    setPhoneHelp: "Home Assistant アプリの次のアラームセンサー。その日はライトがスマホに合わせます。",
+    setCalendar: "予定のある日は鳴らさない",
+    setCalendarHelp: "休みやシフトのカレンダー。",
+    setKeyword: "予定に含まれる語",
+    setKeywordHelp: "この語を含む予定だけが対象です。空なら終日の予定すべて。",
+    setNone: "なし",
+    setAfterSnooze: "そのあと",
+    setSnoozeRamp: "もう一度ゆっくり",
+    setSnoozeRestore: "すぐ元に戻す",
+    setNotifyHelp: "ライトがつく間、スヌーズと止めるのボタン付き通知が届きます。",
+    setNoPhones: "Home Assistant アプリのスマホが見つかりません",
+    setTestSwitch: "ライトは消したまま",
+    setTestHelp: "時刻、カード、イベントは通常どおり動きます。まず時刻の確認に便利です。",
+    setTestOn: "テストモードはオンです",
+    setTestOff: "テストモードはオフです",
+    setAlso: "{path} にもあります",
+    setAlsoPath: "設定 > デバイスとサービス",
+    sumLights: "ライト {count} 個",
+    sumPresentOne: "{name}が在宅のときだけ",
+    sumPresentAny: "{names}が在宅のときだけ",
+    sumPresentAll: "{names}が全員在宅のときだけ",
+    sumBlockers: "{names}のときは鳴らさない",
+    sumLightOn: "ライトがついていたら鳴らさない",
+    sumAlways: "スケジュールどおり毎日",
+    sumPhone: "{name}に合わせる",
+    sumCalendar: "カレンダー {name}",
+    sumOff: "オフ",
+    sumOn: "オン",
+    sumStaysOn: "ライトはつけたまま",
+    sumOffAfter: "{duration}後に消灯",
   },
   zh: {
     title: "唤醒",
@@ -1654,7 +2078,6 @@ const STRINGS = {
     setTitle: "设置",
     setLights: "灯",
     setLightsNone: "请至少选择一盏灯",
-    setLightsLine: "灯: {names}",
     setNoLights: "没有找到灯",
     setBuild: "灯光如何亮起",
     setGentle: "柔和",
@@ -1675,7 +2098,6 @@ const STRINGS = {
     setKelvinBegin: "开始时的色温",
     setKelvinFinish: "结束时的色温",
     setTakes: "共 {duration}",
-    setAfter: "之后",
     setAutoOff: "多久后关灯",
     setAutoOffHelp: "设为 0 则一直亮着。",
     setEndState: "关灯前的最终状态",
@@ -1688,8 +2110,6 @@ const STRINGS = {
     setSaved: "已保存",
     setFailed: "未保存: {error}",
     setRunning: "保存会关闭正在运行的闹钟。",
-    setMore: "更多设置",
-    setMoreHelp: "在家、条件、日历、手机闹钟和通知",
     setLoading: "正在读取设置",
     setLoadFailed: "无法读取设置。",
     setRange: "{min} 到 {max}",
@@ -1697,6 +2117,63 @@ const STRINGS = {
     edWake: "闹钟",
     edWakeNote: "这些设置属于闹钟本身,不只是这张卡片,并会立即保存。",
     edWakePick: "请先在上方选择闹钟。",
+    setGroupBuild: "灯和亮起方式",
+    setGroupWhen: "何时不响",
+    setGroupSources: "手机和日历",
+    setGroupAfter: "唤醒之后",
+    setGroupSnooze: "贪睡",
+    setGroupNotify: "手机通知",
+    setTiming: "何时开始",
+    setTimingStart: "在唤醒时间开始",
+    setTimingFinish: "在唤醒时间完成",
+    setTimingHelp: "在唤醒时间完成会提前开始，到那时灯光最亮。",
+    setTransition: "每步过渡",
+    setStopOnOff: "有灯关掉时停止",
+    setStopOnOffHelp: "运行时关掉一盏灯，唤醒就会结束。",
+    setSunrise: "日出色彩",
+    setSunriseHelp: "彩色灯从深红开始，经过橙色变为暖白。",
+    setSelf: "我自己控制灯",
+    setSelfHelp: "闹钟不再控制灯，只发出事件，供你自己的自动化使用。",
+    setPresence: "仅在家时",
+    setPresenceHelp: "人员、追踪器、区域或床传感器等。留空：总是响。",
+    setPresenceMode: "谁需要在家",
+    setPresenceAny: "任何一人",
+    setPresenceAll: "所有人",
+    setBlockers: "以下情况不响",
+    setBlockersHelp: "只要其中一个开着或在家，就不响，例如休息日开关。",
+    setLightOn: "已有灯亮着时不响",
+    setLightOnHelp: "说明你已经起床了。",
+    setPhone: "跟随手机闹钟",
+    setPhoneHelp: "Home Assistant 应用的下一个闹钟传感器。那天灯光跟随手机。",
+    setCalendar: "跳过有日程的日子",
+    setCalendarHelp: "记录休息日或班次的日历。",
+    setKeyword: "日程中的关键词",
+    setKeywordHelp: "只计算含此词的日程。留空：所有全天日程。",
+    setNone: "无",
+    setAfterSnooze: "之后",
+    setSnoozeRamp: "重新渐亮",
+    setSnoozeRestore: "立即恢复",
+    setNotifyHelp: "灯亮起期间，收到带贪睡和关掉的通知。",
+    setNoPhones: "没有找到装有 Home Assistant 应用的手机",
+    setTestSwitch: "灯保持熄灭",
+    setTestHelp: "其余照常运行：时间、卡片和事件。适合先检查时间是否正确。",
+    setTestOn: "测试模式已开启",
+    setTestOff: "测试模式已关闭",
+    setAlso: "也可在 {path} 中设置",
+    setAlsoPath: "设置 > 设备与服务",
+    sumLights: "{count} 盏灯",
+    sumPresentOne: "仅当{name}在家时",
+    sumPresentAny: "仅当{names}在家时",
+    sumPresentAll: "仅当{names}都在家时",
+    sumBlockers: "{names}时不响",
+    sumLightOn: "有灯亮着时不响",
+    sumAlways: "按计划每天",
+    sumPhone: "跟随{name}",
+    sumCalendar: "日历 {name}",
+    sumOff: "关",
+    sumOn: "开",
+    sumStaysOn: "灯一直亮着",
+    sumOffAfter: "{duration}后关灯",
   },
   hi: {
     title: "जागना",
@@ -1839,7 +2316,6 @@ const STRINGS = {
     setTitle: "सेटिंग्स",
     setLights: "लाइटें",
     setLightsNone: "कम से कम एक लाइट चुनें",
-    setLightsLine: "लाइटें: {names}",
     setNoLights: "कोई लाइट नहीं मिली",
     setBuild: "रोशनी कैसे बढ़ती है",
     setGentle: "धीमा",
@@ -1860,7 +2336,6 @@ const STRINGS = {
     setKelvinBegin: "शुरुआत में रंग तापमान",
     setKelvinFinish: "अंत में रंग तापमान",
     setTakes: "कुल {duration}",
-    setAfter: "उसके बाद",
     setAutoOff: "लाइटें बंद होंगी इतने बाद",
     setAutoOffHelp: "0 पर वे जलती रहती हैं।",
     setEndState: "बंद होने से पहले अंतिम स्थिति",
@@ -1873,8 +2348,6 @@ const STRINGS = {
     setSaved: "सहेज दिया",
     setFailed: "सहेजा नहीं गया: {error}",
     setRunning: "सहेजने से अभी चल रहा अलार्म बंद हो जाएगा।",
-    setMore: "और सेटिंग्स",
-    setMoreHelp: "उपस्थिति, शर्तें, कैलेंडर, फ़ोन का अलार्म और सूचनाएँ",
     setLoading: "सेटिंग्स पढ़ी जा रही हैं",
     setLoadFailed: "सेटिंग्स पढ़ी नहीं जा सकीं।",
     setRange: "{min} से {max} तक",
@@ -1882,6 +2355,63 @@ const STRINGS = {
     edWake: "अलार्म",
     edWakeNote: "ये सेटिंग्स सिर्फ़ इस कार्ड की नहीं, अलार्म की ही हैं, और तुरंत सहेजी जाती हैं।",
     edWakePick: "पहले ऊपर अलार्म चुनें।",
+    setGroupBuild: "लाइटें और रोशनी का बढ़ना",
+    setGroupWhen: "कब नहीं बजेगा",
+    setGroupSources: "फ़ोन और कैलेंडर",
+    setGroupAfter: "जगाने के बाद",
+    setGroupSnooze: "स्नूज़",
+    setGroupNotify: "फ़ोन पर सूचना",
+    setTiming: "कब शुरू हो",
+    setTimingStart: "जागने के समय पर",
+    setTimingFinish: "जागने के समय तक पूरा",
+    setTimingHelp: "समय तक पूरा वाला विकल्प पहले शुरू होता है, ताकि उस समय रोशनी सबसे तेज़ हो।",
+    setTransition: "हर चरण का बदलाव",
+    setStopOnOff: "लाइट बंद होने पर रोकें",
+    setStopOnOffHelp: "चलते समय कोई लाइट बंद करें तो अलार्म रुक जाता है।",
+    setSunrise: "सूर्योदय के रंग",
+    setSunriseHelp: "रंगीन लाइटें गहरे लाल से शुरू होकर नारंगी से गर्म सफ़ेद तक जाती हैं।",
+    setSelf: "लाइटें खुद चलाएँ",
+    setSelfHelp: "अलार्म लाइटों को आदेश नहीं भेजता, सिर्फ़ अपने इवेंट, आपके अपने ऑटोमेशन के लिए।",
+    setPresence: "सिर्फ़ मौजूदगी पर",
+    setPresenceHelp: "कोई व्यक्ति, ट्रैकर, ज़ोन या बेड सेंसर जैसा सेंसर। खाली: हमेशा।",
+    setPresenceMode: "किसे होना चाहिए",
+    setPresenceAny: "कोई भी",
+    setPresenceAll: "सभी",
+    setBlockers: "तब नहीं जब",
+    setBlockersHelp: "जब तक इनमें से कोई चालू या घर पर हो, अलार्म नहीं बजता, जैसे छुट्टी का स्विच।",
+    setLightOn: "कोई लाइट पहले से जली हो तो नहीं",
+    setLightOnHelp: "तब आप पहले से जागे हैं।",
+    setPhone: "फ़ोन के अलार्म के साथ चलें",
+    setPhoneHelp: "Home Assistant ऐप का अगला अलार्म सेंसर। उस दिन रोशनी आपके फ़ोन के साथ चलती है।",
+    setCalendar: "अपॉइंटमेंट वाले दिन छोड़ें",
+    setCalendarHelp: "छुट्टियों या शिफ़्टों वाला कैलेंडर।",
+    setKeyword: "अपॉइंटमेंट में शब्द",
+    setKeywordHelp: "सिर्फ़ इस शब्द वाले अपॉइंटमेंट गिने जाते हैं। खाली: पूरे दिन का हर अपॉइंटमेंट।",
+    setNone: "कोई नहीं",
+    setAfterSnooze: "उसके बाद",
+    setSnoozeRamp: "फिर से धीरे बढ़ें",
+    setSnoozeRestore: "तुरंत वापस",
+    setNotifyHelp: "रोशनी बढ़ते समय स्नूज़ और बंद करें वाली सूचना।",
+    setNoPhones: "Home Assistant ऐप वाला कोई फ़ोन नहीं मिला",
+    setTestSwitch: "लाइटें बंद रहें",
+    setTestHelp: "बाकी सब चलता है: समय, कार्ड और इवेंट। पहले समय जाँचने के लिए अच्छा।",
+    setTestOn: "परीक्षण मोड चालू है",
+    setTestOff: "परीक्षण मोड बंद है",
+    setAlso: "यह {path} में भी है",
+    setAlsoPath: "सेटिंग्स > डिवाइस और सेवाएँ",
+    sumLights: "{count} लाइटें",
+    sumPresentOne: "सिर्फ़ जब {name} घर पर हो",
+    sumPresentAny: "सिर्फ़ जब {names} घर पर हो",
+    sumPresentAll: "सिर्फ़ जब {names} सब घर पर हों",
+    sumBlockers: "{names} होने पर नहीं",
+    sumLightOn: "कोई लाइट जली हो तो नहीं",
+    sumAlways: "शेड्यूल के हर दिन",
+    sumPhone: "{name} के साथ",
+    sumCalendar: "कैलेंडर {name}",
+    sumOff: "बंद",
+    sumOn: "चालू",
+    sumStaysOn: "लाइटें जलती रहती हैं",
+    sumOffAfter: "{duration} बाद बंद",
   },
   ar: {
     title: "الاستيقاظ",
@@ -2024,7 +2554,6 @@ const STRINGS = {
     setTitle: "الإعدادات",
     setLights: "الأضواء",
     setLightsNone: "اختر ضوءًا واحدًا على الأقل",
-    setLightsLine: "الأضواء: {names}",
     setNoLights: "لم يُعثر على أضواء",
     setBuild: "كيف يزداد الضوء",
     setGentle: "هادئ",
@@ -2045,7 +2574,6 @@ const STRINGS = {
     setKelvinBegin: "حرارة اللون في البداية",
     setKelvinFinish: "حرارة اللون في النهاية",
     setTakes: "يستغرق {duration}",
-    setAfter: "بعد ذلك",
     setAutoOff: "إطفاء الأضواء بعد",
     setAutoOffHelp: "عند 0 تبقى مضاءة.",
     setEndState: "الحالة الأخيرة قبل الإطفاء",
@@ -2058,8 +2586,6 @@ const STRINGS = {
     setSaved: "تم الحفظ",
     setFailed: "لم يُحفظ: {error}",
     setRunning: "الحفظ يوقف المنبّه الذي يعمل الآن.",
-    setMore: "إعدادات أخرى",
-    setMoreHelp: "الحضور والشروط والتقويم ومنبّه الهاتف والإشعارات",
     setLoading: "جارٍ قراءة الإعدادات",
     setLoadFailed: "تعذرت قراءة الإعدادات.",
     setRange: "من {min} إلى {max}",
@@ -2067,6 +2593,63 @@ const STRINGS = {
     edWake: "المنبّه",
     edWakeNote: "هذه الإعدادات للمنبّه نفسه، وليست لهذه البطاقة فقط، وتُحفظ فورًا.",
     edWakePick: "اختر المنبّه في الأعلى أولًا.",
+    setGroupBuild: "الأضواء والتدرج",
+    setGroupWhen: "متى لا يعمل",
+    setGroupSources: "الهاتف والتقويم",
+    setGroupAfter: "بعد الإيقاظ",
+    setGroupSnooze: "الغفوة",
+    setGroupNotify: "إشعار على الهاتف",
+    setTiming: "متى يبدأ",
+    setTimingStart: "عند وقت الاستيقاظ",
+    setTimingFinish: "يكتمل عند وقت الاستيقاظ",
+    setTimingHelp: "يكتمل عند الوقت يبدأ أبكر، ليكون الضوء في أقوى حالاته حينها.",
+    setTransition: "الانتقال لكل خطوة",
+    setStopOnOff: "الإيقاف عند إطفاء ضوء",
+    setStopOnOffHelp: "أطفئ ضوءًا أثناء العمل فينتهي المنبّه.",
+    setSunrise: "ألوان الشروق",
+    setSunriseHelp: "تبدأ الأضواء الملونة بالأحمر الداكن ثم البرتقالي حتى الأبيض الدافئ.",
+    setSelf: "أتحكم بالأضواء بنفسي",
+    setSelfHelp: "لا يرسل المنبّه أوامر للأضواء، بل أحداثه فقط، لأتمتة خاصة بك.",
+    setPresence: "فقط عند الحضور",
+    setPresenceHelp: "شخص أو متتبع أو منطقة أو مستشعر مثل مستشعر السرير. فارغ: دائمًا.",
+    setPresenceMode: "من يجب أن يكون موجودًا",
+    setPresenceAny: "أي أحد",
+    setPresenceAll: "الجميع",
+    setBlockers: "ليس عندما",
+    setBlockersHelp: "ما دام أحدها مشغّلًا أو في المنزل لا يعمل، مثل مفتاح يوم عطلة.",
+    setLightOn: "ليس إذا كان ضوء مضاءً بالفعل",
+    setLightOnHelp: "فأنت مستيقظ بالفعل.",
+    setPhone: "اتباع منبّه الهاتف",
+    setPhoneHelp: "مستشعر المنبّه التالي في تطبيق Home Assistant. في ذلك اليوم يتبع الضوء هاتفك.",
+    setCalendar: "تخطي الأيام التي فيها موعد",
+    setCalendarHelp: "تقويم بأيام العطل أو المناوبات.",
+    setKeyword: "كلمة في الموعد",
+    setKeywordHelp: "تُحتسب المواعيد التي فيها هذه الكلمة فقط. فارغ: كل موعد ليوم كامل.",
+    setNone: "لا شيء",
+    setAfterSnooze: "بعد ذلك",
+    setSnoozeRamp: "التدرج من جديد",
+    setSnoozeRestore: "العودة فورًا",
+    setNotifyHelp: "أثناء إضاءة الضوء، إشعار فيه غفوة وإيقاف.",
+    setNoPhones: "لم يُعثر على هواتف عليها تطبيق Home Assistant",
+    setTestSwitch: "تبقى الأضواء مطفأة",
+    setTestHelp: "يعمل الباقي كالمعتاد: الأوقات والبطاقة والأحداث. مفيد للتحقق من الأوقات أولًا.",
+    setTestOn: "وضع التجربة يعمل",
+    setTestOff: "وضع التجربة متوقف",
+    setAlso: "هذا موجود أيضًا في {path}",
+    setAlsoPath: "الإعدادات > الأجهزة والخدمات",
+    sumLights: "{count} أضواء",
+    sumPresentOne: "فقط عندما يكون {name} في المنزل",
+    sumPresentAny: "فقط عندما يكون {names} في المنزل",
+    sumPresentAll: "فقط عندما يكون {names} جميعًا في المنزل",
+    sumBlockers: "ليس عند {names}",
+    sumLightOn: "ليس إذا كان ضوء مضاءً",
+    sumAlways: "كل يوم في الجدول",
+    sumPhone: "يتبع {name}",
+    sumCalendar: "التقويم {name}",
+    sumOff: "متوقف",
+    sumOn: "يعمل",
+    sumStaysOn: "تبقى الأضواء مضاءة",
+    sumOffAfter: "تنطفئ بعد {duration}",
   },
 };
 
@@ -2203,16 +2786,28 @@ export function maxOffset(count) {
 
 // ---------------------------------------------------------------- the settings of the alarm
 
-// The lights and how they build up, as get_settings gives them and configure takes them. They
-// live in the integration, so every card shows the same; these are its defaults.
+// Every setting of the alarm, as get_settings gives them and configure takes them: the same as
+// under Configure. They live in the integration, so every card shows the same; these are its
+// defaults.
 export const DEFAULT_SETTINGS = Object.freeze({
   lights: Object.freeze([]), ramp_mode: "steps", steps: DEFAULT_RAMP.steps, step_minutes: 2,
   curve_start_brightness: 5, curve_start_kelvin: 2200, curve_end_brightness: 70, curve_end_kelvin: 3000,
   curve_duration: 8, curve_interval: 30, ramp_timing: "start_at_wake_time", transition: 10, auto_off: 40,
   end_state: true, end_kelvin: 2200, end_brightness: 40, stop_on_light_off: true, sunrise_color: false, snooze: 9,
-  after_snooze: "ramp_again",
+  after_snooze: "ramp_again", control_lights: true, presence: Object.freeze([]), presence_mode: "any",
+  blockers: Object.freeze([]), skip_if_light_on: false, phone_alarm: null, calendar: null, calendar_keyword: "",
+  notify_services: Object.freeze([]), dry_run: false,
 });
 export const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
+
+// What each entity of the settings may be, the same filters as the pickers under Configure.
+export const ENTITY_FILTERS = Object.freeze({
+  lights: Object.freeze({ domain: ["light"] }),
+  presence: Object.freeze({ domain: ["person", "device_tracker", "zone", "binary_sensor"] }),
+  blockers: Object.freeze({ domain: ["binary_sensor", "input_boolean", "switch", "person", "device_tracker", "group"] }),
+  phone_alarm: Object.freeze({ domain: ["sensor"], device_class: "timestamp" }),
+  calendar: Object.freeze({ domain: ["calendar"] }),
+});
 
 // The limits the integration checks, the same as under Configure; `count` is the card's own.
 export const LIMITS = Object.freeze({
@@ -2245,8 +2840,10 @@ export function readSettings(response) {
     .map((step) => ({ brightness: within(step?.brightness, LIMITS.brightness), kelvin: within(step?.kelvin, LIMITS.kelvin) }))
     .filter((step) => step.brightness !== null && step.kelvin !== null)
     .map((step) => ({ brightness: Math.round(step.brightness), kelvin: Math.round(step.kelvin) }));
+  const ids = (key) => [...new Set((Array.isArray(given[key]) ? given[key] : []).filter((id) => typeof id === "string" && id))];
+  const one = (key) => (typeof given[key] === "string" && given[key] ? given[key] : null);
   return {
-    lights: [...new Set((Array.isArray(given.lights) ? given.lights : []).filter((id) => typeof id === "string" && id))],
+    lights: ids("lights"),
     ramp_mode: given.ramp_mode === "curve" ? "curve" : "steps",
     steps: steps.length ? steps : DEFAULT_SETTINGS.steps.map((step) => ({ ...step })),
     step_minutes: number("step_minutes", LIMITS.step_minutes),
@@ -2266,7 +2863,72 @@ export function readSettings(response) {
     sunrise_color: flag("sunrise_color"),
     snooze: number("snooze", LIMITS.snooze),
     after_snooze: given.after_snooze === "restore" ? given.after_snooze : DEFAULT_SETTINGS.after_snooze,
+    control_lights: flag("control_lights"),
+    presence: ids("presence"),
+    presence_mode: given.presence_mode === "all" ? "all" : "any",
+    blockers: ids("blockers"),
+    skip_if_light_on: flag("skip_if_light_on"),
+    phone_alarm: one("phone_alarm"),
+    calendar: one("calendar"),
+    calendar_keyword: typeof given.calendar_keyword === "string" ? given.calendar_keyword.trim() : "",
+    notify_services: ids("notify_services"),
+    dry_run: flag("dry_run"),
   };
+}
+
+/** Whether an entity is one a field of the settings takes: its domain, and its device class if it asks one. */
+export function entityFits(hass, entityId, filter) {
+  if (typeof entityId !== "string" || !filter) return false;
+  if (!filter.domain.includes(entityId.split(".")[0])) return false;
+  return !filter.device_class || hass?.states?.[entityId]?.attributes?.device_class === filter.device_class;
+}
+
+/** The entities of the wake-up lights themselves: their next sensor is no phone, their switch no reason to stay in bed. */
+export function ownEntities(hass) {
+  return Object.values(hass?.entities ?? {}).filter((entry) => entry?.platform === DOMAIN).map((entry) => entry.entity_id);
+}
+
+/** The entities to choose from for a field, by name, with what is chosen already. */
+export function entityChoices(hass, key, chosen = []) {
+  const filter = ENTITY_FILTERS[key];
+  const own = new Set(ownEntities(hass));
+  const ids = new Set([...Object.keys(hass?.states ?? {}).filter((id) => !own.has(id) && entityFits(hass, id, filter)), ...chosen]);
+  const language = localeSettings(hass).language;
+  return [...ids].map((id) => ({ id, name: entityName(hass, id) }))
+    .sort((a, b) => a.name.localeCompare(b.name, language) || a.id.localeCompare(b.id));
+}
+
+/** A name as Home Assistant makes a part of an id of it: "iPhone van Owen" is iphone_van_owen. */
+export function slugOf(text) {
+  return String(text ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+/** The name of the device an entity belongs to, else the entity's own name. */
+export function deviceNameOf(hass, entityId) {
+  const device = hass?.devices?.[hass?.entities?.[entityId]?.device_id];
+  const name = device?.name_by_user || device?.name;
+  return typeof name === "string" && name.trim() ? name.trim() : entityName(hass, entityId);
+}
+
+/**
+ * The phones a notification can go to: the notify services of the Home Assistant app, and
+ * those chosen already, each as { service, name } with the name of its phone. The app names
+ * its service after the phone, so notify.mobile_app_iphone_van_owen is "iPhone van Owen".
+ */
+export function notifyChoices(hass, chosen = []) {
+  const found = Object.keys(hass?.services?.notify ?? {}).filter((name) => name.startsWith("mobile_app_"))
+    .map((name) => `notify.${name}`);
+  const devices = Object.values(hass?.devices ?? {});
+  const language = localeSettings(hass).language;
+  return [...new Set([...found, ...chosen])].map((service) => {
+    const own = service.replace(/^notify\./, "");
+    const part = own.replace(/^mobile_app_/, "");
+    const device = devices.find((item) => [item?.name, item?.name_by_user].some((name) => typeof name === "string" && slugOf(name) === part));
+    const words = part.replace(/_/g, " ").trim();
+    const name = device ? (device.name_by_user || device.name) : words ? words[0].toUpperCase() + words.slice(1) : own;
+    return { service, name };
+  }).sort((a, b) => a.name.localeCompare(b.name, language) || a.service.localeCompare(b.service));
 }
 
 function sameSteps(a, b) {
@@ -2350,6 +3012,44 @@ export function applySetting(settings, name, value) {
       { brightness: custom.bTo, kelvin: custom.kTo }) };
   }
   return { ...settings, [name]: value };
+}
+
+// The groups of the settings, in the order of Configure, and the title of each.
+export const GROUPS = ["build", "when", "sources", "after", "snooze", "notify", "test"];
+export const GROUP_TITLES = Object.freeze({ build: "setGroupBuild", when: "setGroupWhen", sources: "setGroupSources",
+  after: "setGroupAfter", snooze: "setGroupSnooze", notify: "setGroupNotify", test: "dryRun" });
+
+/**
+ * One short line per group, for its head while it is folded and for whoever may only read
+ * them: "Only when Owen is home", "Off", "iPhone van Owen". `t` gives the words.
+ */
+export function settingsSummary(settings, hass, t) {
+  const { language } = localeSettings(hass);
+  const names = (ids) => ids.map((id) => entityName(hass, id));
+  const either = (list) => listFormat(language, "disjunction").format(list);
+  const both = (list) => formatList(list, language);
+  const join = (parts) => parts.filter(Boolean).join(" · ");
+  const minutes = (value) => unitFormat(language, "minute", "short").format(value);
+  const presets = { gentle: "setGentle", standard: "setStandard", quick: "setQuick", custom: "setCustom" };
+  const { lights, presence, blockers } = settings;
+  const present = presence.length === 1 ? t("sumPresentOne", { name: names(presence)[0] })
+    : presence.length > 1 && settings.presence_mode === "all" ? t("sumPresentAll", { names: both(names(presence)) })
+      : presence.length > 1 ? t("sumPresentAny", { names: either(names(presence)) }) : null;
+  const phones = notifyChoices(hass, settings.notify_services)
+    .filter((item) => settings.notify_services.includes(item.service)).map((item) => item.name);
+  return {
+    build: join([lights.length > 2 ? t("sumLights", { count: lights.length }) : both(names(lights)),
+      t(presets[presetOf(settings)]), minutes(rampOf(settings).minutes)]),
+    when: join([present, blockers.length ? t("sumBlockers", { names: either(names(blockers)) }) : null,
+      settings.skip_if_light_on ? t("sumLightOn") : null]) || t("sumAlways"),
+    sources: join([settings.phone_alarm ? t("sumPhone", { name: deviceNameOf(hass, settings.phone_alarm) }) : null,
+      settings.calendar ? t("sumCalendar", { name: entityName(hass, settings.calendar) }) : null]) || t("sumOff"),
+    after: join([settings.auto_off > 0 ? t("sumOffAfter", { duration: minutes(settings.auto_off) }) : t("sumStaysOn"),
+      settings.end_state ? `${settings.end_kelvin} K, ${unitFormat(language, "percent").format(settings.end_brightness)}` : null]),
+    snooze: join([minutes(settings.snooze), t(settings.after_snooze === "restore" ? "setSnoozeRestore" : "setSnoozeRamp")]),
+    notify: phones.length ? both(phones) : t("sumOff"),
+    test: t(settings.dry_run ? "sumOn" : "sumOff"),
+  };
 }
 
 /** What differs between two sets of settings: what configure gets, so nothing else is touched. */
@@ -3035,6 +3735,10 @@ const TOKENS = `
     --_hairline: var(--divider-color, rgba(127, 127, 127, 0.25));
     --_raised: color-mix(in srgb, var(--_ink) 6%, transparent);
     --_accent: var(--primary-color, #03a9f4);
+    /* Text on the accent, as Home Assistant puts it on its buttons, and text in the accent: a
+       little of the text color in it, so a light or a dark primary color still reads. */
+    --_on-accent: var(--text-primary-color, #fff);
+    --_accent-ink: color-mix(in srgb, var(--_accent) 78%, var(--_ink));
     --_surface: var(--ha-card-background, var(--card-background-color, #fff));
   }
   :host([dark]) {
@@ -3068,39 +3772,52 @@ const TOKENS = `
 // card's own; in the editor they sit under the card's options.
 const SETTINGS_STYLE = `
   .sets { display: grid; gap: 10px; container-type: inline-size; color: var(--_ink); }
-  .sets .p-sec { border-radius: 12px; padding: 12px; background: var(--_surface); box-shadow: inset 0 0 0 1px var(--_hairline); }
-  .sets .p-k { font-size: 0.93em; font-weight: 600; }
+  .sets [hidden] { display: none !important; }
+  .sets .grps { display: grid; gap: 8px; }
+  .sets .grp { border-radius: 12px; background: var(--_surface); box-shadow: inset 0 0 0 1px var(--_hairline); }
+  .sets .g-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; margin: 0;
+    border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: start; box-sizing: border-box; }
+  @media (hover: hover) { .sets .g-head:hover { background: color-mix(in srgb, var(--_ink) 4%, transparent); } }
+  .sets .g-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sets .g-t { font-weight: 600; font-size: 0.96em; line-height: 1.3; }
+  .sets .g-s { color: var(--_muted); font-size: 0.86em; line-height: 1.35; overflow-wrap: anywhere; }
+  .sets .g-c { flex: none; color: var(--_muted); transition: transform 140ms ease; }
+  .sets .g-head[aria-expanded="true"] .g-c { transform: rotate(180deg); }
+  .sets .g-body { display: grid; gap: 14px; padding: 2px 12px 14px; }
+  .sets .opt { display: grid; gap: 6px; min-width: 0; }
+  .sets .opt + .opt, .sets .line2 + .opt, .sets .opt + .line2 { padding-top: 12px; border-top: 1px solid var(--_hairline); }
+  .sets .opt + .line2.tied { padding-top: 0; border-top: 0; }
   .sets .sub { display: grid; gap: 10px; }
-  .sets .chips { display: flex; flex-wrap: wrap; }
+  .sets .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .sets .pick { min-height: 44px; min-width: 3.4em; padding: 4px 14px; border: 0; border-radius: 999px; cursor: pointer;
     font-weight: 600; font-size: 0.96em; line-height: 1.2; font-variant-numeric: tabular-nums;
     background: color-mix(in srgb, var(--_ink) 9%, transparent); }
   .sets .pick[aria-pressed="true"] { color: var(--_warm); background: color-mix(in srgb, var(--_warm) 20%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warm) 50%, transparent); }
-  .sets .pick.primary { background: var(--_accent); color: var(--text-primary-color, #fff); }
+  .sets .pick.primary { background: var(--_accent); color: var(--_on-accent); }
   .sets .pick .pt { font-weight: 500; opacity: 0.75; margin-inline-start: 0.35em; }
-  .sets .field.stack { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-  .sets [hidden] { display: none !important; }
-  .sets .p-sec { display: grid; gap: 10px; }
-  .sets .p-k { margin-bottom: 0; }
-  .sets .p-k2 { font-size: 0.86em; font-weight: 600; color: var(--_muted); margin-bottom: -4px; }
-  .sets .chips { gap: 8px; }
+  .sets .p-k2 { font-size: 0.86em; font-weight: 600; color: var(--_muted); }
   .sets .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   @container (min-width: 36em) { .sets .ways { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .sets .ways .pick { padding-inline: 10px; }
   .sets .pick.mode { flex: 0 1 auto; }
-  .sets .help { margin: -4px 0 0; font-size: 0.86em; color: var(--_muted); }
+  .sets .help { margin: 0; font-size: 0.86em; line-height: 1.4; color: var(--_muted); }
   .sets .line2 { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
-  .sets .field.stack { flex: 1 1 7.5em; color: var(--_muted); font-size: 0.86em; gap: 4px; }
+  .sets .field.stack { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 7.5em; min-width: 0;
+    color: var(--_muted); font-size: 0.86em; gap: 4px; }
   .sets .num { display: flex; align-items: center; gap: 6px; color: var(--_ink); font-size: calc(1em / 0.86); }
   .sets .num .u { color: var(--_muted); font-size: 0.93em; }
-  .sets input[type="number"] { font-size: max(16px, 1.07em); font-variant-numeric: tabular-nums; min-height: 44px; width: 100%;
-    max-width: 6.5em; min-width: 0; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; color: var(--_ink);
-    background: var(--_surface); border: 1px solid color-mix(in srgb, var(--_ink) 38%, transparent); }
+  .sets input[type="number"], .sets input[type="text"], .sets select { font-size: max(16px, 1.07em); min-height: 44px; width: 100%;
+    min-width: 0; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; color: var(--_ink); background: var(--_surface);
+    border: 1px solid color-mix(in srgb, var(--_ink) 38%, transparent); font-family: inherit; }
+  .sets input[type="number"] { max-width: 6.5em; font-variant-numeric: tabular-nums; }
+  .sets input[type="text"] { max-width: 20em; font-size: max(16px, calc(1.07em / 0.86)); }
+  .sets select:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
   .sets input[aria-invalid="true"] { border-color: var(--_warn); box-shadow: 0 0 0 1px var(--_warn); }
-  .sets .ferr { color: var(--_warn); font-weight: 600; font-size: 0.93em; }
+  .sets .ferr { color: var(--_warn); font-weight: 600; font-size: 0.93em; margin: 0; }
   .sets .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-  .sets .row2 > span { min-width: 0; }
+  .sets .row2 > span { min-width: 0; font-size: 0.96em; }
+  .sets .opt > .row2 + .help { margin-top: -6px; }
   .sets .pv { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--_raised); }
   .sets .pv-h { font-weight: 700; font-variant-numeric: tabular-nums; }
   .sets .pv-bar { height: 12px; border-radius: 6px; direction: ltr;
@@ -3111,6 +3828,8 @@ const SETTINGS_STYLE = `
   .sets .lamp { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border-radius: 8px; cursor: pointer;
     font-size: 0.96em; overflow-wrap: anywhere; }
   .sets .lamp input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--_accent); }
+  .sets .phone { display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
+  .sets .phone small { color: var(--_muted); font-size: 0.82em; }
   .sets ha-selector { display: block; }
   .sets .sfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .sets .sfoot .pick { flex: 0 0 auto; min-width: 7em; }
@@ -3118,13 +3837,17 @@ const SETTINGS_STYLE = `
   .sets .sstat.ok { color: var(--success-color, #2e7d32); }
   .sets .sstat.bad { color: var(--_warn); }
   .sets .srun { margin: 0; font-size: 0.86em; color: var(--_warn); font-weight: 600; }
-  .sets .more { display: grid; gap: 2px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; border-radius: 12px;
-    text-decoration: none; color: var(--_ink); box-shadow: inset 0 0 0 1px var(--_hairline); }
-  .sets .more b { color: var(--_accent); font-weight: 600; }
-  .sets .more span { color: var(--_muted); font-size: 0.86em; }
-  .sets .more:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
-  @media (hover: hover) { .sets .more:hover { background: color-mix(in srgb, var(--_ink) 4%, transparent); } }
+  .sets .also { margin: 0; font-size: 0.86em; color: var(--_muted); line-height: 1.6; }
+  .sets .also a { color: var(--_accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+    padding: 12px 0; overflow-wrap: anywhere; }
+  .sets .also a:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; border-radius: 4px; }
   .sets .quiet-line { margin: 0; color: var(--_muted); font-size: 0.93em; }
+  .sets .ro { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 14px; margin: 0;
+    font-size: 0.93em; }
+  .sets .ro dt { font-weight: 600; }
+  .sets .ro dd { margin: 0; color: var(--_muted); overflow-wrap: anywhere; }
+  @container (max-width: 22em) { .sets .ro { grid-template-columns: minmax(0, 1fr); gap: 0; } .sets .ro dd { margin-bottom: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .sets .g-c { transition: none; } }
 `;
 
 const STYLE = `${TOKENS}
@@ -3178,7 +3901,7 @@ const STYLE = `${TOKENS}
   .btn { min-height: 52px; padding: 8px 14px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 600;
     font-size: 1em; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 2px; background: color-mix(in srgb, var(--_ink) 9%, transparent); }
-  .btn.primary { background: var(--_accent); color: var(--text-primary-color, #fff); }
+  .btn.primary { background: var(--_accent); color: var(--_on-accent); }
   .btn .l2 { font-size: 0.8em; font-weight: 500; opacity: 0.9; }
   .hint { margin: 10px 2px 0; font-size: 0.86em; color: var(--_muted); }
 
@@ -3284,8 +4007,8 @@ const STYLE = `${TOKENS}
     background: color-mix(in srgb, var(--_ink) 9%, transparent); }
   .pick[aria-pressed="true"] { color: var(--_warm); background: color-mix(in srgb, var(--_warm) 20%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warm) 50%, transparent); }
-  .pick.primary { background: var(--_accent); color: var(--text-primary-color, #fff); }
-  .pick.quiet { background: none; color: var(--_accent); padding: 4px 10px; }
+  .pick.primary { background: var(--_accent); color: var(--_on-accent); }
+  .pick.quiet { background: none; color: var(--_accent-ink); padding: 4px 10px; }
   .pick .pt { font-weight: 500; opacity: 0.75; margin-inline-start: 0.35em; }
   .pick.armed, .link.armed, .btn.armed, .act.armed { color: var(--_warn); background: color-mix(in srgb, var(--_warn) 14%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_warn) 55%, transparent); }
@@ -3306,7 +4029,7 @@ const STYLE = `${TOKENS}
   .foot { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 10px 0 -8px; padding-top: 4px;
     border-top: 1px solid var(--_hairline); }
   .link { min-height: 44px; padding: 4px 10px; border: 0; background: none; border-radius: 10px; cursor: pointer;
-    color: var(--_accent); font-weight: 600; font-size: 0.93em; line-height: 1.2; }
+    color: var(--_accent-ink); font-weight: 600; font-size: 0.93em; line-height: 1.2; }
   .foot .link:first-child:not(.armed) { margin-inline-start: -10px; }
 
   .empty { padding: 20px 4px; text-align: center; }
@@ -3356,7 +4079,7 @@ const STYLE = `${TOKENS}
   .quick::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: 999px;
     background: color-mix(in srgb, var(--_ink) 8%, transparent); }
   .quick > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .quick.accent { color: var(--_accent); }
+  .quick.accent { color: var(--_accent-ink); }
   .quick.accent::before { background: color-mix(in srgb, var(--_accent) 13%, transparent); }
   .quick.armed { color: var(--_warn); }
   .quick.armed::before { background: color-mix(in srgb, var(--_warn) 14%, transparent);
@@ -3396,7 +4119,7 @@ const STYLE = `${TOKENS}
   .acts.one { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
   .act { min-height: 44px; padding: 4px 12px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 600;
     line-height: 1.2; overflow-wrap: anywhere; background: color-mix(in srgb, var(--_ink) 8%, transparent); }
-  .act.primary { background: var(--_accent); color: var(--text-primary-color, #fff); font-size: 1.07em; }
+  .act.primary { background: var(--_accent); color: var(--_on-accent); font-size: 1.07em; }
   .body { position: relative; z-index: 1; margin: 0; min-height: 52px; padding: 0 12px 12px; padding-inline-start: 56px;
     font-size: 0.93em; line-height: 1.4; }
 
@@ -3418,10 +4141,9 @@ const STYLE = `${TOKENS}
     .days { grid-template-columns: repeat(auto-fill, minmax(2.7em, 1fr)); row-gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { .sum { transition: none; } }
-  .note.lamps { margin: 10px 2px 0; }
 ${SETTINGS_STYLE}`;
 
-// Where the rest of the settings are: presence, conditions, calendar, phone and notifications.
+// The page of the integration, where the same settings are under Configure.
 export const INTEGRATION_PATH = `/config/integrations/integration/${DOMAIN}`;
 
 // The number fields of the settings: their limits, the step they go by, and their unit.
@@ -3433,30 +4155,89 @@ const NUMBER_FIELDS = {
   bTo: { limits: LIMITS.brightness, step: 1, unit: "%", label: "setFinish", spoken: "setBrightnessFinish" },
   kFrom: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setBegin", spoken: "setKelvinBegin" },
   kTo: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setFinish", spoken: "setKelvinFinish" },
+  transition: { limits: LIMITS.transition, step: 1, unit: "s", label: "setTransition" },
   auto_off: { limits: LIMITS.auto_off, step: 1, unit: "min", label: "setAutoOff" },
   end_kelvin: { limits: LIMITS.kelvin, step: 50, unit: "K", label: "setKelvin", spoken: "setEndKelvin" },
   end_brightness: { limits: LIMITS.brightness, step: 1, unit: "%", label: "setBrightness", spoken: "setEndBrightness" },
   snooze: { limits: LIMITS.snooze, step: 1, unit: "min", label: "setSnooze" },
 };
 
+// The switches. "I drive the lights myself" is control_lights the other way round; test mode
+// is sent as soon as it is switched.
+const SWITCHES = {
+  stop_on_light_off: { label: "setStopOnOff", help: "setStopOnOffHelp" },
+  sunrise_color: { label: "setSunrise", help: "setSunriseHelp" },
+  control_lights: { label: "setSelf", help: "setSelfHelp", inverted: true },
+  skip_if_light_on: { label: "setLightOn", help: "setLightOnHelp" },
+  end_state: { label: "setEndState", help: "setEndHelp" },
+  dry_run: { label: "setTestSwitch", help: "setTestHelp", now: true },
+};
+
+// The choices between two.
+const CHOICES = {
+  ramp_timing: { label: "setTiming", help: "setTimingHelp",
+    options: [["start_at_wake_time", "setTimingStart"], ["finish_at_wake_time", "setTimingFinish"]] },
+  presence_mode: { label: "setPresenceMode", options: [["any", "setPresenceAny"], ["all", "setPresenceAll"]] },
+  after_snooze: { label: "setAfterSnooze", options: [["ramp_again", "setSnoozeRamp"], ["restore", "setSnoozeRestore"]] },
+};
+
+// The entities: Home Assistant's picker with the filters of Configure.
+const ENTITY_FIELDS = {
+  lights: { label: "setLights", multiple: true },
+  presence: { label: "setPresence", help: "setPresenceHelp", multiple: true },
+  blockers: { label: "setBlockers", help: "setBlockersHelp", multiple: true },
+  phone_alarm: { label: "setPhone", help: "setPhoneHelp" },
+  calendar: { label: "setCalendar", help: "setCalendarHelp" },
+};
+
+const CHEVRON = ["M6 9l6 6 6-6"];
+
 /**
- * The lights and the build-up of the alarm, read with get_settings and saved with configure.
- * The same in the window, where Save sends what changed, and in the editor, where each change
- * is sent on its own once it rests (`instant`). The host gives the language, the target and
- * hass, and hears when something it shows may have changed.
+ * Home Assistant's picker is loaded with its forms, which a dashboard may not have opened yet.
+ * The editor of the entities card brings ha-form, and a form with an entity field the picker.
+ * When none of that works the card keeps its own lists.
+ */
+let selectorAsked = false;
+function askForSelector(hass) {
+  if (selectorAsked || typeof customElements === "undefined" || customElements.get("ha-selector")) return;
+  selectorAsked = true;
+  (async () => {
+    if (!customElements.get("ha-form") && typeof window.loadCardHelpers === "function") {
+      const helpers = await window.loadCardHelpers();
+      const card = await helpers?.createCardElement?.({ type: "entities", entities: [] });
+      await card?.constructor?.getConfigElement?.();
+    }
+    if (!customElements.get("ha-selector") && customElements.get("ha-form")) {
+      const form = document.createElement("ha-form");
+      form.hass = hass;
+      form.schema = [{ name: "entity", selector: { entity: {} } }];
+      form.data = {};
+    }
+  })().catch(() => {});
+}
+
+/**
+ * Every setting of the alarm, read with get_settings and saved with configure, in the groups of
+ * Configure: the lights and the build-up first and open, the rest folded with a line that says
+ * what it is set to. The same in the window, where Save sends what changed, and in the editor,
+ * where each change is sent on its own once it rests (`instant`). Test mode is sent as soon as
+ * it is switched. Someone who is no administrator gets the lines of the groups to read. The host
+ * gives the language, the target and hass, and hears when something it shows may have changed.
  */
 class WakeSettings {
-  constructor(host, { instant = false, full = true } = {}) {
+  constructor(host, { instant = false, link = true } = {}) {
     this.host = host;
     this.instant = instant;
-    this.full = full;
+    this.link = link;
     this.data = null;
     this.draft = null;
     this.loading = false;
     this.failed = false;
     this.status = null;
+    this.nowStatus = null;
     this.invalid = new Set();
     this.custom = false;
+    this.opened = new Set(["build"]);
     this._key = null;
     this._sending = false;
     this._again = false;
@@ -3469,6 +4250,10 @@ class WakeSettings {
 
   get hass() {
     return this.host.hass();
+  }
+
+  get readOnly() {
+    return this.host.admin?.() === false;
   }
 
   /** Reads the settings again, unless nothing changed since or the user is in the middle of a change. */
@@ -3517,16 +4302,18 @@ class WakeSettings {
     return Boolean(this.data && this.draft) && Object.keys(settingsChanges(this.data, this.draft)).length > 0;
   }
 
-  /** Back to what is saved, as when the window closes. */
+  /** Back to what is saved, as when the window closes, with only the first group open. */
   reset() {
     if (this.data) this.draft = { ...this.data };
     this.invalid.clear();
     this.status = null;
+    this.nowStatus = null;
+    this.opened = new Set(["build"]);
     this.custom = this.data ? presetOf(this.data) === "custom" : false;
     this.render();
   }
 
-  // ---------------------------------------------------------------- the form
+  // ---------------------------------------------------------------- the parts of the form
 
   _number(name) {
     const field = NUMBER_FIELDS[name];
@@ -3548,15 +4335,176 @@ class WakeSettings {
     return button;
   }
 
+  /** A switch with its name and a line under it. */
+  _switch(key) {
+    const spec = SWITCHES[key];
+    const label = el("span", { id: `set-l-${key}` });
+    const button = el("button", { type: "button", class: "sw", role: "switch", "data-focus": `set:${key}`,
+      "aria-labelledby": `set-l-${key}`, "aria-describedby": `set-h-${key}` }, el("i"));
+    const help = el("p", { class: "help", id: `set-h-${key}` });
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-disabled") === "true" || !this.draft) return;
+      this.draft = { ...this.draft, [key]: !this.draft[key] };
+      if (spec.now) this._save([key]);
+      else this._changed();
+    });
+    const node = el("div", { class: "opt" }, el("div", { class: "row2" }, label, button), help);
+    return { key, spec, node, label, button, help };
+  }
+
+  /** Two options to choose between, as a pair of chips. */
+  _choice(key) {
+    const spec = CHOICES[key];
+    const label = el("div", { class: "p-k2", id: `set-l-${key}` });
+    const chips = spec.options.map(([value, words]) => ({ value, words, button: this._chip(`${key}-${value}`, () => {
+      this.draft = { ...this.draft, [key]: value };
+      this._changed();
+    }) }));
+    const help = spec.help ? el("p", { class: "help" }) : null;
+    const node = el("div", { class: "opt" }, label,
+      el("div", { class: "chips", role: "group", "aria-labelledby": `set-l-${key}` }, chips.map((chip) => chip.button)), help);
+    return { key, spec, node, label, chips, help };
+  }
+
+  /** An entity, or a few: Home Assistant's picker when it is there, else a list to tick or choose from. */
+  _entity(key) {
+    const spec = ENTITY_FIELDS[key];
+    const label = el("div", { class: "p-k2", id: `set-l-${key}` });
+    const slot = el("div");
+    const help = spec.help ? el("p", { class: "help" }) : null;
+    const node = el("div", { class: "opt" }, label, slot, help);
+    return { key, spec, node, label, slot, help, picker: null, plain: null };
+  }
+
+  _drawEntity(field, hass) {
+    const { key, spec, slot, label } = field;
+    const value = this.draft[key];
+    const chosen = spec.multiple ? value : value ? [value] : [];
+    const set = (next) => {
+      this.draft = { ...this.draft, [key]: next };
+      this._changed();
+    };
+    if (customElements.get("ha-selector")) {
+      label.hidden = true;
+      if (!field.picker) {
+        field.picker = document.createElement("ha-selector");
+        field.picker.addEventListener("value-changed", (event) => {
+          event.stopPropagation();
+          const given = event.detail?.value;
+          const list = (Array.isArray(given) ? given : given ? [given] : []).filter((id) => typeof id === "string" && id);
+          set(spec.multiple ? [...new Set(list)] : list[0] ?? null);
+        });
+        slot.replaceChildren(field.picker);
+        field.plain = null;
+      }
+      const { domain, device_class: deviceClass } = ENTITY_FILTERS[key];
+      const own = ownEntities(hass).filter((id) => !chosen.includes(id));
+      const selector = { entity: { multiple: Boolean(spec.multiple), ...(own.length ? { exclude_entities: own } : {}),
+        filter: { domain: domain.length === 1 ? domain[0] : [...domain], ...(deviceClass ? { device_class: deviceClass } : {}) } } };
+      // A new object makes the picker draw itself again, so it only gets one when something changed.
+      if (JSON.stringify(selector) !== JSON.stringify(field.picker.selector)) field.picker.selector = selector;
+      field.picker.hass = hass;
+      if (field.picker.label !== this._t(spec.label)) field.picker.label = this._t(spec.label);
+      field.picker.required = key === "lights";
+      const shown = spec.multiple ? [...value] : value ?? undefined;
+      if (JSON.stringify(field.picker.value ?? (spec.multiple ? [] : null)) !== JSON.stringify(shown ?? null)) field.picker.value = shown;
+      return;
+    }
+    askForSelector(hass);
+    if (!this._waiting && typeof customElements.whenDefined === "function") {
+      this._waiting = true;
+      customElements.whenDefined("ha-selector").then(() => this.render());
+    }
+    label.hidden = false;
+    const choices = entityChoices(hass, key, chosen);
+    const drawn = JSON.stringify([choices, value, localeSettings(hass).language]);
+    if (drawn === field.plain) return;
+    field.plain = drawn;
+    const held = this.host.root?.()?.activeElement?.getAttribute?.("data-focus");
+    if (!spec.multiple) {
+      const select = el("select", { "data-focus": `set:${key}`, "aria-labelledby": `set-l-${key}` },
+        el("option", { value: "" }, this._t("setNone")),
+        choices.map(({ id, name }) => el("option", { value: id }, name)));
+      select.value = value ?? "";
+      select.addEventListener("change", () => set(select.value || null));
+      slot.replaceChildren(select);
+      if (held === `set:${key}`) select.focus();
+      return;
+    }
+    if (!choices.length) {
+      slot.replaceChildren(el("p", { class: "quiet-line" }, this._t(key === "lights" ? "setNoLights" : "setNone")));
+      return;
+    }
+    const list = el("div", { class: "lamps", role: "group", "aria-labelledby": `set-l-${key}` }, choices.map(({ id, name }) => {
+      const box = el("input", { type: "checkbox", "data-focus": `${key === "lights" ? "lamp" : key}:${id}` });
+      box.checked = chosen.includes(id);
+      box.addEventListener("change", () => {
+        const now = this.draft[key].filter((item) => item !== id);
+        set(box.checked ? [...now, id] : now);
+      });
+      return el("label", { class: "lamp" }, box, el("span", {}, name));
+    }));
+    slot.replaceChildren(list);
+    if (held) list.querySelector(`[data-focus="${CSS.escape(held)}"]`)?.focus();
+  }
+
+  /** The phones with the Home Assistant app, to tick. */
+  _drawPhones(hass) {
+    const chosen = this.draft.notify_services;
+    const choices = notifyChoices(hass, chosen);
+    const drawn = JSON.stringify([choices, chosen]);
+    if (drawn === this._phonesDrawn) return;
+    this._phonesDrawn = drawn;
+    const held = this.host.root?.()?.activeElement?.getAttribute?.("data-focus");
+    if (!choices.length) {
+      this.phones.replaceChildren(el("p", { class: "quiet-line" }, this._t("setNoPhones")));
+      return;
+    }
+    const list = el("div", { class: "lamps", role: "group", "aria-label": this._t("setGroupNotify") }, choices.map(({ service, name }) => {
+      const box = el("input", { type: "checkbox", "data-focus": `phone:${service}` });
+      box.checked = chosen.includes(service);
+      box.addEventListener("change", () => {
+        const now = this.draft.notify_services.filter((item) => item !== service);
+        this.draft = { ...this.draft, notify_services: box.checked ? [...now, service] : now };
+        this._changed();
+      });
+      return el("label", { class: "lamp" }, box, el("span", { class: "phone" }, el("span", {}, name), el("small", {}, service)));
+    }));
+    this.phones.replaceChildren(list);
+    if (held?.startsWith("phone:")) list.querySelector(`[data-focus="${CSS.escape(held)}"]`)?.focus();
+  }
+
+  /** A group that folds: its head is a button with its title, and the line of what it is set to while folded. */
+  _group(key, ...children) {
+    const title = el("span", { class: "g-t" });
+    const line = el("span", { class: "g-s" });
+    const head = el("button", { type: "button", class: "g-head", id: `set-g-${key}`, "aria-controls": `set-b-${key}`,
+      "data-focus": `group:${key}` }, el("span", { class: "g-txt" }, title, line), el("span", { class: "g-c" }, icon(CHEVRON)));
+    head.addEventListener("click", () => {
+      if (this.opened.has(key)) this.opened.delete(key);
+      else this.opened.add(key);
+      this.render();
+    });
+    const body = el("div", { class: "g-body", id: `set-b-${key}`, role: "region", "aria-labelledby": `set-g-${key}` }, children);
+    const node = el("section", { class: "grp" }, head, body);
+    return { key, node, head, title, line, body };
+  }
+
   _build() {
     this.node = el("div", { class: "sets" });
-    // The lights.
-    this.lightsTitle = el("div", { class: "p-k" });
-    this.picker = el("div");
+    this.message = el("p", { class: "quiet-line" });
+    this.fields = Object.fromEntries(Object.keys(NUMBER_FIELDS).map((name) => [name, this._number(name)]));
+    this.switches = Object.fromEntries(Object.keys(SWITCHES).map((key) => [key, this._switch(key)]));
+    this.choices = Object.fromEntries(Object.keys(CHOICES).map((key) => [key, this._choice(key)]));
+    this.entities = Object.fromEntries(Object.keys(ENTITY_FIELDS).map((key) => [key, this._entity(key)]));
+    const f = this.fields;
+    const sw = this.switches;
+    const ch = this.choices;
+    const en = this.entities;
+
+    // The lights and how they build up.
     this.lightsError = el("p", { class: "ferr", hidden: true });
-    this.lightsSec = el("div", { class: "p-sec" }, this.lightsTitle, this.picker, this.lightsError);
-    // How the light comes on.
-    this.buildTitle = el("div", { class: "p-k" });
+    this.buildTitle = el("div", { class: "p-k2", id: "set-l-build" });
     this.presets = PRESETS.map((name) => ({ name, button: this._chip(`preset-${name}`, () => {
       this.custom = false;
       this.draft = withPreset(this.draft, name);
@@ -3571,8 +4519,6 @@ class WakeSettings {
     this.modeCurve = this._chip("mode-curve", () => { this.draft = { ...this.draft, ramp_mode: "curve" }; this._changed(); });
     this.modeSteps.classList.add("mode");
     this.modeCurve.classList.add("mode");
-    this.fields = Object.fromEntries(Object.keys(NUMBER_FIELDS).map((name) => [name, this._number(name)]));
-    const f = this.fields;
     this.brightnessTitle = el("div", { class: "p-k2", "aria-hidden": "true" });
     this.kelvinTitle = el("div", { class: "p-k2", "aria-hidden": "true" });
     this.customBox = el("div", { class: "sub" },
@@ -3585,90 +4531,57 @@ class WakeSettings {
     this.previewFrom = el("span");
     this.previewTo = el("span");
     this.preview = el("div", { class: "pv" }, this.previewHead, this.previewBar, el("div", { class: "pv-ends" }, this.previewFrom, this.previewTo));
-    this.buildSec = el("div", { class: "p-sec" }, this.buildTitle,
-      el("div", { class: "ways" }, this.presets.map((preset) => preset.button), this.customButton), this.customBox, this.preview);
-    // Afterwards: off, the end state and the snooze.
-    this.afterTitle = el("div", { class: "p-k" });
-    this.autoOffHelp = el("p", { class: "help" });
-    this.endLabel = el("span");
-    this.endSwitch = el("button", { type: "button", class: "sw", role: "switch", "data-focus": "set:end_state" }, el("i"));
-    this.endSwitch.addEventListener("click", () => {
-      this.draft = { ...this.draft, end_state: !this.draft.end_state };
+    const build = el("div", { class: "opt" }, this.buildTitle,
+      el("div", { class: "ways", role: "group", "aria-labelledby": "set-l-build" }, this.presets.map((preset) => preset.button), this.customButton),
+      this.customBox, this.preview);
+    // When it does not go.
+    this.presenceMode = ch.presence_mode.node;
+    // Phone and calendar: the word only counts with a calendar.
+    this.keyword = el("input", { type: "text", "data-focus": "set:calendar_keyword", autocomplete: "off", "aria-describedby": "set-h-keyword" });
+    this.keyword.addEventListener("change", () => {
+      this.draft = { ...this.draft, calendar_keyword: this.keyword.value.trim() };
       this._changed();
     });
-    this.endHelp = el("p", { class: "help" });
-    this.endLine = el("div", { class: "line2" }, f.end_kelvin.node, f.end_brightness.node);
-    this.afterSec = el("div", { class: "p-sec" }, this.afterTitle, el("div", { class: "line2" }, f.auto_off.node), this.autoOffHelp,
-      el("div", { class: "row2" }, this.endLabel, this.endSwitch), this.endHelp, this.endLine, el("div", { class: "line2" }, f.snooze.node));
-    // Save, what it did, and the rest of the settings.
+    this.keywordLabel = el("span");
+    this.keywordHelp = el("p", { class: "help", id: "set-h-keyword" });
+    this.keywordNode = el("div", { class: "opt" }, el("label", { class: "field stack" }, this.keywordLabel, this.keyword), this.keywordHelp);
+    // After waking: when the lights go off, and the end state they get first.
+    this.autoOffHelp = el("p", { class: "help" });
+    this.endLine = el("div", { class: "line2 tied" }, f.end_kelvin.node, f.end_brightness.node);
+    // The phones.
+    this.phones = el("div");
+    this.phonesHelp = el("p", { class: "help" });
+    this.testState = el("p", { class: "sstat", role: "status", "aria-live": "polite" });
+
+    this.groups = {
+      build: this._group("build", en.lights.node, this.lightsError, build, ch.ramp_timing.node,
+        el("div", { class: "line2" }, f.transition.node), sw.stop_on_light_off.node, sw.sunrise_color.node, sw.control_lights.node),
+      when: this._group("when", en.presence.node, this.presenceMode, en.blockers.node, sw.skip_if_light_on.node),
+      sources: this._group("sources", en.phone_alarm.node, en.calendar.node, this.keywordNode),
+      after: this._group("after", el("div", { class: "opt" }, el("div", { class: "line2" }, f.auto_off.node), this.autoOffHelp),
+        sw.end_state.node, this.endLine),
+      snooze: this._group("snooze", el("div", { class: "line2" }, f.snooze.node), ch.after_snooze.node),
+      notify: this._group("notify", this.phonesHelp, this.phones),
+      test: this._group("test", sw.dry_run.node, this.testState),
+    };
+    this.groupList = el("div", { class: "grps" }, GROUPS.map((key) => this.groups[key].node));
+    // To read only: the line of each group.
+    this.readList = el("dl", { class: "ro" });
+    this.readNote = el("p", { class: "quiet-line" });
+    // Save, what it did, and where the same settings are in Home Assistant.
     this.save = this._chip("save", () => this._save());
     this.save.classList.add("primary");
     this.state = el("p", { class: "sstat", role: "status", "aria-live": "polite" });
     this.running = el("p", { class: "srun" });
     this.foot = el("div", { class: "sfoot" }, this.instant ? null : this.save, this.state);
-    this.more = el("a", { class: "more", href: INTEGRATION_PATH }, el("b"), el("span"));
-    this.more.addEventListener("click", (event) => {
+    this.also = el("p", { class: "also" });
+    this.alsoLink = el("a", { href: INTEGRATION_PATH, "data-focus": "set:integration" });
+    this.alsoLink.addEventListener("click", (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       this.host.leave?.(INTEGRATION_PATH);
     });
-    this.message = el("p", { class: "quiet-line" });
-    this.node.append(...[this.message, this.lightsSec, this.buildSec, this.full ? this.afterSec : null, this.running, this.foot,
-      this.full ? this.more : null].filter(Boolean));
-  }
-
-  /** The lights: Home Assistant's own picker when it is there, else a list of every light to tick. */
-  _picker(hass) {
-    const lights = this.draft?.lights ?? [];
-    if (customElements.get("ha-selector")) {
-      if (!this.selector) {
-        this.selector = document.createElement("ha-selector");
-        this.selector.selector = { entity: { multiple: true, filter: { domain: "light" } } };
-        this.selector.addEventListener("value-changed", (event) => {
-          event.stopPropagation();
-          const value = event.detail?.value;
-          this._setLights(Array.isArray(value) ? value : value ? [value] : []);
-        });
-        this.picker.replaceChildren(this.selector);
-        this._fallbackKey = null;
-      }
-      this.selector.hass = hass;
-      this.selector.label = this._t("setLights");
-      this.selector.required = true;
-      if (JSON.stringify(this.selector.value ?? []) !== JSON.stringify(lights)) this.selector.value = [...lights];
-      return;
-    }
-    if (!this._waiting && typeof customElements.whenDefined === "function") {
-      this._waiting = true;
-      customElements.whenDefined("ha-selector").then(() => this.render());
-    }
-    const ids = [...new Set([...Object.keys(hass?.states ?? {}).filter((id) => id.startsWith("light.")), ...lights])]
-      .map((id) => ({ id, name: entityName(hass, id) }))
-      .sort((a, b) => a.name.localeCompare(b.name, localeSettings(hass).language));
-    const key = JSON.stringify([ids, lights, localeSettings(hass).language]);
-    if (key === this._fallbackKey) return;
-    this._fallbackKey = key;
-    const held = this.host.root?.()?.activeElement?.getAttribute?.("data-focus");
-    if (!ids.length) {
-      this.picker.replaceChildren(el("p", { class: "quiet-line" }, this._t("setNoLights")));
-      return;
-    }
-    const list = el("div", { class: "lamps", role: "group", "aria-label": this._t("setLights") }, ids.map(({ id, name }) => {
-      const box = el("input", { type: "checkbox", "data-focus": `lamp:${id}` });
-      box.checked = lights.includes(id);
-      box.addEventListener("change", () => {
-        const now = this.draft.lights.filter((light) => light !== id);
-        this._setLights(box.checked ? [...now, id] : now);
-      });
-      return el("label", { class: "lamp" }, box, el("span", {}, name));
-    }));
-    this.picker.replaceChildren(list);
-    if (held?.startsWith("lamp:")) list.querySelector(`[data-focus="${CSS.escape(held)}"]`)?.focus();
-  }
-
-  _setLights(lights) {
-    this.draft = { ...this.draft, lights: [...new Set(lights.filter((id) => typeof id === "string" && id))] };
-    this._changed();
+    this.node.append(this.message, this.readList, this.readNote, this.groupList, this.running, this.foot, ...(this.link ? [this.also] : []));
   }
 
   _commit(name, raw) {
@@ -3703,34 +4616,48 @@ class WakeSettings {
     }
   }
 
-  /** Sends what changed to configure, and says how it went. */
-  async _save() {
+  /**
+   * Sends what changed to configure, and says how it went. With `keys` only those go, as test
+   * mode does, and whatever else is being changed stays as it is.
+   */
+  async _save(keys = null) {
     const hass = this.hass;
     const target = this.host.target();
     if (!this.data || !this.draft || !hass || !target) return;
     if (this._sending) {
-      this._again = true;
+      if (keys) this.draft = { ...this.draft, ...Object.fromEntries(keys.map((key) => [key, this.data[key]])) };
+      else this._again = this.instant;
+      this.render();
       return;
     }
-    const changes = settingsChanges(this.data, this.draft);
-    if (!Object.keys(changes).length || this.invalid.size || !this.draft.lights.length) {
+    const before = this.data;
+    const sent = this.draft;
+    const all = settingsChanges(before, sent);
+    const changes = keys ? Object.fromEntries(Object.entries(all).filter(([key]) => keys.includes(key))) : all;
+    if (!Object.keys(changes).length || (!keys && (this.invalid.size || !sent.lights.length))) {
       this.render();
       return;
     }
     this._sending = true;
-    this.status = { kind: "saving", text: this._t("setSaving") };
+    if (keys) this.nowStatus = null;
+    else this.status = { kind: "saving", text: this._t("setSaving") };
     this.render();
-    const sent = this.draft;
     try {
       const result = await hass.callService(DOMAIN, "configure", { ...target, ...changes }, undefined, false, true);
-      const fresh = result?.response && !result.response.entries ? readSettings(result.response) : { ...sent };
+      const fresh = result?.response && !result.response.entries ? readSettings(result.response) : { ...before, ...changes };
+      const unsent = Object.fromEntries(Object.entries(all).filter(([key]) => !(key in changes)));
       const later = settingsChanges(sent, this.draft);
       this.data = fresh;
-      this.draft = { ...fresh, ...later };
-      this.status = { kind: "ok", text: this._t("setSaved") };
+      this.draft = { ...fresh, ...unsent, ...later };
+      if (keys) this.nowStatus = { kind: "ok", text: this._t(fresh.dry_run ? "setTestOn" : "setTestOff") };
+      else this.status = { kind: "ok", text: this._t("setSaved") };
     } catch (error) {
       const why = typeof error?.message === "string" && error.message ? error.message : String(error?.code ?? error ?? "");
-      this.status = { kind: "bad", text: this._t("setFailed", { error: why }) };
+      const said = { kind: "bad", text: this._t("setFailed", { error: why }) };
+      if (keys) {
+        this.draft = { ...this.draft, ...Object.fromEntries(keys.map((key) => [key, before[key]])) };
+        this.nowStatus = said;
+      } else this.status = said;
     }
     this._sending = false;
     this.render();
@@ -3747,25 +4674,54 @@ class WakeSettings {
     const hass = this.hass;
     if (!hass) return;
     const t = (key, values) => this._t(key, values);
-    const settings = localeSettings(hass);
-    const { language } = settings;
+    const { language } = localeSettings(hass);
     const ready = Boolean(this.draft);
+    const reading = this.readOnly;
     const off = this.host.off?.() === true;
     this.message.hidden = ready;
     this.message.textContent = this.failed ? t("setLoadFailed") : t("setLoading");
     this.message.classList.toggle("ferr", this.failed);
-    for (const part of [this.lightsSec, this.buildSec, this.afterSec, this.foot]) part.hidden = !ready;
+    this.groupList.hidden = !ready || reading;
+    this.foot.hidden = !ready || reading;
+    this.readList.hidden = !ready || !reading;
+    this.readNote.hidden = !ready || !reading;
     this.running.hidden = true;
-    this.more.firstChild.textContent = t("setMore");
-    this.more.lastChild.textContent = t("setMoreHelp");
+    const words = t("setAlso", { path: "\u0000" }).split("\u0000");
+    this.alsoLink.textContent = t("setAlsoPath");
+    this.also.replaceChildren(words[0] ?? "", this.alsoLink, words[1] ?? "");
+    this.also.hidden = !ready || reading;
     if (!ready) return;
     const draft = this.draft;
+    const lines = settingsSummary(reading ? this.data : draft, hass, t);
 
-    this.lightsTitle.textContent = t("setLights");
-    this._picker(hass);
+    if (reading) {
+      const drawn = JSON.stringify([lines, language]);
+      if (drawn !== this._readDrawn) {
+        this._readDrawn = drawn;
+        this.readList.replaceChildren(...GROUPS.flatMap((key) => [el("dt", {}, t(GROUP_TITLES[key])), el("dd", {}, lines[key])]));
+      }
+      this.readNote.textContent = t("setAdminOnly");
+      return;
+    }
+
+    for (const key of GROUPS) {
+      const group = this.groups[key];
+      const open = this.opened.has(key);
+      group.title.textContent = t(GROUP_TITLES[key]);
+      group.line.textContent = lines[key];
+      group.line.hidden = open;
+      group.head.setAttribute("aria-expanded", String(open));
+      group.body.hidden = !open;
+    }
+
+    // The lights and the build-up.
+    for (const field of Object.values(this.entities)) {
+      field.label.textContent = t(field.spec.label);
+      if (field.help) field.help.textContent = t(field.spec.help);
+      this._drawEntity(field, hass);
+    }
     this.lightsError.hidden = draft.lights.length > 0;
     this.lightsError.textContent = t("setLightsNone");
-
     this.buildTitle.textContent = t("setBuild");
     const preset = this.custom ? "custom" : presetOf(draft);
     if (preset === "custom") this.custom = true;
@@ -3785,14 +4741,13 @@ class WakeSettings {
     this.modeSteps.setAttribute("aria-pressed", String(!curve));
     this.modeCurve.textContent = t("setCurve");
     this.modeCurve.setAttribute("aria-pressed", String(curve));
-    const custom = customOf(draft);
     this.fields.count.node.hidden = curve;
     this.fields.between.node.hidden = curve;
     this.fields.duration.node.hidden = !curve;
     this.brightnessTitle.textContent = t("setBrightness");
     this.kelvinTitle.textContent = t("setKelvin");
-    const values = { ...custom, auto_off: draft.auto_off, end_kelvin: draft.end_kelvin, end_brightness: draft.end_brightness,
-      snooze: draft.snooze };
+    const values = { ...customOf(draft), transition: draft.transition, auto_off: draft.auto_off, end_kelvin: draft.end_kelvin,
+      end_brightness: draft.end_brightness, snooze: draft.snooze };
     const active = this.host.root?.()?.activeElement;
     for (const item of Object.values(this.fields)) {
       const { name, field, input, label, error } = item;
@@ -3816,13 +4771,33 @@ class WakeSettings {
     this.previewFrom.textContent = `${percent(first.brightness)} · ${first.kelvin} K`;
     this.previewTo.textContent = `${percent(last.brightness)} · ${last.kelvin} K`;
 
-    this.afterTitle.textContent = t("setAfter");
+    for (const { key, spec, label, button, help } of Object.values(this.switches)) {
+      label.textContent = t(spec.label);
+      help.textContent = t(spec.help);
+      button.setAttribute("aria-checked", String(spec.inverted ? !draft[key] : draft[key]));
+      button.setAttribute("aria-disabled", String(Boolean(spec.now) && (this._sending || off)));
+    }
+    for (const { key, spec, label, chips, help } of Object.values(this.choices)) {
+      label.textContent = t(spec.label);
+      if (help) help.textContent = t(spec.help);
+      for (const { value, words: chipWords, button } of chips) {
+        button.textContent = t(chipWords);
+        button.setAttribute("aria-pressed", String(draft[key] === value));
+      }
+    }
+    // Who has to be there only counts with two or more.
+    this.presenceMode.hidden = draft.presence.length < 2;
+    this.keywordLabel.textContent = t("setKeyword");
+    this.keywordHelp.textContent = t("setKeywordHelp");
+    if (active !== this.keyword && this.keyword.value !== draft.calendar_keyword) this.keyword.value = draft.calendar_keyword;
+    this.keywordNode.hidden = !draft.calendar;
     this.autoOffHelp.textContent = t("setAutoOffHelp");
-    this.endLabel.textContent = t("setEndState");
-    this.endSwitch.setAttribute("aria-checked", String(draft.end_state));
-    this.endSwitch.setAttribute("aria-label", t("setEndState"));
-    this.endHelp.textContent = t("setEndHelp");
     this.endLine.hidden = !draft.end_state;
+    this.phonesHelp.textContent = t("setNotifyHelp");
+    this._drawPhones(hass);
+    this.testState.textContent = this.nowStatus?.text ?? "";
+    this.testState.className = `sstat${this.nowStatus?.kind === "ok" ? " ok" : this.nowStatus?.kind === "bad" ? " bad" : ""}`;
+    this.testState.hidden = !this.nowStatus;
 
     const changes = this.dirty;
     const blocked = off || this._sending || this.invalid.size > 0 || !draft.lights.length;
@@ -4032,7 +5007,7 @@ class WakeCard extends Base {
       this._root.className = "root";
       if (this._open && (!this._editable(model) || !model.rows.some((row) => row.date === this._open))) this._open = null;
       if (!this._editable(model)) this._vacationOpen = false;
-      if (this._kid || !this._admin) this._settingsOpen = false;
+      if (this._kid) this._settingsOpen = false;
       this._loadSettings(model);
       sync(this._root, this._build(model));
     }
@@ -4188,8 +5163,6 @@ class WakeCard extends Base {
       this._list.setAttribute("aria-label", range);
       nodes.push(this._list, this._key(model, settings));
     }
-    const lamps = this._kid || this._admin ? null : this._lamps(settings);
-    if (lamps) nodes.push(lamps);
     if (!this._kid) nodes.push(this._foot(model));
     if (this._vacationOpen) nodes.push(this._vacation(model, settings));
     if (this._settingsOpen) nodes.push(this._settingsNode(model));
@@ -4816,7 +5789,7 @@ class WakeCard extends Base {
         else this._closeSettings();
         this._render();
       }, { "aria-expanded": String(this._vacationOpen) }, off),
-      this._admin ? this._button("link", this._t("setTitle"), "settings", () => {
+      this._kid ? null : this._button("link", this._t("setTitle"), "settings", () => {
         if (this._settingsOpen) this._closeSettings();
         else {
           this._settingsOpen = true;
@@ -4827,13 +5800,13 @@ class WakeCard extends Base {
         }
         this._render();
       }, { "aria-expanded": String(this._settingsOpen), "aria-controls": this._settingsOpen ? "settings-panel" : null },
-      off && !this._settingsOpen) : null,
+      off && !this._settingsOpen),
       model.live ? null : this._confirm("link", this._t("startNow"), this._t("confirmStart"), "start", () => this._wake("start"), {}, off));
   }
 
   // ---------------------------------------------------------------- the settings
 
-  /** An administrator can change the settings of the alarm; anyone else sees its lights. */
+  /** An administrator can change the settings of the alarm; anyone else can read them. */
   get _admin() {
     return this._hass?.user?.is_admin === true;
   }
@@ -4847,6 +5820,7 @@ class WakeCard extends Base {
         dark: () => this._hass?.themes?.darkMode === true,
         live: () => Boolean(this._model?.live),
         off: () => this._model?.unreachable === true,
+        admin: () => this._admin,
         root: () => this.shadowRoot,
         changed: () => this._render(),
         leave: (path) => this._leave(path),
@@ -4861,21 +5835,13 @@ class WakeCard extends Base {
     const next = this._hass.states?.[model.ids.next];
     const attributes = next?.attributes ?? {};
     const key = JSON.stringify([next?.state, attributes.ramp_minutes, attributes.ramp_lead_minutes, attributes.hold_minutes,
-      attributes.ramp_steps, attributes.sunrise_color]);
+      attributes.ramp_steps, attributes.sunrise_color, attributes.dry_run, attributes.control_lights]);
     this._ensureSets().load(key, force);
   }
 
   _closeSettings() {
     this._settingsOpen = false;
     this._sets?.reset();
-  }
-
-  /** The lights of the alarm in a line, for someone who may not change them. */
-  _lamps(settings) {
-    const lights = this._sets?.data?.lights ?? [];
-    if (!lights.length) return null;
-    return el("p", { class: "note lamps" },
-      this._t("setLightsLine", { names: formatList(lights.map((id) => entityName(this._hass, id)), settings.language) }));
   }
 
   _settingsNode(model) {
@@ -5218,8 +6184,8 @@ class WakeEditor extends Base {
   }
 
   /**
-   * The lights and the build-up of the alarm under the card's options: the same as in the
-   * window, for the alarm and not for this card, and saved as soon as they change.
+   * The settings of the alarm under the card's options: the same groups as in the window, for
+   * the alarm and not for this card, and saved as soon as they change.
    */
   _renderWake() {
     const hass = this._hass;
@@ -5240,8 +6206,9 @@ class WakeEditor extends Base {
     }
     this._title.textContent = t("edWake");
     const admin = hass.user?.is_admin === true;
-    this._note.textContent = !this._target ? t("edWakePick") : admin ? t("edWakeNote") : t("setAdminOnly");
-    if (!this._target || !admin) {
+    this._note.textContent = !this._target ? t("edWakePick") : admin ? t("edWakeNote") : "";
+    this._note.hidden = !this._note.textContent;
+    if (!this._target) {
       this._sets?.node.remove();
       return;
     }
@@ -5253,13 +6220,15 @@ class WakeEditor extends Base {
         dark: () => this._hass?.themes?.darkMode === true,
         live: () => ["ramping", "holding", "snoozed"].includes(this._hass?.states?.[this._ids?.status]?.state),
         off: () => GONE.includes(this._hass?.states?.[this._ids?.status]?.state),
+        admin: () => this._hass?.user?.is_admin === true,
         root: () => this.shadowRoot,
         changed: () => this._sets?.render(),
-      }, { instant: true, full: false });
+      }, { instant: true, link: false });
     }
     if (!this._sets.node.isConnected) this._wake.append(this._sets.node);
     const next = hass.states?.[this._ids?.next];
-    this._sets.load(JSON.stringify([next?.state, next?.attributes?.ramp_minutes, next?.attributes?.ramp_steps]));
+    this._sets.load(JSON.stringify([next?.state, next?.attributes?.ramp_minutes, next?.attributes?.ramp_steps,
+      next?.attributes?.dry_run, next?.attributes?.control_lights]));
     this._sets.render();
   }
 
