@@ -464,7 +464,7 @@
     },
     "get_settings": {
       "name": "Instellingen opvragen",
-      "description": "Antwoordt met de lampen en hoe ze opbouwen, zoals ze nu zijn: dezelfde velden als de actie Instellen gebruikt.",
+      "description": "Antwoordt met alle instellingen van een wekker zoals ze nu zijn: dezelfde velden als de actie Instellen gebruikt.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -474,7 +474,7 @@
     },
     "configure": {
       "name": "Instellen",
-      "description": "Verandert de lampen en hoe ze opbouwen, zoals Configureren dat doet. Een veld dat je weglaat houdt wat het heeft. Een wekker die loopt stopt eerst. Alleen een beheerder kan dit. Antwoordt met de nieuwe instellingen.",
+      "description": "Verandert de instellingen van een wekker, alles wat onder Configureren staat. Een veld dat je weglaat houdt wat het heeft; een lege lijst of niets haalt weg wat er gekozen was. Een wekker die loopt stopt eerst. Alleen een beheerder kan dit. Antwoordt met alle instellingen.",
       "fields": {
         "config_entry": {
           "name": "Lampenwekker",
@@ -528,6 +528,46 @@
           "name": "Overgang per stap",
           "description": "Seconden dat een lamp erover doet om naar de volgende stap te gaan."
         },
+        "stop_on_light_off": {
+          "name": "Een lamp uitzetten zet de wekker af",
+          "description": "Zet je een van de lampen uit terwijl de wekker loopt, dan stopt hij."
+        },
+        "sunrise_color": {
+          "name": "Kleuren van een zonsopkomst",
+          "description": "Kleurlampen gaan in de eerste helft van diep rood via oranje naar warm wit."
+        },
+        "control_lights": {
+          "name": "De lampen hun stappen sturen",
+          "description": "Uit: geen lampcommando's, je stuurt de lampen zelf vanuit de events."
+        },
+        "presence": {
+          "name": "Alleen bij aanwezigheid",
+          "description": "Personen, device trackers, zones of binaire sensoren die thuis of aan moeten zijn. Een lege lijst gaat altijd."
+        },
+        "presence_mode": {
+          "name": "Wie er moet zijn",
+          "description": "Iemand van hen, of allemaal. Telt alleen bij twee of meer."
+        },
+        "blockers": {
+          "name": "Niet als",
+          "description": "Entiteiten die de wekker tegenhouden zolang ze aan of thuis zijn. Een lege lijst haalt ze weg."
+        },
+        "skip_if_light_on": {
+          "name": "Niet als er al een lamp aan is",
+          "description": "Begint niet als een van de lampen al aan is."
+        },
+        "phone_alarm": {
+          "name": "De wekker van een telefoon volgen",
+          "description": "Een tijdstipsensor met de volgende wekker van een telefoon. Leeg haalt hem weg."
+        },
+        "calendar": {
+          "name": "Dagen met een afspraak overslaan",
+          "description": "Een agenda met vrije dagen of diensten. Leeg haalt hem weg."
+        },
+        "calendar_keyword": {
+          "name": "Woord in de afspraak",
+          "description": "Alleen afspraken met dit woord in de titel tellen. Leeg telt elke afspraak die de hele dag duurt."
+        },
         "auto_off": {
           "name": "Lampen uit na",
           "description": "Minuten dat de lampen na de laatste stap aan blijven. Bij 0 blijven ze aan."
@@ -544,14 +584,6 @@
           "name": "Helderheid van de eindstand",
           "description": "In procenten."
         },
-        "stop_on_light_off": {
-          "name": "Een lamp uitzetten zet de wekker af",
-          "description": "Zet je een van de lampen uit terwijl de wekker loopt, dan stopt hij."
-        },
-        "sunrise_color": {
-          "name": "Kleuren van een zonsopkomst",
-          "description": "Kleurlampen gaan in de eerste helft van diep rood via oranje naar warm wit."
-        },
         "snooze": {
           "name": "Duur van een snooze",
           "description": "Minuten dat de lampen uit blijven."
@@ -559,6 +591,14 @@
         "after_snooze": {
           "name": "Na een snooze",
           "description": "Opnieuw opbouwen in de helft van de tijd, of terug naar waar de lampen stonden."
+        },
+        "notify_services": {
+          "name": "Melding op de telefoon",
+          "description": "De notify-services van de Home Assistant-app, zoals notify.mobile_app_pixel_8. Een lege lijst stuurt geen melding."
+        },
+        "dry_run": {
+          "name": "Proefstand",
+          "description": "De lampen blijven uit; de status, de kaart en de events lopen gewoon."
         }
       }
     }

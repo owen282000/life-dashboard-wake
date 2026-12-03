@@ -305,6 +305,67 @@ configure:
           max: 300
           unit_of_measurement: s
           mode: box
+    stop_on_light_off:
+      required: false
+      selector:
+        boolean:
+    sunrise_color:
+      required: false
+      selector:
+        boolean:
+    control_lights:
+      required: false
+      selector:
+        boolean:
+    presence:
+      required: false
+      selector:
+        entity:
+          domain:
+            - person
+            - device_tracker
+            - zone
+            - binary_sensor
+          multiple: true
+    presence_mode:
+      required: false
+      selector:
+        select:
+          options:
+            - any
+            - all
+          translation_key: presence_mode
+    blockers:
+      required: false
+      selector:
+        entity:
+          domain:
+            - binary_sensor
+            - input_boolean
+            - switch
+            - person
+            - device_tracker
+            - group
+          multiple: true
+    skip_if_light_on:
+      required: false
+      selector:
+        boolean:
+    phone_alarm:
+      required: false
+      selector:
+        entity:
+          domain: sensor
+          device_class: timestamp
+    calendar:
+      required: false
+      selector:
+        entity:
+          domain: calendar
+    calendar_keyword:
+      required: false
+      selector:
+        text:
     auto_off:
       required: false
       selector:
@@ -334,14 +395,6 @@ configure:
           max: 100
           unit_of_measurement: "%"
           mode: box
-    stop_on_light_off:
-      required: false
-      selector:
-        boolean:
-    sunrise_color:
-      required: false
-      selector:
-        boolean:
     snooze:
       required: false
       selector:
@@ -358,3 +411,13 @@ configure:
             - ramp_again
             - restore
           translation_key: after_snooze
+    notify_services:
+      required: false
+      example: '["notify.mobile_app_pixel_8"]'
+      selector:
+        text:
+          multiple: true
+    dry_run:
+      required: false
+      selector:
+        boolean:

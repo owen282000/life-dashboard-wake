@@ -464,7 +464,7 @@
     },
     "get_settings": {
       "name": "Get settings",
-      "description": "Answers with the lights and how they build up, as they are now: the same fields as the configure action takes.",
+      "description": "Answers with all settings of a wake-up light as they are now: the same fields as the configure action takes.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -474,7 +474,7 @@
     },
     "configure": {
       "name": "Configure",
-      "description": "Changes the lights and how they build up, as Configure does. A field you leave out keeps what it has. A wake-up that is going ends first. Only an administrator can do this. Answers with the new settings.",
+      "description": "Changes the settings of a wake-up light, everything that is under Configure. A field you leave out keeps what it has; an empty list or nothing takes away what was chosen. A wake-up that is going ends first. Only an administrator can do this. Answers with all settings.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -528,6 +528,46 @@
           "name": "Fade per step",
           "description": "Seconds a light takes to move to the next step."
         },
+        "stop_on_light_off": {
+          "name": "Switching a light off stops the wake-up",
+          "description": "Switch one of the lights off while the wake-up is going, and it ends."
+        },
+        "sunrise_color": {
+          "name": "Sunrise colors",
+          "description": "Color lights go from deep red by way of orange to warm white in the first half."
+        },
+        "control_lights": {
+          "name": "Send the lights their steps",
+          "description": "Off: no light commands, you drive the lights yourself from the events."
+        },
+        "presence": {
+          "name": "Only when present",
+          "description": "Persons, device trackers, zones or binary sensors that have to be home or on. An empty list always goes."
+        },
+        "presence_mode": {
+          "name": "Who has to be there",
+          "description": "Anyone of them, or all of them. Only counts with two or more."
+        },
+        "blockers": {
+          "name": "Not when",
+          "description": "Entities that hold the wake-up back while they are on or home. An empty list takes them away."
+        },
+        "skip_if_light_on": {
+          "name": "Not when a light is already on",
+          "description": "Does not start when one of the lights is on already."
+        },
+        "phone_alarm": {
+          "name": "Follow the alarm of a phone",
+          "description": "A timestamp sensor with the next alarm of a phone. Empty takes it away."
+        },
+        "calendar": {
+          "name": "Skip days with an appointment",
+          "description": "A calendar with days off or shifts. Empty takes it away."
+        },
+        "calendar_keyword": {
+          "name": "Word in the appointment",
+          "description": "Only appointments with this word in their title count. Empty counts every appointment that lasts all day."
+        },
         "auto_off": {
           "name": "Lights off after",
           "description": "Minutes the lights stay on after the last step. 0 leaves them on."
@@ -544,14 +584,6 @@
           "name": "End state brightness",
           "description": "In percent."
         },
-        "stop_on_light_off": {
-          "name": "Switching a light off stops the wake-up",
-          "description": "Switch one of the lights off while the wake-up is going, and it ends."
-        },
-        "sunrise_color": {
-          "name": "Sunrise colors",
-          "description": "Color lights go from deep red by way of orange to warm white in the first half."
-        },
         "snooze": {
           "name": "Snooze length",
           "description": "Minutes the lights stay off."
@@ -559,6 +591,14 @@
         "after_snooze": {
           "name": "After a snooze",
           "description": "Build up again in half the time, or go back to where the lights were."
+        },
+        "notify_services": {
+          "name": "Notification on the phone",
+          "description": "The notify services of the Home Assistant app, such as notify.mobile_app_pixel_8. An empty list sends none."
+        },
+        "dry_run": {
+          "name": "Test mode",
+          "description": "The lights stay off; the status, the card and the events run."
         }
       }
     }

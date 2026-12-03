@@ -464,7 +464,7 @@
     },
     "get_settings": {
       "name": "Einstellungen abfragen",
-      "description": "Antwortet mit den Lampen und wie sie aufbauen, so wie sie jetzt sind: dieselben Felder, die die Aktion Einstellen nimmt.",
+      "description": "Antwortet mit allen Einstellungen eines Lichtweckers, so wie sie jetzt sind: dieselben Felder, die die Aktion Einstellen nimmt.",
       "fields": {
         "config_entry": {
           "name": "Lichtwecker",
@@ -474,7 +474,7 @@
     },
     "configure": {
       "name": "Einstellen",
-      "description": "Ändert die Lampen und wie sie aufbauen, so wie Konfigurieren es tut. Ein Feld, das du weglässt, behält seinen Wert. Ein laufendes Wecken endet zuerst. Nur ein Administrator kann das. Antwortet mit den neuen Einstellungen.",
+      "description": "Ändert die Einstellungen eines Lichtweckers, alles, was unter Konfigurieren steht. Ein Feld, das du weglässt, behält seinen Wert; eine leere Liste oder nichts nimmt weg, was gewählt war. Ein laufendes Wecken endet zuerst. Nur ein Administrator kann das. Antwortet mit allen Einstellungen.",
       "fields": {
         "config_entry": {
           "name": "Lichtwecker",
@@ -528,6 +528,46 @@
           "name": "Übergang pro Schritt",
           "description": "Sekunden, die eine Lampe braucht, um zum nächsten Schritt zu wechseln."
         },
+        "stop_on_light_off": {
+          "name": "Eine Lampe ausschalten beendet das Wecken",
+          "description": "Schaltest du eine der Lampen aus, während der Lichtwecker läuft, endet er."
+        },
+        "sunrise_color": {
+          "name": "Farben eines Sonnenaufgangs",
+          "description": "Farblampen gehen in der ersten Hälfte von tiefem Rot über Orange zu warmem Weiß."
+        },
+        "control_lights": {
+          "name": "Den Lampen ihre Schritte senden",
+          "description": "Aus: keine Lampenbefehle, du steuerst die Lampen selbst über die Events."
+        },
+        "presence": {
+          "name": "Nur bei Anwesenheit",
+          "description": "Personen, Device Tracker, Zonen oder binäre Sensoren, die zu Hause oder an sein müssen. Eine leere Liste weckt immer."
+        },
+        "presence_mode": {
+          "name": "Wer da sein muss",
+          "description": "Einer von ihnen oder alle. Zählt nur bei zwei oder mehr."
+        },
+        "blockers": {
+          "name": "Nicht wenn",
+          "description": "Entitäten, die das Wecken zurückhalten, solange sie an oder zu Hause sind. Eine leere Liste nimmt sie weg."
+        },
+        "skip_if_light_on": {
+          "name": "Nicht wenn schon eine Lampe an ist",
+          "description": "Beginnt nicht, wenn eine der Lampen schon an ist."
+        },
+        "phone_alarm": {
+          "name": "Dem Wecker eines Telefons folgen",
+          "description": "Ein Zeitstempelsensor mit dem nächsten Wecker eines Telefons. Leer nimmt ihn weg."
+        },
+        "calendar": {
+          "name": "Tage mit einem Termin auslassen",
+          "description": "Ein Kalender mit freien Tagen oder Schichten. Leer nimmt ihn weg."
+        },
+        "calendar_keyword": {
+          "name": "Wort im Termin",
+          "description": "Nur Termine mit diesem Wort im Titel zählen. Leer zählt jeden ganztägigen Termin."
+        },
         "auto_off": {
           "name": "Lampen aus nach",
           "description": "Minuten, die die Lampen nach dem letzten Schritt an bleiben. Bei 0 bleiben sie an."
@@ -544,14 +584,6 @@
           "name": "Helligkeit des Endzustands",
           "description": "In Prozent."
         },
-        "stop_on_light_off": {
-          "name": "Eine Lampe ausschalten beendet das Wecken",
-          "description": "Schaltest du eine der Lampen aus, während der Lichtwecker läuft, endet er."
-        },
-        "sunrise_color": {
-          "name": "Farben eines Sonnenaufgangs",
-          "description": "Farblampen gehen in der ersten Hälfte von tiefem Rot über Orange zu warmem Weiß."
-        },
         "snooze": {
           "name": "Dauer des Schlummerns",
           "description": "Minuten, die die Lampen aus bleiben."
@@ -559,6 +591,14 @@
         "after_snooze": {
           "name": "Nach dem Schlummern",
           "description": "In der halben Zeit neu aufbauen, oder zurück dahin, wo die Lampen waren."
+        },
+        "notify_services": {
+          "name": "Benachrichtigung auf dem Telefon",
+          "description": "Die Notify-Dienste der Home Assistant App, etwa notify.mobile_app_pixel_8. Eine leere Liste sendet keine."
+        },
+        "dry_run": {
+          "name": "Testmodus",
+          "description": "Die Lampen bleiben aus; der Status, die Karte und die Events laufen."
         }
       }
     }
