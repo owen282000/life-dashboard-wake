@@ -1,0 +1,55 @@
+"""Diagnostics carry the settings, the schedule and what the wake-up light is doing."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.components.diagnostics import (
+    get_diagnostics_for_config_entry,
+)
+
+from custom_components.life_dashboard_wake.const import DOMAIN
+
+from .conftest import LEFT, RIGHT, SetupWake, local
+
+
+async def test_diagnostics(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, hass_client
+) -> None:
+    freezer.move_to(local("2026-12-03 18:00:00"))
+    # Before any client exists: the diagnostics views cannot register on a frozen router.
+    assert await async_setup_component(hass, "diagnostics", {})
+    entry = await setup_wake()
+    await hass.services.async_call(
+        DOMAIN, "set_exception", {"date": "2026-12-04", "shift_minutes": -30}, blocking=True
+    )
+    await hass.services.async_call(DOMAIN, "start", {}, blocking=True)
+    await hass.async_block_till_done()
+
+    diagnostics = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    assert diagnostics["entry"] == {
+        "title": "Wake",
+        "data": {"lights": [LEFT, RIGHT]},
+        "options": {},
+    }
+    assert diagnostics["card_url"] is None
+    assert diagnostics["status"] == "ramping"
+    assert diagnostics["status_attributes"]["step"] == 1
+    assert diagnostics["schedule"]["exceptions"] == {"2026-12-04": {"shift_minutes": -30}}
+    assert diagnostics["next"]["wake"] == "2026-12-04T05:30:00+00:00"
+    assert diagnostics["today"]["source"] == "schedule"
+    assert diagnostics["planned"] == {
+        "start": "2026-12-04T05:30:00+00:00",
+        "wake": "2026-12-04T05:30:00+00:00",
+        "reason": "shifted",
+    }
+    assert diagnostics["run"]["phase"] == "ramping"
+    assert diagnostics["run"]["reason"] == "service"
+    assert diagnostics["ramp"] == {
+        "steps": [[5, 2200], [15, 2200], [30, 2500], [50, 2800], [70, 3000]],
+        "interval": 120.0,
+        "transition": 10.0,
+        "lead_seconds": 0.0,
+    }
+    assert diagnostics["presence_ok"] is True
+    assert diagnostics["time_zone"] == "Europe/Amsterdam"
