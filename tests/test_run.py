@@ -379,6 +379,28 @@ async def test_switching_off_can_be_ignored(
     assert levels(light_calls) == [(5, 2200), (15, 2200)]
 
 
+async def test_the_auto_off_leaves_a_light_that_was_switched_off_alone(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(BEFORE)
+    await setup_wake(options={CONF_STOP_ON_LIGHT_OFF: False})
+    await move_to(WAKE)
+    turn(hass, LEFT, "on")
+    turn(hass, RIGHT, "on")
+    for step in range(1, 5):
+        await move_to(WAKE + minutes(2 * step))
+    turn(hass, LEFT, "off")
+    await hass.async_block_till_done()
+    assert status(hass) == "holding"
+
+    # Only the light that is still on gets the end state and goes off.
+    await move_to(WAKE + minutes(48))
+    assert sent(light_calls["on"][-1])["entity_id"] == [RIGHT]
+    assert levels(light_calls)[-1] == (40, 2200)
+    await move_to(WAKE + minutes(48) + seconds(2))
+    assert [sent(call)["entity_id"] for call in light_calls["off"]] == [[RIGHT]]
+
+
 async def test_a_light_going_off_outside_a_run_means_nothing(
     hass: HomeAssistant, freezer, setup_wake: SetupWake, light_calls: LightCalls
 ) -> None:
@@ -417,7 +439,9 @@ async def test_snooze_builds_up_again_in_half_the_time(
     assert attributes(hass)["step_count"] == 5
     assert snoozed[0].data["reason"] == "service"
     assert snoozed[0].data["until"] == "2026-12-04T06:14:00+00:00"
-    assert levels(light_calls)[-1] == (40, 2200)
+    # Straight off, without the end state that would be brighter than this early step.
+    assert levels(light_calls) == [(5, 2200), (15, 2200), (30, 2500)]
+    assert len(light_calls["off"]) == 1
     await move_to(at + seconds(2))
     assert len(light_calls["off"]) == 1
     light_calls["on"].clear()

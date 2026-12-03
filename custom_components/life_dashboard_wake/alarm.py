@@ -216,6 +216,8 @@ class WakeAlarm:
         self._unsub_plan: CALLBACK_TYPE | None = None
         self._unsub_run: CALLBACK_TYPE | None = None
         self._unsub_off: CALLBACK_TYPE | None = None
+        # The lights that go off when the end state has had its time.
+        self._off_lights: list[str] = []
         self._unsub_lights: CALLBACK_TYPE | None = None
         self._unsubs: list[CALLBACK_TYPE] = []
 
@@ -268,7 +270,7 @@ class WakeAlarm:
         if self._unsub_off is not None:
             # The lights were on their way out; do not leave them on the end state.
             self._unsub_off()
-            self._turn_off()
+            self._turn_off(self._off_lights)
         await self._store.async_save(self._data())
 
     @callback
@@ -586,7 +588,8 @@ class WakeAlarm:
         run.phase = STATUS_SNOOZED
         run.hold_until = None
         run.snooze_until = now + duration
-        self._lights_off()
+        # Straight off: the end state can be brighter than an early step.
+        self._turn_off()
         self._unsub_run = async_track_point_in_time(
             self.hass, self._on_snooze_end, run.snooze_until
         )
@@ -656,7 +659,7 @@ class WakeAlarm:
     def _on_hold_end(self, _now: datetime) -> None:
         self._unsub_run = None
         if self.run is not None:
-            self._end(EVENT_FINISHED, REASON_AUTO_OFF, lights_off=True)
+            self._end(EVENT_FINISHED, REASON_AUTO_OFF, lights_off=True, only_on=True)
 
     @callback
     def _on_snooze_end(self, _scheduled: datetime) -> None:
@@ -709,13 +712,14 @@ class WakeAlarm:
         self._watch_lights()
         self._advance()
 
-    def _end(self, event: str, reason: str, *, lights_off: bool) -> None:
+    def _end(self, event: str, reason: str, *, lights_off: bool, only_on: bool = False) -> None:
+        """End the run. With `only_on`, a light someone switched off is left alone."""
         run = self.run
         self.run = None
         self._cancel_run_timer()
         self._unwatch_lights()
         if lights_off:
-            self._lights_off()
+            self._lights_off(self._still_on(run) if only_on and run is not None else None)
         if run is not None:
             self._fire(event, reason, run)
         self._changed()
@@ -751,10 +755,22 @@ class WakeAlarm:
         _LOGGER.debug("%s: %s was switched off, the wake-up ends", self.entry.title, new.entity_id)
         self.async_stop(REASON_LIGHT_OFF)
 
-    def _apply(self, brightness: int, kelvin: int, transition: float) -> None:
+    def _still_on(self, run: Run) -> list[str]:
+        """The lights of a run, without those that went off while it was going."""
+        found = []
+        for entity_id in self.lights:
+            state = self.hass.states.get(entity_id)
+            if state is not None and state.state == STATE_OFF and state.last_changed >= run.started:
+                continue
+            found.append(entity_id)
+        return found
+
+    def _apply(
+        self, brightness: int, kelvin: int, transition: float, lights: list[str] | None = None
+    ) -> None:
         """Send a brightness and a color temperature, to each light what it can take."""
         groups: dict[tuple[tuple[str, int], ...], list[str]] = {}
-        for entity_id in self.lights:
+        for entity_id in self.lights if lights is None else lights:
             state = self.hass.states.get(entity_id)
             data = light_data(brightness, kelvin, state.attributes if state else None)
             groups.setdefault(tuple(sorted(data.items())), []).append(entity_id)
@@ -764,32 +780,36 @@ class WakeAlarm:
                 {ATTR_ENTITY_ID: entity_ids, **dict(data_items), "transition": transition},
             )
 
-    def _lights_off(self) -> None:
+    def _lights_off(self, lights: list[str] | None = None) -> None:
         """Off, by way of the end state so the lights come on warm the next time."""
+        lights = self.lights if lights is None else lights
         if self._unsub_off is not None:
             self._unsub_off()
             self._unsub_off = None
         if not self.options[CONF_END_STATE]:
-            self._turn_off()
+            self._turn_off(lights)
+            return
+        if not lights:
             return
         self._apply(
             self.options[CONF_END_BRIGHTNESS],
             self.options[CONF_END_KELVIN],
             END_STATE_TRANSITION,
+            lights,
         )
+        self._off_lights = lights
         self._unsub_off = async_call_later(self.hass, END_STATE_DELAY, self._on_off_due)
 
     @callback
     def _on_off_due(self, _now: datetime) -> None:
         self._unsub_off = None
-        self._turn_off()
+        self._turn_off(self._off_lights)
 
-    def _turn_off(self) -> None:
+    def _turn_off(self, lights: list[str] | None = None) -> None:
         self._unsub_off = None
-        if self.lights:
-            self._call(
-                SERVICE_TURN_OFF, {ATTR_ENTITY_ID: self.lights, "transition": OFF_TRANSITION}
-            )
+        lights = self.lights if lights is None else lights
+        if lights:
+            self._call(SERVICE_TURN_OFF, {ATTR_ENTITY_ID: lights, "transition": OFF_TRANSITION})
 
     def _call(self, service: str, data: dict[str, Any]) -> None:
         if self.dry_run:
