@@ -217,7 +217,8 @@ def resolve_day(schedule: Schedule, day: date, zone: tzinfo, lead: timedelta) ->
             return DayPlan(day, SOURCE_OFF)
         at = setting.time
     elif exception.skip:
-        return DayPlan(day, SOURCE_SKIPPED)
+        # Skipping a day that is off leaves it off.
+        return DayPlan(day, SOURCE_SKIPPED if setting.enabled else SOURCE_OFF)
     elif exception.time is not None:
         # Another time counts on a day that is off too: a one-off alarm.
         at = exception.time

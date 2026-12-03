@@ -158,6 +158,14 @@ def test_a_skipped_day() -> None:
     assert plan.wake is None
 
 
+def test_skipping_a_day_that_is_off_leaves_it_off() -> None:
+    schedule = Schedule.default()
+    schedule.exceptions[SATURDAY] = DayException(skip=True)
+    plan = resolve_day(schedule, SATURDAY, AMSTERDAM, NO_LEAD)
+    assert plan.source == "off"
+    assert plan.wake is None
+
+
 def test_a_vacation_covers_both_ends_and_goes_before_exceptions() -> None:
     schedule = Schedule.default()
     schedule.vacation = (THURSDAY, FRIDAY)
