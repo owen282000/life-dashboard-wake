@@ -226,6 +226,9 @@
       },
       "sunday": {
         "name": "Sunday"
+      },
+      "skip_next": {
+        "name": "Skip next"
       }
     },
     "time": {
@@ -428,6 +431,26 @@
           "description": "How many days, from 1 to 31."
         }
       }
+    },
+    "skip_next": {
+      "name": "Skip next",
+      "description": "Skips the next wake-up that would go, with an exception for its date, and remembers what that date had before. Asked again while that skip stands, it changes nothing. Answers with skipped, the date and the wake moment.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
+    },
+    "unskip_next": {
+      "name": "Undo skip next",
+      "description": "Gives the date that Skip next skipped back what it had before, as long as that wake-up is still ahead. Answers with unskipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        }
+      }
     }
   },
   "exceptions": {
@@ -448,6 +471,9 @@
     },
     "range_too_long": {
       "message": "A run of dates can be at most {days} days."
+    },
+    "nothing_to_skip": {
+      "message": "There is no wake-up coming to skip."
     }
   },
   "issues": {

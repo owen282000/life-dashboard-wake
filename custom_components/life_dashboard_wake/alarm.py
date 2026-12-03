@@ -19,7 +19,7 @@ import asyncio
 import logging
 from collections import deque
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
@@ -328,6 +328,9 @@ class WakeAlarm:
         self._done: date | None = None
         # The date that was passed over at its start, and why.
         self._skipped: tuple[date, str] | None = None
+        # The date skip_next gave a skip, with the exception it replaced.
+        self._skip_next: tuple[date, DayException | None] | None = None
+        self._unsub_skip_next: CALLBACK_TYPE | None = None
         self._calendar_days: frozenset[date] = frozenset()
         self._active = False
         self._listeners: set[Callable[[], None]] = set()
@@ -360,6 +363,7 @@ class WakeAlarm:
         except (TypeError, ValueError):
             self._done = None
         self._skipped = self._read_skipped(data.get("skipped"))
+        self._skip_next = self._read_skip_next(data.get("skip_next"))
         self.run = Run.from_dict(data.get("run"))
         self.schedule.prune(self._today())
         self._compute()
@@ -369,6 +373,16 @@ class WakeAlarm:
         try:
             return date.fromisoformat(value["date"]), str(value["reason"])
         except (TypeError, ValueError, KeyError):
+            return None
+
+    @staticmethod
+    def _read_skip_next(value: Any) -> tuple[date, DayException | None] | None:
+        try:
+            previous = value.get("previous")
+            return date.fromisoformat(value["date"]), (
+                DayException.from_dict(previous) if isinstance(previous, Mapping) else None
+            )
+        except (AttributeError, TypeError, ValueError, KeyError):
             return None
 
     @callback
@@ -423,10 +437,16 @@ class WakeAlarm:
         self._active = False
         if self._alarms.get(self.entry.entry_id) is self:
             del self._alarms[self.entry.entry_id]
-        for unsub in (self._unsub_plan, self._unsub_run, self._unsub_lights, *self._unsubs):
+        for unsub in (
+            self._unsub_plan,
+            self._unsub_run,
+            self._unsub_lights,
+            self._unsub_skip_next,
+            *self._unsubs,
+        ):
             if unsub is not None:
                 unsub()
-        self._unsub_plan = self._unsub_run = self._unsub_lights = None
+        self._unsub_plan = self._unsub_run = self._unsub_lights = self._unsub_skip_next = None
         self._tracked = frozenset()
         self._unsubs.clear()
         if self._unsub_off is not None:
@@ -638,6 +658,7 @@ class WakeAlarm:
             "planned": self._planned,
             "done": self._done.isoformat() if self._done else None,
             "skipped": self._skipped_dict(),
+            "skip_next": self._skip_next_dict(),
             "run": self.run.as_dict() if self.run else None,
             "ramp": {
                 "steps": [[step.brightness, step.kelvin] for step in self.ramp.steps],
@@ -703,6 +724,68 @@ class WakeAlarm:
         self.schedule.remove_vacation(day)
         self._replan()
 
+    @callback
+    def skip_next(self) -> dict[str, Any]:
+        """Skip the next wake-up that would go, and remember what that date had before.
+
+        Asked again while that skip stands, it answers with the same date: one tap on a
+        button does not skip two mornings.
+        """
+        if (skipped := self.skipped_next) is not None:
+            return {"skipped": True, **skipped}
+        plan = self.next
+        if plan is None:
+            return {"skipped": False}
+        self._skip_next = (plan.day, self.schedule.exceptions.get(plan.day))
+        self.schedule.exceptions[plan.day] = DayException(skip=True)
+        self._replan()
+        return {"skipped": True, **(self.skipped_next or {})}
+
+    @callback
+    def unskip_next(self) -> bool:
+        """Undo skip_next: the date gets back what it had. False when nothing was skipped."""
+        if self.skipped_next is None or self._skip_next is None:
+            return False
+        day, previous = self._skip_next
+        self._skip_next = None
+        if previous is None:
+            self.schedule.exceptions.pop(day, None)
+        else:
+            self.schedule.exceptions[day] = previous
+        self._replan()
+        return True
+
+    @property
+    def skipped_next(self) -> dict[str, Any] | None:
+        """The wake-up skip_next skipped, as long as that skip stands and lies ahead.
+
+        `wake` is the moment it would have gone, or None when the date would not have
+        gone anyway, such as in a vacation set later.
+        """
+        if self._skip_next is None:
+            return None
+        day, previous = self._skip_next
+        if day < self._today() or self.schedule.exceptions.get(day) != DayException(skip=True):
+            return None
+        wake = self._unskipped_wake(day, previous)
+        if wake is not None and wake <= dt_util.utcnow():
+            return None
+        return {"date": day.isoformat(), "wake": _iso(wake)}
+
+    def _unskipped_wake(self, day: date, previous: DayException | None) -> datetime | None:
+        """The moment a date would wake at without the skip of skip_next."""
+        exceptions = {key: value for key, value in self.schedule.exceptions.items() if key != day}
+        if previous is not None:
+            exceptions[day] = previous
+        plan = resolve_day(
+            replace(self.schedule, enabled=True, exceptions=exceptions),
+            day,
+            self._zone(),
+            self.lead,
+            self._outside(),
+        )
+        return plan.wake or plan.skipped_wake
+
     def today_date(self) -> date:
         """Today in Home Assistant's time zone."""
         return self._today()
@@ -748,6 +831,7 @@ class WakeAlarm:
                 self._planned = None
                 self._start_planned(planned)
         timer = self._compute()
+        self._watch_skip_next()
         if self._active:
             if timer is not None and timer.start is not None and timer.wake is not None:
                 self._planned = {
@@ -769,6 +853,27 @@ class WakeAlarm:
                     self.hass, self._on_start, _parse(self._planned["start"])
                 )
         self._changed()
+
+    def _watch_skip_next(self) -> None:
+        """Forget a skip_next that no longer stands, and look again when its moment passes."""
+        if self._unsub_skip_next is not None:
+            self._unsub_skip_next()
+            self._unsub_skip_next = None
+        if self._skip_next is None:
+            return
+        skipped = self.skipped_next
+        if skipped is None:
+            self._skip_next = None
+            return
+        if self._active and (wake := _parse(skipped["wake"])) is not None:
+            self._unsub_skip_next = async_track_point_in_time(
+                self.hass, self._on_skip_next_passed, wake
+            )
+
+    @callback
+    def _on_skip_next_passed(self, _now: datetime) -> None:
+        self._unsub_skip_next = None
+        self._replan()
 
     @callback
     def _on_start(self, _scheduled: datetime) -> None:
@@ -1477,8 +1582,15 @@ class WakeAlarm:
             "planned": self._planned,
             "done": self._done.isoformat() if self._done else None,
             "skipped": self._skipped_dict(),
+            "skip_next": self._skip_next_dict(),
             "run": self.run.as_dict() if self.run else None,
         }
+
+    def _skip_next_dict(self) -> dict[str, Any] | None:
+        if self._skip_next is None:
+            return None
+        day, previous = self._skip_next
+        return {"date": day.isoformat(), "previous": previous.as_dict() if previous else None}
 
     def _changed(self) -> None:
         self._store.async_delay_save(self._data, SAVE_DELAY)

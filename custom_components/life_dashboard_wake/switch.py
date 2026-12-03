@@ -1,4 +1,4 @@
-"""The master switch and a switch per weekday."""
+"""The master switch, a switch per weekday and one that skips the next wake-up."""
 
 from __future__ import annotations
 
@@ -6,9 +6,10 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import WEEKDAYS
+from .const import DOMAIN, WEEKDAYS
 from .entity import WakeConfigEntry, WakeEntity
 
 PARALLEL_UPDATES = 0
@@ -24,6 +25,7 @@ async def async_setup_entry(
         [
             MasterSwitch(entry),
             *(DaySwitch(entry, weekday) for weekday in range(7)),
+            SkipNextSwitch(entry),
         ]
     )
 
@@ -73,3 +75,29 @@ class DaySwitch(WakeEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn this weekday off."""
         self.alarm.set_day_enabled(self._weekday, False)
+
+
+class SkipNextSwitch(WakeEntity, SwitchEntity):
+    """On while the next wake-up is skipped by skip_next; off undoes that skip."""
+
+    _attr_translation_key = "skip_next"
+
+    def __init__(self, entry: WakeConfigEntry) -> None:
+        """Set up the switch."""
+        super().__init__(entry, "switch", "skip_next")
+
+    @property
+    def is_on(self) -> bool:
+        """Whether the next wake-up is skipped."""
+        return self.alarm.skipped_next is not None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Skip the next wake-up."""
+        if not self.alarm.skip_next()["skipped"]:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="nothing_to_skip"
+            )
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Let the skipped wake-up go again."""
+        self.alarm.unskip_next()

@@ -58,9 +58,11 @@ from .const import (
     SERVICE_GET_SCHEDULE,
     SERVICE_SET_EXCEPTION,
     SERVICE_SET_VACATION,
+    SERVICE_SKIP_NEXT,
     SERVICE_SNOOZE,
     SERVICE_START,
     SERVICE_STOP,
+    SERVICE_UNSKIP_NEXT,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
@@ -207,6 +209,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         _GET_SCHEDULE_SCHEMA,
         lambda alarm, call: {"days": alarm.schedule_days(call.data[ATTR_DAYS])},
         SupportsResponse.ONLY,
+    )
+    register(
+        SERVICE_SKIP_NEXT,
+        _SCHEMA,
+        lambda alarm, call: alarm.skip_next(),
+        SupportsResponse.OPTIONAL,
+        flag="skipped",
+    )
+    register(
+        SERVICE_UNSKIP_NEXT,
+        _SCHEMA,
+        lambda alarm, call: {"unskipped": alarm.unskip_next()},
+        SupportsResponse.OPTIONAL,
+        flag="unskipped",
     )
     return True
 

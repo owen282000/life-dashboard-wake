@@ -6,6 +6,7 @@ The wake-up light fires an event for everything it does, and its sensors know th
 - [Heat the bathroom before you get up](#heat-the-bathroom-before-you-get-up)
 - [A remote by the bed](#a-remote-by-the-bed)
 - [A notification when a morning is skipped](#a-notification-when-a-morning-is-skipped)
+- [Skip tomorrow from a button](#skip-tomorrow-from-a-button)
 - [Your own lights on the steps](#your-own-lights-on-the-steps)
 - [Blinds open at the end of the ramp](#blinds-open-at-the-end-of-the-ramp)
 
@@ -85,6 +86,25 @@ actions:
         {{ {'away': 'nobody was home', 'blocked': 'something held it back',
             'light_on': 'a light was already on', 'calendar': 'a day off in the calendar'}
            [trigger.event.data.reason] }}.
+```
+
+## Skip tomorrow from a button
+
+A button by the bed that skips the next morning, and takes it back with a double press. The dashboard can do the same with `switch.wake_skip_next`.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.bedside_remote
+    not_from: unavailable
+actions:
+  - choose:
+      - conditions: "{{ trigger.to_state.attributes.event_type == 'short_press' }}"
+        sequence:
+          - action: life_dashboard_wake.skip_next
+      - conditions: "{{ trigger.to_state.attributes.event_type == 'double_press' }}"
+        sequence:
+          - action: life_dashboard_wake.unskip_next
 ```
 
 ## Your own lights on the steps

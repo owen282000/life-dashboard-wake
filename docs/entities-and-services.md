@@ -1,6 +1,6 @@
 # Entities, actions and events
 
-Each wake-up light is one device with a main switch, a time and a switch per weekday, and three sensors. Actions change single dates and vacations or start and stop a wake-up, and events tell your automations what happens.
+Each wake-up light is one device with a main switch, a time and a switch per weekday, a switch that skips the next wake-up, and three sensors. Actions change single dates and vacations or start and stop a wake-up, and events tell your automations what happens.
 
 - [Entities](#entities)
 - [Attributes](#attributes)
@@ -17,6 +17,7 @@ With the name "Wake":
 | `switch.wake` | The main switch. Off means no wake-up on any day |
 | `time.wake_monday` to `time.wake_sunday` | The wake time of each weekday |
 | `switch.wake_monday` to `switch.wake_sunday` | Each weekday on or off |
+| `switch.wake_skip_next` | On while the next wake-up is skipped with **Skip next**. Switching it on skips the next one, switching it off lets it go again |
 | `sensor.wake_next` | The next wake moment, with single dates, vacations, the calendar and the phone alarm counted in |
 | `sensor.wake_today` | Today's wake moment, also after it has passed. Unknown when there is no wake-up today |
 | `sensor.wake_status` | `off`, `scheduled`, `ramping`, `snoozed`, `holding` or `vacation` |
@@ -32,6 +33,7 @@ The entity ids are in English whatever language Home Assistant runs in; the name
 - `reason`, `presence_ok` (whether the wake-up would go right now), `dry_run` and `control_lights`.
 - `exceptions`: a list, each with a `date`, one of `time`, `shift_minutes` and `skip`, and `effective`: the wake time it really gives, or `null`.
 - `vacations`: a list of periods, each with a `start` and an `end` date, both included.
+- `skipped_next`: the wake-up that `skip_next` skipped, as `{date, wake}`, as long as it is still ahead, or `null`. `wake` is the moment it would have gone, or `null` when that date would not have gone anyway, such as in a vacation. A card can show "Tomorrow 07:15 skipped" with a way to take it back.
 - How the light comes on: `ramp_minutes`, `ramp_lead_minutes` (how long before the wake time the ramp starts), `hold_minutes` (0 when the lights stay on), `ramp_steps` and `sunrise_color`. Each step has `brightness`, `kelvin` and `hs_color`: hue and saturation for a color light during a [sunrise](settings.md#sunrise-colors), or `null`.
 
 `sensor.wake_today` has the same `source`, `reason`, `ramp_start` and `presence_ok`, for today. Its `source` is `away` or `calendar` when today was skipped for that reason.
@@ -52,6 +54,8 @@ With one wake-up light an action needs no target. With more than one, pass its `
 | `life_dashboard_wake.set_vacation` | Adds a vacation from `start` up to and including `end` |
 | `life_dashboard_wake.clear_vacation` | Ends the vacation that contains `start`, or every vacation without it |
 | `life_dashboard_wake.get_schedule` | The coming `days` from today (1 to 31, 14 by default), as an answer |
+| `life_dashboard_wake.skip_next` | Skips the next wake-up that would go, with a skip on its date. Asked again while that skip stands, it changes nothing, so a button pressed twice does not skip two mornings |
+| `life_dashboard_wake.unskip_next` | Takes back what `skip_next` did: the date gets back what it had before, such as another time set for it |
 
 ```yaml
 action: life_dashboard_wake.set_exception
@@ -78,6 +82,18 @@ response_variable: result
 ```
 
 `start` answers `{started: true}`, or `{started: false, reason: already_running}` when a wake-up is already going. `snooze` answers `{snoozed: true}` or `false`.
+
+`skip_next` answers with the date and the moment it skipped, or `{skipped: false}` when no wake-up is coming:
+
+```yaml
+action: life_dashboard_wake.skip_next
+response_variable: result
+# result: {skipped: true, date: "2026-12-04", wake: "2026-12-04T07:15:00+01:00"}
+```
+
+`unskip_next` answers `{unskipped: true}`, or `false` when there was nothing to take back: the skipped moment has passed, or the date got another exception since.
+
+During a wake-up, `skip_next` skips the one after it. The skip is an ordinary exception for that date, so it shows in `exceptions` and `get_schedule` like any other. Clearing it or setting another exception on that date ends the skip as well.
 
 `get_schedule` gives every day with its wake moment, when the ramp starts and where it comes from:
 

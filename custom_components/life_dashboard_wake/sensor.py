@@ -62,6 +62,7 @@ class NextSensor(WakeEntity, SensorEntity):
             **alarm.ramp_attributes,
             "exceptions": alarm.exceptions,
             "vacations": alarm.schedule.vacations_as_list(),
+            "skipped_next": alarm.skipped_next,
             "dry_run": alarm.dry_run,
             "control_lights": alarm.control_lights,
         }

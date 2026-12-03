@@ -226,6 +226,9 @@
       },
       "sunday": {
         "name": "Zondag"
+      },
+      "skip_next": {
+        "name": "Volgende overslaan"
       }
     },
     "time": {
@@ -428,6 +431,26 @@
           "description": "Hoeveel dagen, van 1 tot 31."
         }
       }
+    },
+    "skip_next": {
+      "name": "Volgende overslaan",
+      "description": "Slaat de eerstvolgende wekker over met een uitzondering op die datum, en onthoudt wat die datum eerder had. Opnieuw gevraagd terwijl die overslag staat, verandert er niets. Antwoordt met skipped, de datum en het wekmoment.",
+      "fields": {
+        "config_entry": {
+          "name": "Lampenwekker",
+          "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        }
+      }
+    },
+    "unskip_next": {
+      "name": "Overslaan terugdraaien",
+      "description": "Geeft de datum die Volgende overslaan oversloeg terug wat hij eerder had, zolang die wekker nog moet komen. Antwoordt met unskipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Lampenwekker",
+          "description": "Welke wekker. Niet nodig met één wekker of met een doel."
+        }
+      }
     }
   },
   "exceptions": {
@@ -448,6 +471,9 @@
     },
     "range_too_long": {
       "message": "Een reeks data kan hoogstens {days} dagen lang zijn."
+    },
+    "nothing_to_skip": {
+      "message": "Er komt geen wekker om over te slaan."
     }
   },
   "issues": {

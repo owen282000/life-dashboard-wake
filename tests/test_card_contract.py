@@ -48,6 +48,7 @@ async def test_the_entities_are_found_by_device_and_translation_key(
         *(("switch", day) for day in WEEKDAYS),
         # The master switch is the one switch that is not a day.
         ("switch", "enabled"),
+        ("switch", "skip_next"),
         ("sensor", "next"),
         ("sensor", "today"),
         ("sensor", "status"),
@@ -196,6 +197,8 @@ NEXT_ATTRIBUTES = {
     "vacations",
     "dry_run",
     "control_lights",
+    "skipped_next",
+    "sunrise_color",
 }
 STATUS_ATTRIBUTES = {
     "step",

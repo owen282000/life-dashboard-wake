@@ -203,6 +203,8 @@ SERVICE_CLEAR_EXCEPTION: Final = "clear_exception"
 SERVICE_SET_VACATION: Final = "set_vacation"
 SERVICE_CLEAR_VACATION: Final = "clear_vacation"
 SERVICE_GET_SCHEDULE: Final = "get_schedule"
+SERVICE_SKIP_NEXT: Final = "skip_next"
+SERVICE_UNSKIP_NEXT: Final = "unskip_next"
 
 ATTR_CONFIG_ENTRY: Final = "config_entry"
 ATTR_DATE: Final = "date"

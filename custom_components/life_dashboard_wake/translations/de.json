@@ -226,6 +226,9 @@
       },
       "sunday": {
         "name": "Sonntag"
+      },
+      "skip_next": {
+        "name": "Nächsten auslassen"
       }
     },
     "time": {
@@ -428,6 +431,26 @@
           "description": "Wie viele Tage, von 1 bis 31."
         }
       }
+    },
+    "skip_next": {
+      "name": "Nächsten auslassen",
+      "description": "Lässt das nächste Wecken mit einer Ausnahme für dessen Datum aus und merkt sich, was dieses Datum vorher hatte. Erneut aufgerufen, solange das Auslassen besteht, ändert sich nichts. Antwortet mit skipped, dem Datum und dem Weckzeitpunkt.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        }
+      }
+    },
+    "unskip_next": {
+      "name": "Auslassen rückgängig machen",
+      "description": "Gibt dem Datum, das Nächsten auslassen ausgelassen hat, zurück, was es vorher hatte, solange dieses Wecken noch bevorsteht. Antwortet mit unskipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Lichtwecker",
+          "description": "Welcher Lichtwecker. Nicht nötig bei einem Lichtwecker oder mit einem Ziel."
+        }
+      }
     }
   },
   "exceptions": {
@@ -448,6 +471,9 @@
     },
     "range_too_long": {
       "message": "Eine Reihe von Daten kann höchstens {days} Tage lang sein."
+    },
+    "nothing_to_skip": {
+      "message": "Es steht kein Wecken an, das ausgelassen werden kann."
     }
   },
   "issues": {
