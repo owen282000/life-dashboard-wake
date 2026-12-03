@@ -32,7 +32,8 @@ async def test_diagnostics(
         "data": {"lights": [LEFT, RIGHT]},
         "options": {},
     }
-    assert diagnostics["card_url"] is None
+    # The card ships in the integration, so its URL carries the version and a hash.
+    assert diagnostics["card_url"].startswith("/life_dashboard_wake/life-dashboard-wake-card.js?v=")
     assert diagnostics["status"] == "ramping"
     assert diagnostics["status_attributes"]["step"] == 1
     assert diagnostics["schedule"]["exceptions"] == {"2026-12-04": {"shift_minutes": -30}}
