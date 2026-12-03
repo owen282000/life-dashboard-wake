@@ -6,10 +6,6 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-03
-
-The first public release: a wake-up light with a time per weekday, one-off changes, vacations, snooze, notifications on the phone, Assist and a card for your week.
-
 ### Added
 
 - Settings on the card. An administrator opens **Settings** under the schedule, in the
@@ -27,6 +23,13 @@ The first public release: a wake-up light with a time per weekday, one-off chang
   administrator, or an automation without a user, can change them. Both answer with the
   settings. The settings stay in the integration, so the wake-up light goes without a
   dashboard and two cards never disagree.
+
+## [0.3.0] - 2026-12-03
+
+The first public release: a wake-up light with a time per weekday, one-off changes, vacations, snooze, notifications on the phone, Assist and a card for your week.
+
+### Added
+
 - A notification on the phone while the lights come on, with Snooze and More: a longer
   snooze, Switch off with a question first, and skipping the next wake-up. It goes to the
   notify services of the Home Assistant app chosen under Configure, works on Android and
