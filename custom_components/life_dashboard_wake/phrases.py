@@ -14,7 +14,7 @@ LANGUAGES = ("en", "nl", "de")
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
         "channel": "Wake-up light",
-        "trial": "Trial mode: {name}",
+        "trial": "Test mode: {name}",
         "coming_on": "The lights are coming on, wake time {time}.",
         "is_skipped": "{day} is skipped.",
         "more_message": "Snooze longer, switch off, or skip the next wake-up.",
@@ -84,7 +84,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "de": {
         "channel": "Lichtwecker",
-        "trial": "Probemodus: {name}",
+        "trial": "Testmodus: {name}",
         "coming_on": "Die Lampen gehen an, Weckzeit {time}.",
         "is_skipped": "{day} wird ausgelassen.",
         "more_message": "Länger schlummern, ausschalten oder das nächste Wecken auslassen.",
