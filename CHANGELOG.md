@@ -38,3 +38,52 @@ All notable changes to this integration are documented here. The format follows
 - The card `custom:life-dashboard-wake-card` is served and loaded by the integration when
   it is installed with it.
 - English, Dutch and German.
+- More than one vacation: `set_vacation` adds a period, merged with any it overlaps or
+  touches, and `clear_vacation` with a date ends the one that holds it. The next sensor
+  shows them as `vacations`.
+- `set_exception` and `clear_exception` take an `end_date` for a run of dates. Each
+  exception shows `effective`, the wake time it comes to.
+- `source` on the next and today sensors: `schedule`, `exception`, `shift`, `once` (a
+  time on a day that is off), `off`, `vacation`, `calendar`, `phone`, and on today why a
+  wake-up was passed over at its start (`away`, `blocked`, `light_on`).
+- The service `get_schedule`, which answers with the coming days, and answers from
+  `start`, `stop` and `snooze`. `start` takes a duration, lights and an auto-off for that
+  one time.
+- Events `life_dashboard_wake_step` for every step and `life_dashboard_wake_skipped` when
+  a wake-up does not go. Every event carries the device, the entry, the name and whether
+  trial mode is on, and one that answers a call or a light switched off by hand has the
+  caller as its parent, so the logbook and automations see who did it. The logbook
+  describes them.
+- Options: leave the lights to an automation and only send the events, skip when a light
+  is on already, entities that hold the wake-up back ("not when"), a calendar whose
+  appointments skip a day (all-day ones, or those with a word in the title), and the next
+  alarm of a phone, which sets the wake time of its date.
+- Reconfigure, to change the name and the lights.
+- A repair issue for a chosen light that is gone or has been unavailable for an hour; it
+  goes away by itself when the light is back. The status shows `unavailable_lights`.
+
+### Changed
+
+- Configure folds everything but the lights and the build-up into sections, and asks who
+  has to be there only when there is more than one. The texts say steps instead of ramp,
+  explain kelvin with an example, show how long the build-up lasts, and say that a new
+  wake-up light is on right away from Monday to Friday at 07:00.
+- Only options that differ from the defaults are stored, so a better default reaches
+  every wake-up light that never changed it. Entries and .storage carry a minor version
+  and are brought up to date when loaded; a damaged file falls back part by part.
+- Switching the wake-up light off during a wake-up ends it.
+- A time set for one date goes before an appointment in the calendar.
+- The snooze length is called `duration`; `minutes` still works.
+
+### Fixed
+
+- A light that was unavailable gets the step it should be on as soon as it is back, and a
+  wake-up that starts without it says so in the log and in the started event.
+- Light commands run as background tasks of the wake-up light with a timeout of 15
+  seconds and a queue of one per light, so a light that does not answer no longer holds
+  up the next step or the shutdown.
+- Two wake-up lights that share a light no longer fight over it: the one that started
+  first drives it, an off from the other is not taken for someone switching it off, and
+  adding a light that already belongs to another wake-up light gives a warning.
+- Two names that make the same entity ids, such as Wake and wake, are refused.
+- A weekday time set with seconds is kept on the minute.

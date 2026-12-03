@@ -8,6 +8,28 @@ start:
       selector:
         config_entry:
           integration: life_dashboard_wake
+    duration:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          unit_of_measurement: min
+          mode: box
+    lights:
+      required: false
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    auto_off:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          unit_of_measurement: min
+          mode: box
 
 stop:
   target:
@@ -30,7 +52,7 @@ snooze:
       selector:
         config_entry:
           integration: life_dashboard_wake
-    minutes:
+    duration:
       required: false
       selector:
         number:
@@ -51,6 +73,10 @@ set_exception:
           integration: life_dashboard_wake
     date:
       required: true
+      selector:
+        date:
+    end_date:
+      required: false
       selector:
         date:
     time:
@@ -84,6 +110,10 @@ clear_exception:
       required: true
       selector:
         date:
+    end_date:
+      required: false
+      selector:
+        date:
 
 set_vacation:
   target:
@@ -114,3 +144,26 @@ clear_vacation:
       selector:
         config_entry:
           integration: life_dashboard_wake
+    start:
+      required: false
+      selector:
+        date:
+
+get_schedule:
+  target:
+    entity:
+      integration: life_dashboard_wake
+  fields:
+    config_entry:
+      required: false
+      selector:
+        config_entry:
+          integration: life_dashboard_wake
+    days:
+      required: false
+      default: 14
+      selector:
+        number:
+          min: 1
+          max: 31
+          mode: box

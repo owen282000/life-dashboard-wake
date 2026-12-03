@@ -3,78 +3,163 @@
     "step": {
       "user": {
         "title": "Add a wake-up light",
-        "description": "The lights come on slowly at the wake time of the day. The times, the days and the ramp are set after this.",
+        "description": "Lights that come on slowly, from warm and dim to bright. The wake-up light is on right away, Monday to Friday at 07:00. Change the times and the days on the card or on its device page, and the way the light builds up under Configure.",
         "data": {
           "name": "Name",
           "lights": "Lights",
-          "presence": "Only when present",
+          "presence": "Only when present"
+        },
+        "data_description": {
+          "name": "What this wake-up light is called. The entities take their names from it, so sensor.bedroom_next for Bedroom.",
+          "lights": "The lights that come on. A light without color temperature only gets a brightness.",
+          "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go."
+        }
+      },
+      "presence_mode": {
+        "title": "Who has to be there",
+        "description": "You chose more than one person or sensor. Is one of them enough, or do all of them have to be there?",
+        "data": {
           "presence_mode": "Who has to be there"
         },
         "data_description": {
-          "name": "What this wake-up light is called. The entities take their names from it.",
-          "lights": "The lights that come on. A light without color temperature only gets a brightness.",
-          "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go.",
-          "presence_mode": "Counts when more than one is chosen above."
+          "presence_mode": "Anyone of them: the wake-up light goes when at least one is home. All of them: only when everyone is."
+        }
+      },
+      "shared_lights": {
+        "title": "A light is shared",
+        "description": "{lights} already belongs to {wakes}. That works: the wake-up that starts first drives the light, and the other leaves it alone until then. Submit to go on, or go back and choose other lights."
+      },
+      "reconfigure": {
+        "title": "Name and lights",
+        "description": "A new name keeps the entity ids as they are, so automations and the card keep working.",
+        "data": {
+          "name": "Name",
+          "lights": "Lights"
+        },
+        "data_description": {
+          "name": "What this wake-up light is called. The entities take their names from it, so sensor.bedroom_next for Bedroom.",
+          "lights": "The lights that come on. A light without color temperature only gets a brightness."
         }
       }
     },
     "error": {
       "name_required": "Give the wake-up light a name.",
       "lights_required": "Choose at least one light.",
-      "name_exists": "There is already a wake-up light with this name."
+      "name_exists": "There is already a wake-up light with this name, or with one that only differs in capitals, spaces or accents."
+    },
+    "abort": {
+      "reconfigure_successful": "The wake-up light has been changed."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Wake-up light",
-        "description": "The lights, presence and what happens around the ramp. The ramp itself is on the next page.",
+        "description": "The lights and how they build up. The rest is folded away below and works as it is for most people. The steps themselves are on the next page.",
         "data": {
           "lights": "Lights",
-          "presence": "Only when present",
-          "presence_mode": "Who has to be there",
-          "ramp_mode": "Ramp",
-          "ramp_timing": "When the ramp begins",
-          "transition": "Fade per step",
-          "auto_off": "Lights off after",
-          "end_state": "Set an end state before switching off",
-          "end_kelvin": "End state color temperature",
-          "end_brightness": "End state brightness",
-          "stop_on_light_off": "Switching a light off stops the wake-up",
-          "snooze": "Snooze",
-          "after_snooze": "After a snooze",
+          "ramp_mode": "How the light builds up",
+          "ramp_timing": "When it begins",
           "dry_run": "Trial mode"
         },
         "data_description": {
           "lights": "The lights that come on. A light without color temperature only gets a brightness.",
-          "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go.",
-          "presence_mode": "Counts when more than one is chosen above.",
-          "ramp_mode": "Steps is a list of brightness and color temperature you fill in yourself. A curve goes evenly from a start to an end.",
-          "ramp_timing": "At the wake time the lights start at their dimmest. Done at the wake time starts earlier, so the lights are at their brightest by then.",
-          "transition": "How long a light takes to move to the next step.",
-          "auto_off": "Minutes the lights stay on after the last step. 0 leaves them on.",
-          "end_state": "Just before the lights go off they get this color temperature and brightness, so they come on warm the next time you switch them on.",
-          "stop_on_light_off": "If you switch one of the lights off while the wake-up is going, it ends and all of them go off.",
-          "snooze": "How long a snooze lasts.",
-          "after_snooze": "Build up again from the first step in half the time, or go straight back to where the lights were.",
-          "dry_run": "Everything runs, the timers, the status and the events, but the lights are left alone. For trying it next to what you use now."
+          "ramp_mode": "Steps: a short list of brightness and color temperature you fill in yourself. Curve: the light goes evenly from a start to an end.",
+          "ramp_timing": "At the wake time: the lights start at their dimmest then. Done at the wake time: they start earlier and are at their brightest by then.",
+          "dry_run": "The lights stay off, so you can first see whether the times are right. Everything else runs: the status, the card and the events."
+        },
+        "sections": {
+          "conditions": {
+            "name": "When it does not go",
+            "description": "Leave all of this empty to wake up on every day the schedule says.",
+            "data": {
+              "presence": "Only when present",
+              "presence_mode": "Who has to be there",
+              "blockers": "Not when",
+              "skip_if_light_on": "Not when a light is already on"
+            },
+            "data_description": {
+              "presence": "A person, a device tracker, a zone or a binary sensor such as a bed sensor. The wake-up light only goes when they are home or on at the moment it starts. Leave empty to always go.",
+              "presence_mode": "Anyone of them: one at home is enough. All of them: everyone has to be there.",
+              "blockers": "Entities that hold the wake-up back while they are on or home, for example an input boolean Day off or a person who works nights.",
+              "skip_if_light_on": "When one of the lights is on at the start, you are up already and the wake-up does not go."
+            }
+          },
+          "sources": {
+            "name": "Phone and calendar",
+            "description": "Where the wake time can come from besides the schedule.",
+            "data": {
+              "phone_alarm": "Follow the alarm of a phone",
+              "calendar": "Skip days with an appointment",
+              "calendar_keyword": "Word in the appointment"
+            },
+            "data_description": {
+              "phone_alarm": "The Next alarm sensor of the Home Assistant app. On the date of that alarm the lights follow it; on other days the schedule counts.",
+              "calendar": "A calendar with days off or shifts. A day with a matching appointment gets no wake-up.",
+              "calendar_keyword": "Only appointments with this word in their title count, for example Off or Night. Leave empty to count every appointment that lasts all day."
+            }
+          },
+          "light_behavior": {
+            "name": "The lights",
+            "description": "What the lights do during and after the build-up.",
+            "data": {
+              "transition": "Fade per step",
+              "auto_off": "Lights off after",
+              "end_state": "Set an end state before switching off",
+              "end_kelvin": "End state color temperature",
+              "end_brightness": "End state brightness",
+              "stop_on_light_off": "Switching a light off stops the wake-up",
+              "control_lights": "Send the lights their steps"
+            },
+            "data_description": {
+              "transition": "Seconds a light takes to move to the next step.",
+              "auto_off": "Minutes the lights stay on after the last step. 0 leaves them on.",
+              "end_state": "Just before the lights go off they get the color and brightness below, so they come on warm the next time you switch them on.",
+              "end_kelvin": "In kelvin: 2200 K is warm candlelight, 4000 K is white.",
+              "end_brightness": "In percent.",
+              "stop_on_light_off": "If you switch one of the lights off while the wake-up is going, it ends and all of them go off.",
+              "control_lights": "Switch this off to drive the lights yourself, for example a color light, a scene or the blinds, from an automation on the events. The status and the events stay."
+            }
+          },
+          "snoozing": {
+            "name": "Snooze",
+            "description": "What Snooze on the card or the snooze action does.",
+            "data": {
+              "snooze": "Snooze length",
+              "after_snooze": "After a snooze"
+            },
+            "data_description": {
+              "snooze": "Minutes the lights stay off.",
+              "after_snooze": "Build up again from the first step in half the time, or go straight back to where the lights were."
+            }
+          }
+        }
+      },
+      "presence_mode": {
+        "title": "Who has to be there",
+        "description": "You chose more than one person or sensor. Is one of them enough, or do all of them have to be there?",
+        "data": {
+          "presence_mode": "Who has to be there"
+        },
+        "data_description": {
+          "presence_mode": "Anyone of them: the wake-up light goes when at least one is home. All of them: only when everyone is."
         }
       },
       "steps": {
         "title": "Steps",
-        "description": "The steps of the ramp, from the first to the last.",
+        "description": "The steps from the first to the last. As saved: {count} steps, {duration} minutes from the first step to the last. Kelvin is the color of the light: 2200 K is warm candlelight, 4000 K is white.",
         "data": {
           "steps": "Steps",
           "step_minutes": "Time between steps"
         },
         "data_description": {
-          "steps": "Each step is a brightness in percent and a color temperature in kelvin.",
-          "step_minutes": "The ramp lasts this long times the number of steps minus one."
+          "steps": "Each step is a brightness in percent and a color temperature in kelvin, for example 5% at 2200 K.",
+          "step_minutes": "Minutes from one step to the next."
         }
       },
       "curve": {
         "title": "Curve",
-        "description": "The lights go evenly from the start to the end.",
+        "description": "The lights go evenly from the start to the end. As saved: {count} steps over {duration} minutes. 2200 K is warm candlelight, 4000 K is white.",
         "data": {
           "curve_start_brightness": "Start brightness",
           "curve_start_kelvin": "Start color temperature",
@@ -84,14 +169,18 @@
           "curve_interval": "Time between steps"
         },
         "data_description": {
-          "curve_duration": "How long the ramp takes from start to end.",
-          "curve_interval": "How often the lights get a new value. Shorter is smoother and sends more commands."
+          "curve_start_brightness": "How bright the first step is, in percent.",
+          "curve_start_kelvin": "The color of the first step. Low is warm: 2200 K is candlelight.",
+          "curve_end_brightness": "How bright the last step is, in percent.",
+          "curve_end_kelvin": "The color of the last step. 3000 K is warm white, 4000 K is white.",
+          "curve_duration": "Minutes from the first step to the last.",
+          "curve_interval": "Seconds between two steps. Shorter is smoother and sends more commands."
         }
       }
     },
     "error": {
       "lights_required": "Choose at least one light.",
-      "invalid_steps": "Give at least one step, each with a brightness from 1 to 100 and a color temperature from 1000 to 10000 K."
+      "invalid_steps": "Give at least one step, each with a brightness from 1 to 100% and a color temperature from 1000 to 10000 K."
     }
   },
   "entity": {
@@ -200,17 +289,29 @@
   "services": {
     "start": {
       "name": "Start",
-      "description": "Starts the wake-up now, whatever the schedule, presence and the master switch say. Also a way to try your settings.",
+      "description": "Starts the wake-up now, whatever the schedule, presence and the master switch say. Also a way to try your settings. Answers with started, and a reason when it did not start.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
           "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Minutes from the first step to the last, for this time only."
+        },
+        "lights": {
+          "name": "Lights",
+          "description": "Other lights for this time only."
+        },
+        "auto_off": {
+          "name": "Lights off after",
+          "description": "Minutes the lights stay on after the last step, for this time only. 0 leaves them on."
         }
       }
     },
     "stop": {
       "name": "Stop",
-      "description": "Ends a wake-up that is going: the lights get their end state and go off. Does nothing when no wake-up is going.",
+      "description": "Ends a wake-up that is going: the lights get their end state and go off. Does nothing when no wake-up is going. Answers with stopped.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -220,21 +321,21 @@
     },
     "snooze": {
       "name": "Snooze",
-      "description": "Switches the lights off and brings them back after the snooze, building up again in half the time or straight back to where they were, as set under Configure. Does nothing when no wake-up is going.",
+      "description": "Switches the lights off and brings them back after the snooze, building up again in half the time or straight back to where they were, as set under Configure. Does nothing when no wake-up is going. Answers with snoozed.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
           "description": "Which wake-up light. Not needed with one wake-up light or with a target."
         },
-        "minutes": {
-          "name": "Minutes",
-          "description": "How long to snooze. The duration set under Configure when left out."
+        "duration": {
+          "name": "Duration",
+          "description": "How many minutes to snooze. The length set under Configure when left out."
         }
       }
     },
     "set_exception": {
       "name": "Set exception",
-      "description": "Makes one date different from the schedule: another time, a shift or no wake-up. Give exactly one of time, shift and skip. It replaces an earlier exception for that date.",
+      "description": "Makes a date, or a run of dates, different from the schedule: another time, a shift or no wake-up. Give exactly one of time, shift and skip. It replaces an earlier exception for those dates.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -244,9 +345,13 @@
           "name": "Date",
           "description": "The date the exception is for. Today or later."
         },
+        "end_date": {
+          "name": "Until",
+          "description": "The last date of a run, included. Leave empty for one date."
+        },
         "time": {
           "name": "Time",
-          "description": "The wake time for that date. Also works on a day that is switched off."
+          "description": "The wake time for that date. On a day that is switched off this is a one-off wake-up."
         },
         "shift_minutes": {
           "name": "Shift",
@@ -260,7 +365,7 @@
     },
     "clear_exception": {
       "name": "Clear exception",
-      "description": "Puts one date back on the schedule.",
+      "description": "Puts a date, or a run of dates, back on the schedule.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -269,12 +374,16 @@
         "date": {
           "name": "Date",
           "description": "The date to put back on the schedule."
+        },
+        "end_date": {
+          "name": "Until",
+          "description": "The last date of a run, included. Leave empty for one date."
         }
       }
     },
     "set_vacation": {
-      "name": "Set vacation",
-      "description": "No wake-up from a date up to and including another. It replaces an earlier vacation, and goes before exceptions in that period.",
+      "name": "Add vacation",
+      "description": "No wake-up from a date up to and including another. It comes next to other vacations, and one that overlaps or touches another becomes one with it. A vacation goes before exceptions.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
@@ -292,11 +401,29 @@
     },
     "clear_vacation": {
       "name": "Clear vacation",
-      "description": "Ends the vacation, so the schedule counts again.",
+      "description": "Ends a vacation, so the schedule counts again.",
       "fields": {
         "config_entry": {
           "name": "Wake-up light",
           "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "start": {
+          "name": "Date in the vacation",
+          "description": "Any date in the vacation to end. Leave empty to end all of them."
+        }
+      }
+    },
+    "get_schedule": {
+      "name": "Get schedule",
+      "description": "Answers with the coming days from today: the wake moment, the start of the build-up, where it comes from, and why a day is skipped.",
+      "fields": {
+        "config_entry": {
+          "name": "Wake-up light",
+          "description": "Which wake-up light. Not needed with one wake-up light or with a target."
+        },
+        "days": {
+          "name": "Days",
+          "description": "How many days, from 1 to 31."
         }
       }
     }
@@ -315,7 +442,20 @@
       "message": "That date has passed."
     },
     "end_before_start": {
-      "message": "The Until date is before the From date."
+      "message": "The Until date is before the first date."
+    },
+    "range_too_long": {
+      "message": "A run of dates can be at most {days} days."
+    }
+  },
+  "issues": {
+    "missing_lights": {
+      "title": "{name}: a light is gone",
+      "description": "{lights} no longer exists in Home Assistant, so it will not come on at the wake time. Choose other lights for {name} with Reconfigure on its integration page. This message goes away by itself when the light is back."
+    },
+    "unavailable_lights": {
+      "title": "{name}: a light cannot be reached",
+      "description": "{lights} has been unavailable for more than an hour, so it may not come on at the wake time. Check that it has power and a connection. As soon as it is back during a wake-up, it gets the step it should be on. This message goes away by itself."
     }
   }
 }

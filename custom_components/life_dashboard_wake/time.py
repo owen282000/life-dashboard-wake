@@ -38,5 +38,5 @@ class DayTime(WakeEntity, TimeEntity):
         return self.alarm.schedule.days[self._weekday].time
 
     async def async_set_value(self, value: time) -> None:
-        """Change the wake time."""
-        self.alarm.set_day_time(self._weekday, value.replace(tzinfo=None))
+        """Change the wake time. A wake time is a minute on the clock, as an exception is."""
+        self.alarm.set_day_time(self._weekday, value.replace(second=0, microsecond=0, tzinfo=None))

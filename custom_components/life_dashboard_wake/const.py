@@ -6,6 +6,9 @@ from typing import Any, Final
 
 DOMAIN: Final = "life_dashboard_wake"
 
+# The same as in manifest.json.
+VERSION: Final = "0.2.0"
+
 DEFAULT_NAME: Final = "Wake"
 
 # Monday is 0, as in datetime.weekday(). The keys end up in entity ids, so they stay
@@ -48,6 +51,16 @@ CONF_STOP_ON_LIGHT_OFF: Final = "stop_on_light_off"
 CONF_SNOOZE: Final = "snooze"
 CONF_AFTER_SNOOZE: Final = "after_snooze"
 CONF_DRY_RUN: Final = "dry_run"
+# Off: no light commands at all, only the events and the status, for whoever drives
+# the lights (or the blinds) from an automation.
+CONF_CONTROL_LIGHTS: Final = "control_lights"
+CONF_SKIP_IF_LIGHT_ON: Final = "skip_if_light_on"
+# Entities that hold the wake-up back while they are on or home.
+CONF_BLOCKERS: Final = "blockers"
+CONF_CALENDAR: Final = "calendar"
+CONF_CALENDAR_KEYWORD: Final = "calendar_keyword"
+# A timestamp sensor with the next alarm of a phone.
+CONF_PHONE_ALARM: Final = "phone_alarm"
 
 # A step in the list of steps.
 STEP_BRIGHTNESS: Final = "brightness"
@@ -103,6 +116,12 @@ DEFAULT_OPTIONS: Final[dict[str, Any]] = {
     CONF_SNOOZE: 9,
     CONF_AFTER_SNOOZE: AFTER_SNOOZE_RAMP,
     CONF_DRY_RUN: False,
+    CONF_CONTROL_LIGHTS: True,
+    CONF_SKIP_IF_LIGHT_ON: False,
+    CONF_BLOCKERS: [],
+    CONF_CALENDAR: None,
+    CONF_CALENDAR_KEYWORD: "",
+    CONF_PHONE_ALARM: None,
 }
 
 # A new alarm: 07:00 every day, on from Monday to Friday.
@@ -122,13 +141,26 @@ REASON_LIGHT_OFF: Final = "light_off"
 REASON_OPTIONS: Final = "options"
 REASON_AUTO_OFF: Final = "auto_off"
 REASON_RAMP_DONE: Final = "ramp_done"
+REASON_DISABLED: Final = "disabled"
 
-# What a day does.
+REASON_PHONE: Final = "phone"
+
+# What a day does and why. An exception that skips a day that is on is `exception`
+# without a wake moment; a time on a day that is off is `once`.
 SOURCE_SCHEDULE: Final = "schedule"
-SOURCE_SHIFTED: Final = "shifted"
-SOURCE_SKIPPED: Final = "skipped"
-SOURCE_VACATION: Final = "vacation"
+SOURCE_EXCEPTION: Final = "exception"
+SOURCE_SHIFT: Final = "shift"
+SOURCE_ONCE: Final = "once"
 SOURCE_OFF: Final = "off"
+SOURCE_VACATION: Final = "vacation"
+SOURCE_CALENDAR: Final = "calendar"
+SOURCE_PHONE: Final = "phone"
+
+# Why a day that would have gone did not, decided at the moment it would start.
+SKIP_AWAY: Final = "away"
+SKIP_BLOCKED: Final = "blocked"
+SKIP_LIGHT_ON: Final = "light_on"
+SKIP_CALENDAR: Final = "calendar"
 
 STATUS_OFF: Final = "off"
 STATUS_SCHEDULED: Final = "scheduled"
@@ -149,6 +181,16 @@ EVENT_STARTED: Final = f"{DOMAIN}_started"
 EVENT_FINISHED: Final = f"{DOMAIN}_finished"
 EVENT_STOPPED: Final = f"{DOMAIN}_stopped"
 EVENT_SNOOZED: Final = f"{DOMAIN}_snoozed"
+EVENT_STEP: Final = f"{DOMAIN}_step"
+EVENT_SKIPPED: Final = f"{DOMAIN}_skipped"
+EVENTS: Final = (
+    EVENT_STARTED,
+    EVENT_STEP,
+    EVENT_FINISHED,
+    EVENT_STOPPED,
+    EVENT_SNOOZED,
+    EVENT_SKIPPED,
+)
 
 SERVICE_START: Final = "start"
 SERVICE_STOP: Final = "stop"
@@ -157,13 +199,19 @@ SERVICE_SET_EXCEPTION: Final = "set_exception"
 SERVICE_CLEAR_EXCEPTION: Final = "clear_exception"
 SERVICE_SET_VACATION: Final = "set_vacation"
 SERVICE_CLEAR_VACATION: Final = "clear_vacation"
+SERVICE_GET_SCHEDULE: Final = "get_schedule"
 
 ATTR_CONFIG_ENTRY: Final = "config_entry"
 ATTR_DATE: Final = "date"
 ATTR_TIME: Final = "time"
 ATTR_SKIP: Final = "skip"
 ATTR_SHIFT: Final = "shift_minutes"
+ATTR_END_DATE: Final = "end_date"
 ATTR_MINUTES: Final = "minutes"
+ATTR_DURATION: Final = "duration"
+ATTR_LIGHTS: Final = "lights"
+ATTR_AUTO_OFF: Final = "auto_off"
+ATTR_DAYS: Final = "days"
 ATTR_START: Final = "start"
 ATTR_END: Final = "end"
 
@@ -171,4 +219,6 @@ ATTR_END: Final = "end"
 CARD_FILENAME: Final = "life-dashboard-wake-card.js"
 CARD_URL: Final = f"/{DOMAIN}/{CARD_FILENAME}"
 
+# The stored schedule. Minor 2: a list of vacations instead of one.
 STORAGE_VERSION: Final = 1
+STORAGE_MINOR_VERSION: Final = 2

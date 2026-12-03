@@ -859,8 +859,10 @@ async def test_the_schedule_survives_a_restart(
     assert hass.states.get("switch.wake_friday").state == "off"
     found = hass.states.get("sensor.wake_next")
     assert found.state == "2026-12-05T08:30:00+00:00"
-    assert found.attributes["exceptions"] == [{"date": "2026-12-07", "shift_minutes": 45}]
-    assert found.attributes["vacation"] == {"start": "2026-12-09", "end": "2026-12-23"}
+    assert found.attributes["exceptions"] == [
+        {"date": "2026-12-07", "shift_minutes": 45, "effective": "07:45"}
+    ]
+    assert found.attributes["vacations"] == [{"start": "2026-12-09", "end": "2026-12-23"}]
 
 
 async def test_a_planned_start_during_a_run_is_left_out(
@@ -966,7 +968,7 @@ async def test_a_light_command_that_fails_does_not_stop_the_run(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     await move_to(WAKE)
-    assert "light.turn_on failed" in caplog.text
+    assert "light.turn_on for light.night_lamp_left failed" in caplog.text
     assert status(hass) == "ramping"
     await move_to(WAKE + minutes(2))
     assert attributes(hass)["step"] == 2

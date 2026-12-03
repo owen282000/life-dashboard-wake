@@ -34,13 +34,13 @@ def _plan_attributes(plan: DayPlan | None) -> dict[str, Any]:
 
 
 class NextSensor(WakeEntity, SensorEntity):
-    """The next wake moment, with exceptions and the vacation counted in."""
+    """The next wake moment, with exceptions and vacations counted in."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_translation_key = "next"
     # What describes the schedule and the ramp changes when you change it, not with
     # time; the recorder has no use for a copy at every state.
-    _unrecorded_attributes = frozenset({"exceptions", "vacation", "ramp_steps"})
+    _unrecorded_attributes = frozenset({"exceptions", "vacations", "ramp_steps"})
 
     def __init__(self, entry: WakeConfigEntry) -> None:
         """Set up the sensor."""
@@ -54,12 +54,16 @@ class NextSensor(WakeEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """When the ramp starts and why, how it goes, and what differs from the schedule."""
+        alarm = self.alarm
         return {
-            **_plan_attributes(self.alarm.next),
-            "presence_ok": self.alarm.presence_ok(),
-            **self.alarm.ramp_attributes,
-            "exceptions": self.alarm.exceptions,
-            "vacation": self.alarm.schedule.as_dict()["vacation"],
+            **_plan_attributes(alarm.next),
+            "source": alarm.next.source if alarm.next else None,
+            "presence_ok": alarm.presence_ok(),
+            **alarm.ramp_attributes,
+            "exceptions": alarm.exceptions,
+            "vacations": alarm.schedule.vacations_as_list(),
+            "dry_run": alarm.dry_run,
+            "control_lights": alarm.control_lights,
         }
 
 
@@ -75,16 +79,16 @@ class TodaySensor(WakeEntity, SensorEntity):
 
     @property
     def native_value(self) -> datetime | None:
-        """Today's wake moment."""
-        return self.alarm.today.wake if self.alarm.today else None
+        """Today's wake moment, or none when it was passed over at its start."""
+        today = self.alarm.today_plan
+        return today.wake if today else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """When the ramp starts and why."""
-        today = self.alarm.today
+        """When the ramp starts, and where the wake time comes from or why it is not."""
         return {
-            **_plan_attributes(today),
-            "source": today.source if today else None,
+            **_plan_attributes(self.alarm.today_plan),
+            "source": self.alarm.today_source,
             "presence_ok": self.alarm.presence_ok(),
         }
 
