@@ -589,3 +589,11 @@ test("the version in the card matches package.json", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(VERSION, pkg.version);
 });
+
+test("a one-off time moves within its own date, as the integration keeps it", () => {
+  const days = week({ saturday: { on: false } });
+  const early = weekPlan({ today: "2026-12-03", days, exceptions: readExceptions([{ date: "2026-12-05", time: "00:15" }]) })[2];
+  assert.deepEqual(exceptionRequest(early, { shift: -30 }), { service: "set_exception", data: { date: "2026-12-05", time: "00:00:00" } });
+  const late = weekPlan({ today: "2026-12-03", days, exceptions: readExceptions([{ date: "2026-12-05", time: "23:45" }]) })[2];
+  assert.deepEqual(exceptionRequest(late, { shift: 30 }), { service: "set_exception", data: { date: "2026-12-05", time: "23:59:00" } });
+});

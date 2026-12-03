@@ -942,9 +942,10 @@ export function exceptionRequest(row, change) {
   }
   const delta = finite(change.shift) ?? 0;
   if (!row.dayOn) {
-    // A one-off time on a day that is off has no schedule to move from.
+    // A one-off time on a day that is off has no schedule to move from, and stays on its date.
     if (row.wake === null) return null;
-    return { service: "set_exception", data: { date: row.date, time: clockText(row.wake + delta) } };
+    const moved = Math.min(Math.max(row.wake + delta, 0), DAY_MINUTES - 1);
+    return { service: "set_exception", data: { date: row.date, time: clockText(moved) } };
   }
   const current = row.kind === "on" ? row.wake - row.base : 0;
   const total = Math.min(Math.max(current + delta, -row.base), DAY_MINUTES - 1 - row.base);
