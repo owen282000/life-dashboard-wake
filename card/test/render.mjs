@@ -34,44 +34,46 @@ const server = createServer((request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = `http://127.0.0.1:${server.address().port}/card/test/harness.html`;
 
-// Phone width is a 360px card with the harness's 24px around it. A shot without a height is
-// as tall as its page.
+// A phone is a frame of 360 by 780 inside the page, since headless Chrome has no window under
+// 500px. A shot without a height is as tall as its page. Heroes go to docs/.
 const nl = "&lang=nl";
-const roster = "&one=roster";
+const phone = "frame=360x780&";
+const docs = resolve(root, "docs");
 const shots = [
-  ["week-light", "?theme=light&one=week", 408],
-  ["week-dark", "?theme=dark&one=week", 408],
-  ["dutch-light", `?theme=light&one=week${nl}`, 408],
-  ["dutch-dark", `?theme=dark&one=week${nl}`, 408],
-  ["day-panel-light", `?theme=light&one=presets${nl}&open=4`, 408],
-  ["day-panel-dark", "?theme=dark&one=presets&open=1", 408],
-  ["day-off-panel-light", "?theme=light&one=week&open=3&cfg={%22presets%22:[{%22name%22:%22Early%22,%22time%22:%2205:45%22},{%22name%22:%22Late%22,%22time%22:%2213:00%22}]}", 408],
-  ["fortnight-light", `?theme=light${roster}${nl}`, 408],
-  ["fortnight-dark", `?theme=dark${roster}&page=1`, 408],
-  ["dry-run-light", `?theme=light&one=dryrun${nl}`, 408],
-  ["dry-run-dark", "?theme=dark&one=dryrun", 408],
-  ["unreachable-light", `?theme=light&one=unreachable${nl}`, 408],
-  ["unreachable-dark", "?theme=dark&one=halfway", 408],
-  ["lamp-light", `?theme=light&one=lamp${nl}`, 408],
-  ["kid-light", `?theme=light&one=kid${nl}`, 408],
-  ["kid-dark", "?theme=dark&one=kidweek", 408],
-  ["text-200-light", `?theme=light&one=week${nl}&text=2`, 408],
-  ["text-200-dark", "?theme=dark&one=ramping&lang=de&text=2", 408],
-  ["text-200-panel", "?theme=light&one=presets&text=2&open=1", 408],
-  ["off-light", `?theme=light&one=off${nl}`, 408],
-  ["confirm-start-dark", `?theme=dark&one=week${nl}&arm=start`, 408],
-  ["vacations-light", `?theme=light&one=holidays${nl}&holiday=1`, 408],
-  ["compact-dark", "?theme=dark&one=compact,kidweek,holidays&cfg={%22compact%22:true}&titles=Bedroom,Kids%20room,Guest%20room", 408],
-  ["compact-light", `?theme=light&one=compact,dryweek&cfg={%22compact%22:true}&titles=Slaapkamer,Logeerkamer${nl}&open=1`, 408],
-  ["ramping-light", "?theme=light&one=ramping", 408],
-  ["ramping-dark", "?theme=dark&one=ramping", 408],
-  ["snoozed-dark", "?theme=dark&one=snoozed", 408],
-  ["sunrise-dark", "?theme=dark&one=sunrise", 408],
-  ["twelve-hour", "?theme=light&one=week&lang=en-US&open=1", 408],
-  ["rtl-arabic", "?theme=dark&one=week&dir=rtl&lang=ar&open=1", 408],
-  ["japanese", "?theme=light&one=ramping&lang=ja", 408],
-  ["narrow-240", "?theme=light&one=week&width=240&open=1", 288],
-  ["ha-dark", "?theme=ha-dark&one=week", 408],
+  // The small card in every state, the tile, and two side by side.
+  ["states-light", "?theme=light&sheet=states", 760],
+  ["states-dark", "?theme=dark&sheet=states", 760],
+  ["states-dutch-light", `?theme=light&sheet=states${nl}`, 760],
+  ["states-dutch-dark", `?theme=dark&sheet=states${nl}`, 760],
+  // On a phone: the dashboard, the sheet, a day, and the morning.
+  ["phone-dashboard-light", `?${phone}theme=light&dash=phone`, 360, 780],
+  ["phone-dashboard-dutch-dark", `?${phone}theme=dark&dash=phone${nl}`, 360, 780],
+  ["phone-schedule-light", `?${phone}theme=light&dash=phone&open=1`, 360, 780],
+  ["phone-schedule-dutch-dark", `?${phone}theme=dark&dash=phone&open=1${nl}`, 360, 780],
+  ["phone-day-dark", `?${phone}theme=dark&dash=phone&date=2026-12-04`, 360, 780],
+  ["phone-day-dutch-light", `?${phone}theme=light&dash=phone&date=2026-12-07&cfg={%22presets%22:[{%22name%22:%22Vroeg%22,%22time%22:%2205:45%22},{%22name%22:%22Laat%22,%22time%22:%2213:00%22}]}${nl}`, 360, 780],
+  ["phone-morning-dark", `?${phone}theme=dark&dash=phone&scenario=ramping`, 360, 780],
+  ["phone-morning-dutch-light", `?${phone}theme=light&dash=phone&scenario=ramping${nl}`, 360, 780],
+  // On a computer: the dashboard and the dialog.
+  ["desktop-dashboard-light", "?theme=light&dash=desktop", 1280, 800],
+  ["desktop-schedule-dark", "?theme=dark&dash=desktop&open=1", 1280, 800],
+  ["desktop-day-dutch-light", `?theme=light&dash=desktop&date=2026-12-04${nl}`, 1280, 800],
+  // 200% text, as a phone with large text gives it.
+  ["text-200-small-light", "?frame=360x900&theme=light&one=small,smallramping,tile&width=344&pad=8&text=2", 360, 900],
+  ["text-200-small-dutch-dark", `?frame=360x900&theme=dark&one=small,smallskipped,smalloff&width=344&pad=8&text=2${nl}`, 360, 900],
+  ["text-200-schedule-light", `?${phone}theme=light&dash=phone&open=1&text=2`, 360, 780],
+  // The whole schedule on the dashboard, display: full.
+  ["full-light", "?theme=light&one=week", 408],
+  ["full-dutch-dark", `?theme=dark&one=presets&open=4${nl}`, 408],
+  ["full-ramping-dark", "?theme=dark&one=ramping", 408],
+  ["rtl-arabic", "?theme=dark&one=small,week&dir=rtl&lang=ar", 408],
+  ["japanese", "?theme=light&one=smallramping,small&lang=ja", 408],
+  ["ha-dark", "?theme=ha-dark&one=small,tile", 408],
+  // The README.
+  ["readme-hero", "?theme=dark&hero=desktop", 900, 742, docs],
+  ["readme-hero-light", "?theme=light&hero=desktop", 900, 742, docs],
+  ["readme-hero-phone", "?frame=408x701&theme=dark&hero=phone", 408, 701, docs],
+  ["readme-hero-phone-light", "?frame=408x701&theme=light&hero=phone", 408, 701, docs],
   // Every sample side by side, for a look across all of them; too large to keep in the repository.
   ["gallery-light", "?theme=light", 880, 12000, galleryDir],
   ["gallery-dark", "?theme=dark", 880, 12000, galleryDir],

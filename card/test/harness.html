@@ -70,10 +70,12 @@
   .cap .slot { width: 344px; }
   .pair { display: grid; grid-template-columns: 168px 168px; gap: 8px; }
   .hero-stage { display: flex; gap: 24px; align-items: flex-start; }
-  body.hero-desktop { width: 900px; height: 742px; box-sizing: border-box; padding: 32px 28px; overflow: hidden; }
+  html.view body.hero-desktop { width: 900px; height: 742px; box-sizing: border-box; padding: 0 28px; overflow: hidden;
+    display: flex; align-items: center; }
+  body.hero-desktop .hero-stage { flex: 1 1 auto; min-width: 0; }
   body.hero-desktop .hero-left { width: 360px; flex: none; padding-top: 4px; }
   body.hero-desktop .hero-right { flex: 1 1 auto; min-width: 0; }
-  body.hero-phone { width: 408px; height: 701px; box-sizing: border-box; padding: 16px 24px 0; overflow: hidden; }
+  html.view body.hero-phone { width: 408px; height: 701px; box-sizing: border-box; padding: 16px 24px 0; overflow: hidden; }
   body.hero-phone .hero-stage { flex-direction: column; gap: 20px; }
   body.hero-phone .hero-left { width: 360px; }
   body.hero-phone .hero-right { width: 408px; margin: 0 -24px; }
@@ -786,6 +788,7 @@
     const slots = ids.map((id, index) => mount(id, Number(params.get("width") || 360), titles[index] ? { config: { title: titles[index] } } : {}));
     const column = document.createElement("div");
     column.style.cssText = "display: grid; gap: 12px;";
+    if (params.has("pad")) document.body.style.padding = `${params.get("pad")}px`;
     column.append(...slots);
     document.body.append(column);
     await settle(60);
@@ -939,7 +942,12 @@
       document.body.classList.add(`hero-${kind}`);
       const slot = mainCard();
       const left = html(`<div class="hero-left"></div>`);
-      left.append(bedroom(slot));
+      if (kind === "phone") left.append(section(headingOf("bed", say("Bedroom", "Slaapkamer")), slot));
+      else {
+        left.append(bedroom(slot), kidsroom(wake("tile", 344, { config: { title: say("Kids room", "Kinderkamer"), controls: "snooze_only" },
+          world: { scenario } })));
+        left.style.cssText = "display: flex; flex-direction: column; gap: 20px;";
+      }
       const right = html(`<div class="hero-right"></div>`);
       const stage = html(`<div class="hero-stage"></div>`);
       stage.append(left, right);
