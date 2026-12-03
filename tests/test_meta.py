@@ -19,8 +19,10 @@ from custom_components.life_dashboard_wake.const import (
     CARD_FILENAME,
     DOMAIN,
     EVENT_FINISHED,
+    EVENT_SKIPPED,
     EVENT_SNOOZED,
     EVENT_STARTED,
+    EVENT_STEP,
     EVENT_STOPPED,
     EVENTS,
     STATUSES,
@@ -188,14 +190,15 @@ def test_the_events_are_named_after_the_domain() -> None:
     }
 
 
-def test_the_readme_names_every_service_and_event() -> None:
-    # The README is written on its own branch; this holds it to what 0.1.0 had, and the
-    # services and events of 0.2.0 join once it describes them.
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for service in SERVICES[:-1]:
-        assert f"{DOMAIN}.{service}" in readme
-    for event in (EVENT_STARTED, EVENT_FINISHED, EVENT_STOPPED, EVENT_SNOOZED):
-        assert event in readme
+def test_the_docs_name_every_service_and_event() -> None:
+    # The README stays short; the services and events are documented in docs/.
+    docs = (ROOT / "README.md").read_text(encoding="utf-8") + "".join(
+        page.read_text(encoding="utf-8") for page in sorted((ROOT / "docs").glob("*.md"))
+    )
+    for service in SERVICES:
+        assert f"{DOMAIN}.{service}" in docs, service
+    for event in (EVENT_STARTED, EVENT_STEP, EVENT_FINISHED, EVENT_STOPPED, EVENT_SNOOZED, EVENT_SKIPPED):
+        assert event in docs, event
 
 
 @pytest.mark.parametrize(
