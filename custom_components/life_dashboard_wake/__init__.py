@@ -50,6 +50,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .entity import WakeConfigEntry
+from .frontend import async_register_card
 from .schedule import DayException
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH, Platform.TIME]
@@ -111,7 +112,8 @@ async def _async_alarms(call: ServiceCall) -> list[WakeAlarm]:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the services, which are shared by all wake-up lights."""
+    """Register the card and the services, which are shared by all wake-up lights."""
+    hass.data[DOMAIN] = {"card_url": await async_register_card(hass)}
 
     def register(
         service: str, schema: vol.Schema, action: Callable[[WakeAlarm, ServiceCall], Any]
