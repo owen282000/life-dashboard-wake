@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.components.diagnostics import (
@@ -10,13 +11,15 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 
 from custom_components.life_dashboard_wake.const import DOMAIN
 
-from .conftest import LEFT, RIGHT, SetupWake, local
+from .conftest import LEFT, RIGHT, SetupWake
 
 
+# Frozen before the access token of the client is made, so the token is never issued
+# after the moment the test runs at.
+@pytest.mark.freeze_time("2026-12-03 17:00:00+00:00")
 async def test_diagnostics(
     hass: HomeAssistant, freezer, setup_wake: SetupWake, hass_client
 ) -> None:
-    freezer.move_to(local("2026-12-03 18:00:00"))
     # Before any client exists: the diagnostics views cannot register on a frozen router.
     assert await async_setup_component(hass, "diagnostics", {})
     entry = await setup_wake()
