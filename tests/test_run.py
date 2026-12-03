@@ -16,6 +16,7 @@ from custom_components.life_dashboard_wake.const import (
     CONF_AUTO_OFF,
     CONF_DRY_RUN,
     CONF_END_STATE,
+    CONF_LIGHTS,
     CONF_PRESENCE,
     CONF_RAMP_MODE,
     CONF_SNOOZE,
@@ -1020,6 +1021,30 @@ async def test_unloading_during_a_run_is_quiet(
     assert not light_calls["off"]
     assert not stopped
     assert not finished
+
+
+async def test_changing_the_options_during_a_run_ends_it_with_the_old_lights(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(BEFORE)
+    entry = await setup_wake()
+    stopped = async_capture_events(hass, EVENT_STOPPED)
+    await move_to(WAKE)
+    await move_to(WAKE + minutes(2))
+    # Saving the options reloads the wake-up light, now with only the right light.
+    hass.config_entries.async_update_entry(entry, options={CONF_LIGHTS: [RIGHT]})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(stopped) == 1
+    assert stopped[0].data["reason"] == "options"
+    assert status(hass) == "scheduled"
+    # The lights of the run get their end state and go off, the left one too.
+    assert sent(light_calls["on"][-1])["entity_id"] == [LEFT, RIGHT]
+    assert levels(light_calls)[-1] == (40, 2200)
+    assert [sent(call)["entity_id"] for call in light_calls["off"]] == [[LEFT, RIGHT]]
+    count = len(light_calls["on"])
+    await move_to(WAKE + minutes(10))
+    assert len(light_calls["on"]) == count
 
 
 async def test_unloading_while_the_lights_go_off_switches_them_off(

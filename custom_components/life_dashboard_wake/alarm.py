@@ -79,6 +79,7 @@ from .const import (
     PRESENCE_ANY,
     REASON_AUTO_OFF,
     REASON_LIGHT_OFF,
+    REASON_OPTIONS,
     REASON_RAMP_DONE,
     REASON_SERVICE,
     STATUS_HOLDING,
@@ -118,6 +119,10 @@ def _parse(value: str | None) -> datetime | None:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
+
+
+def _settings(entry: ConfigEntry) -> dict[str, Any]:
+    return {**DEFAULT_OPTIONS, **entry.data, **entry.options}
 
 
 @dataclass
@@ -184,7 +189,7 @@ class WakeAlarm:
         """Read the settings; nothing is planned until async_activate."""
         self.hass = hass
         self.entry = entry
-        settings = {**DEFAULT_OPTIONS, **entry.data, **entry.options}
+        settings = _settings(entry)
         self.options: dict[str, Any] = settings
         self.lights: list[str] = list(settings.get(CONF_LIGHTS) or [])
         self.presence: list[str] = list(settings.get(CONF_PRESENCE) or [])
@@ -260,7 +265,13 @@ class WakeAlarm:
         self._replan()
 
     async def async_unload(self) -> None:
-        """Stop the timers and write what is going on, so a reload picks it up."""
+        """Stop the timers and write what is going on, so a reload picks it up.
+
+        A reload because the options changed ends a run first, as a stop does: the lights
+        it switched on may not be the lights of the next load.
+        """
+        if self.run is not None and _settings(self.entry) != self.options:
+            self.async_stop(REASON_OPTIONS)
         self._active = False
         for unsub in (self._unsub_plan, self._unsub_run, self._unsub_lights, *self._unsubs):
             if unsub is not None:

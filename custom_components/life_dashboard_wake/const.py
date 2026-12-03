@@ -119,6 +119,7 @@ REASON_SCHEDULE: Final = "schedule"
 REASON_SHIFTED: Final = "shifted"
 REASON_SERVICE: Final = "service"
 REASON_LIGHT_OFF: Final = "light_off"
+REASON_OPTIONS: Final = "options"
 REASON_AUTO_OFF: Final = "auto_off"
 REASON_RAMP_DONE: Final = "ramp_done"
 

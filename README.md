@@ -101,7 +101,7 @@ A `time` also works on a day that is switched off. A shift stays within its own 
 | --- | --- |
 | `life_dashboard_wake_started` | The ramp begins |
 | `life_dashboard_wake_snoozed` | A snooze begins; `until` is when the lights come back |
-| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service` or `light_off` |
+| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `light_off`, or `options` when saving the options ended it |
 | `life_dashboard_wake_finished` | The wake-up ran to its end. `reason` is `auto_off`, or `ramp_done` when the lights stay on |
 
 Every event carries `config_entry_id`, `device_id`, `name`, `reason`, `wake_time` and `dry_run`. The `reason` of `started` is `schedule`, `shifted` or `service`.
