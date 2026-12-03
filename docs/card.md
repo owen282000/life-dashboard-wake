@@ -6,6 +6,7 @@ The card comes with the integration and loads by itself, so there is nothing to 
 - [The schedule](#the-schedule)
 - [The panel of a day](#the-panel-of-a-day)
 - [Vacations](#vacations)
+- [Settings on the card](#settings-on-the-card)
 - [While the light comes on](#while-the-light-comes-on)
 - [When something is off](#when-something-is-off)
 - [A card for a child's room](#a-card-for-a-childs-room)
@@ -62,6 +63,20 @@ Set the time back to the weekday's time and the date is simply back on the sched
 ## Vacations
 
 **Vacation** at the bottom of the schedule opens the list of vacations: each a period from a first to a last day, both included, with no wake-up in between. Add one with **From** and **Through**. The form stays open for the next. **Remove** takes one period away and asks for a second tap first.
+
+## Settings on the card
+
+**Settings** at the bottom of the schedule, next to **Vacation**, opens the settings of the wake-up light. It is only there for an administrator of Home Assistant; anyone else sees a line with its lights. The settings belong to the wake-up light, not to the card: they are the same as under **Configure** on the integration, every card shows the same, and the wake-up light goes without any dashboard.
+
+- **Lights**, with the picker of Home Assistant. While that picker is not loaded yet the card lists every light to tick.
+- **How the light comes on**: **Gentle** takes 15 minutes in six steps, **Standard** is the default of five steps two minutes apart, 8 minutes, and **Quick** takes those five steps in 4 minutes. **Custom** shows the steps as they are: how many, the minutes between them, and the brightness and color temperature at the start and the end, or a curve with its length. A changed number or end draws the steps again from one end to the other, starting slowly; only the minutes between them leave the steps as they are. Under it a bar in the colors of the steps says how long it takes.
+- **Afterwards**: when the lights go off (0 leaves them on), the end state before they do, and the length of a snooze.
+
+**Save** sends only what changed, through the `configure` action, and says **Saved** or why it did not work. A value outside the limits of Configure is marked under its field and not sent. Saving while the light is on ends that wake-up, as saving Configure does, and the card says so before you save. **More settings** goes to the page of the integration for presence, the conditions, the calendar, the alarm of the phone and the notifications.
+
+The visual editor of the card has the lights and how they come on as well, under the options of the card. There a change is saved as soon as it rests, without Save, since it is not part of the card.
+
+![The settings in the schedule](../card/screenshots/settings-light.png)
 
 ## While the light comes on
 

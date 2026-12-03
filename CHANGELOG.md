@@ -8,6 +8,21 @@ All notable changes to this integration are documented here. The format follows
 
 ### Added
 
+- Settings on the card. An administrator opens **Settings** under the schedule, in the
+  window and with `display: full`, and sets the lights with Home Assistant's own picker,
+  how the light comes on (Gentle in 15 minutes, Standard in 8, Quick in 4, or Custom with
+  the number of steps or a curve, the minutes between them and the brightness and color
+  temperature at both ends, with a preview of the colors and the length), when the lights
+  go off, the end state and the snooze. Save sends only what changed and says whether it
+  worked; **More settings** leads to the page of the integration for the rest. Anyone else
+  sees the lights in a line. The visual editor of the card has the lights and the build-up
+  too, under the card's options, saved as soon as they change. In all eleven languages.
+- The services `get_settings` and `configure`: read the lights and the build-up, and
+  change any of them, with the checks and limits of Configure. Only what differs from the
+  defaults is stored, a wake-up that is going ends first as with Configure, and only an
+  administrator, or an automation without a user, can change them. Both answer with the
+  settings. The settings stay in the integration, so the wake-up light goes without a
+  dashboard and two cards never disagree.
 - A notification on the phone while the lights come on, with Snooze and More: a longer
   snooze, Switch off with a question first, and skipping the next wake-up. It goes to the
   notify services of the Home Assistant app chosen under Configure, works on Android and
