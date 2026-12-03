@@ -5,6 +5,9 @@ on:
   pull_request:
   schedule:
     - cron: "30 4 * * 1"
+  # By hand, for the first run after the repository goes public: the HACS check reads the
+  # description, the topics and the issues setting from GitHub.
+  workflow_dispatch:
 
 permissions:
   contents: read
