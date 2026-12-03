@@ -690,7 +690,11 @@ class WakeAlarm:
             self._unsub_off = None
 
     def _resume(self, now: datetime) -> None:
-        """Pick a stored run up where it should be by now, unless it is over."""
+        """Pick a stored run up where it should be by now.
+
+        A run whose auto-off fell while Home Assistant was down gets it now, so the lights
+        do not stay on all day.
+        """
         run = self.run
         if run is None:
             return
@@ -707,7 +711,10 @@ class WakeAlarm:
             end += timedelta(minutes=minutes)
         if now > end:
             _LOGGER.info("%s: the wake-up that was going has ended meanwhile", self.entry.title)
-            self.run = None
+            if minutes > 0:
+                self._end(EVENT_FINISHED, REASON_AUTO_OFF, lights_off=True, only_on=True)
+            else:
+                self.run = None
             return
         self._watch_lights()
         self._advance()

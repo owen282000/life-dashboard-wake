@@ -690,7 +690,7 @@ async def test_a_restart_while_the_lights_stay_on_keeps_the_auto_off(
     assert levels(light_calls)[-1] == (40, 2200)
 
 
-async def test_a_restart_after_the_end_leaves_everything_alone(
+async def test_a_restart_after_the_end_still_switches_the_lights_off(
     hass: HomeAssistant,
     freezer,
     setup_wake: SetupWake,
@@ -704,10 +704,35 @@ async def test_a_restart_after_the_end_leaves_everything_alone(
     await move_to(WAKE)
     await move_to(WAKE + minutes(2))
     await restart(entry, WAKE + minutes(49))
-    assert levels(light_calls) == [(5, 2200), (15, 2200)]
-    assert not light_calls["off"]
+    # The auto-off fell in the restart: it happens now, and the run finishes.
+    assert levels(light_calls) == [(5, 2200), (15, 2200), (40, 2200)]
     assert status(hass) == "scheduled"
-    assert not finished
+    assert len(finished) == 1
+    assert finished[0].data["reason"] == "auto_off"
+    await move_to(WAKE + minutes(49) + seconds(2))
+    assert [sent(call)["entity_id"] for call in light_calls["off"]] == [[LEFT, RIGHT]]
+
+
+async def test_a_restart_after_the_end_leaves_a_light_that_is_off_alone(
+    hass: HomeAssistant, freezer, setup_wake: SetupWake, move_to: MoveTo, light_calls: LightCalls
+) -> None:
+    freezer.move_to(BEFORE)
+    entry = await setup_wake()
+    await move_to(WAKE)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    # While Home Assistant is down, the left light comes back off.
+    turn(hass, LEFT, "on")
+    turn(hass, RIGHT, "on")
+    await move_to(WAKE + minutes(10))
+    turn(hass, LEFT, "off")
+    freezer.move_to(WAKE + minutes(60))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert sent(light_calls["on"][-1])["entity_id"] == [RIGHT]
+    assert levels(light_calls)[-1] == (40, 2200)
+    await move_to(WAKE + minutes(60) + seconds(2))
+    assert [sent(call)["entity_id"] for call in light_calls["off"]] == [[RIGHT]]
 
 
 async def test_a_restart_during_a_snooze(
