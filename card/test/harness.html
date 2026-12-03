@@ -52,6 +52,9 @@
   document.documentElement.className = `theme-${theme}`;
 
   const base = { device_id: DEVICE };
+  const dutch = (params.get("lang") || "").startsWith("nl");
+  const presets = [{ name: dutch ? "Vroeg" : "Early", time: "05:45" }, { name: dutch ? "Laat" : "Late", time: "13:00" },
+    { name: dutch ? "Nacht" : "Night", time: "21:15" }];
   const cases = {
     week: { title: "A week with a moved day, a skipped day, a day off and a vacation ahead", config: base },
     ramping: { title: "The light is coming on", config: base, world: { scenario: "ramping" } },
@@ -62,10 +65,24 @@
     off: { title: "The main switch is off", config: base, world: { scenario: "off" } },
     sunrise: { title: "Half an hour of sunrise that is done at the wake time, and a one-off Saturday", config: base, world: { scenario: "sunrise" } },
     nobody: { title: "Nobody home", config: base, world: { scenario: "nobody" } },
+    dryrun: { title: "Test mode while it runs: the lights stay off", config: base, world: { scenario: "dryrun" } },
+    dryweek: { title: "Test mode", config: base, world: { scenario: "dryweek" } },
+    unreachable: { title: "The integration does not answer", config: base, world: { scenario: "unreachable" } },
+    halfway: { title: "Only the status sensor is gone", config: base, world: { scenario: "halfway" } },
+    lamp: { title: "A lamp that does not respond", config: base, world: { scenario: "lamps" } },
+    presets: { title: "Quick times for one date", config: { ...base, presets }, world: { scenario: "roster" } },
+    roster: { title: "Two weeks of shifts", config: { ...base, days: 14, presets }, world: { scenario: "roster" } },
+    holidays: { title: "Two vacations", config: base, world: { scenario: "holidays" } },
+    kid: { title: "A child's card while it runs", config: { ...base, controls: "snooze_only" }, world: { scenario: "ramping" } },
+    kidweek: { title: "A child's card", config: { ...base, controls: "snooze_only" } },
+    compact: { title: "Compact", config: { ...base, compact: true } },
     bare: { title: "Found through the status sensor, with none of the attributes", config: { entity: IDS.status }, world: { registry: false, bare: true } },
     pick: { title: "Nothing chosen yet", config: {} },
     missing: { title: "A device that does not exist", config: { device_id: "gone" } },
   };
+  // 200% text, the way a phone with large text gives it: the root font of the page doubles.
+  if (params.get("text")) document.documentElement.style.fontSize = `${Number(params.get("text")) * 100}%`;
+  const asked = params.get("cfg") ? JSON.parse(params.get("cfg")) : {};
 
   function mount(id, width, { config = {}, world: extra = {} } = {}) {
     const world = makeWorld({
@@ -79,7 +96,7 @@
     // Every sample runs at its own fixed moment.
     card._now = () => world.now;
     card.world = world;
-    card.setConfig({ ...cases[id].config, ...config });
+    card.setConfig({ ...cases[id].config, ...asked, ...config });
     const slot = document.createElement("div");
     slot.className = "slot";
     slot.style.width = `${width}px`;
@@ -106,12 +123,12 @@
     const text = (selector, root = sr) => root.querySelector(selector)?.textContent ?? "";
     check("seven days, today first", rows().length === 7 && rows()[0].classList.contains("today") && text(".d", rows()[0]) === "Thu 3", rows().map((row) => text(".d", row)).join());
     check("every day says itself in words", rows().every((row) => /December/.test(row.getAttribute("aria-label"))), rows()[1].getAttribute("aria-label"));
-    check("the next alarm and the time until it lead the card", text(".box .v") === "07:15" && text(".box .k") === "today" && sr.querySelectorAll(".box .v")[1].textContent === "1h 5m", `${text(".box .v")} ${text(".box .k")}`);
+    check("the next alarm and the time until it lead the card", text(".box .v") === "07:15" && text(".box .k") === "today" && text('.box .v [aria-hidden="true"]') === "1h 5m" && text(".box .v .vh") === "1 hour, 5 minutes" && sr.querySelector(".hero").getAttribute("aria-label") === "Next alarm" && sr.querySelector(".hero").getAttribute("role") === "group", `${text(".box .v")} ${text(".box .k")}`);
     check("the status sits under the title", text(".head .s") === "Alarm is on");
-    check("a moved day shows how far, and says it", text(".tag", rows()[1]) === "-2h" && text(".m b", rows()[1]) === "05:15" && /05:15, 2h earlier, only this date/.test(rows()[1].getAttribute("aria-label")), rows()[1].getAttribute("aria-label"));
+    check("a moved day shows how far, and says it", text(".tag", rows()[1]) === "-2h" && text(".m b", rows()[1]) === "05:15" && /05:15, 2 hours earlier, only this date/.test(rows()[1].getAttribute("aria-label")), rows()[1].getAttribute("aria-label"));
     check("a skipped day says so and keeps a ghost of its light", text(".m", rows()[2]) === "Skipped" && rows()[2].querySelector(".blk.ghost") && !rows()[2].querySelector(".blk:not(.ghost)"));
     check("a day that is off says so and draws nothing", text(".m", rows()[3]) === "Off" && !rows()[3].querySelector(".blk"));
-    check("the vacation is a bar with its last day", rows()[6].querySelector(".vac.first") && text(".vac b", rows()[6]) === "Vacation through 23 Dec" && /vacation/.test(rows()[6].getAttribute("aria-label")));
+    check("the vacation is a bar with its last day", rows()[6].querySelector(".vac.first") && text(".vac-label", rows()[6]) === "Vacation through 23 Dec" && /vacation/.test(rows()[6].getAttribute("aria-label")));
     const block = rows()[0].querySelector(".blk");
     check("the light is a block that runs from warm to light", block && /linear-gradient/.test(block.firstChild.style.background) && block.children.length === 2, block?.firstChild.style.background);
     const trackBox = rows()[0].querySelector(".track").getBoundingClientRect();
@@ -119,7 +136,7 @@
     const nowBox = rows()[0].querySelector(".now")?.getBoundingClientRect();
     check("only today has a now mark, before the light at ten past six", nowBox && sr.querySelectorAll(".track .now").length === 1 && nowBox.right <= blockBox.left && nowBox.left >= trackBox.left, `${nowBox?.left} ${blockBox.left}`);
     check("an earlier morning sits further left", rows()[1].querySelector(".blk").getBoundingClientRect().left < blockBox.left - 20);
-    check("rows are tall enough to tap", rows().every((row) => row.getBoundingClientRect().height >= 38), rows()[0].getBoundingClientRect().height);
+    check("rows are tall enough to tap", rows().every((row) => row.getBoundingClientRect().height >= 48), rows()[0].getBoundingClientRect().height);
     check("no horizontal overflow at 360px", sr.querySelector(".root").scrollWidth <= sr.querySelector(".root").clientWidth + 1, `${sr.querySelector(".root").scrollWidth}/${sr.querySelector(".root").clientWidth}`);
     const labels = [...sr.querySelectorAll(".ticks span")].map((tick) => tick.getBoundingClientRect());
     const tracks = rows()[0].querySelector(".track").getBoundingClientRect();
@@ -154,7 +171,7 @@
     check("and on again", last(card).service === "turn_on" && dayToggle().getAttribute("aria-checked") === "true" && text(".m b", rows()[4]) === "06:40");
 
     const pick = (label) => [...panel().querySelectorAll(".pick")].find((button) => button.textContent === label);
-    check("the shifts say what they do", pick("-1h").getAttribute("aria-label") === "1h earlier" && pick("+30m").getAttribute("aria-label") === "30m later");
+    check("the shifts say what they do, with whole units", pick("-1h").getAttribute("aria-label") === "1 hour earlier" && pick("+30m").getAttribute("aria-label") === "30 minutes later", pick("+30m").getAttribute("aria-label"));
     pick("-1h").focus();
     pick("-1h").click();
     check("a shift is sent for the date, on the device", same(last(card), { domain: DOMAIN, service: "set_exception", data: { device_id: DEVICE, date: "2026-12-07", shift_minutes: -60 } }), JSON.stringify(last(card)));
@@ -176,8 +193,11 @@
 
     rows()[6].click();
     check("a vacation day offers to end the vacation", /No alarm during the vacation, through 23 December\./.test(panel().textContent) && pick("End vacation"));
+    const sent = card.world.calls.length;
     pick("End vacation").click();
-    check("ending it is sent, and the day has its alarm again", same(last(card), { domain: DOMAIN, service: "clear_vacation", data: { device_id: DEVICE } }) && !sr.querySelector(".vac") && text(".m b", rows()[6]) === "07:15");
+    check("ending it asks for a second tap first", card.world.calls.length === sent && pick("Tap again to end it") && text('.root > [aria-live="polite"]') === "Tap again to end it");
+    pick("Tap again to end it").click();
+    check("ending it is sent for that vacation, and the day has its alarm again", same(last(card), { domain: DOMAIN, service: "clear_vacation", data: { device_id: DEVICE, start: "2026-12-09" } }) && !sr.querySelector(".vac") && text(".m b", rows()[6]) === "07:15", JSON.stringify(last(card)));
     rows()[6].click();
 
     const link = (label) => [...sr.querySelectorAll(".foot .link")].find((button) => button.textContent === label);
@@ -190,10 +210,12 @@
     check("the end never comes before the start", dates()[1].value === "2026-12-12");
     dates()[0].value = "2026-12-06";
     dates()[1].value = "2026-12-08";
-    [...form().querySelectorAll(".pick")].find((button) => button.textContent === "Save").click();
-    check("saving sends both dates and closes the form", same(last(card), { domain: DOMAIN, service: "set_vacation", data: { device_id: DEVICE, start: "2026-12-06", end: "2026-12-08" } }) && !form(), JSON.stringify(last(card)));
+    [...form().querySelectorAll(".pick")].find((button) => button.textContent === "Add").click();
+    check("adding sends both dates, and the form stays for the next one", same(last(card), { domain: DOMAIN, service: "set_vacation", data: { device_id: DEVICE, start: "2026-12-06", end: "2026-12-08" } }) && form() && dates()[0].value === "2026-12-04", JSON.stringify(last(card)));
+    check("the vacation is listed in the form", form().querySelectorAll(".vitem").length === 1 && /6 Dec to 8 Dec/.test(text(".vitem", form())), text(".vlist", form()));
+    form().querySelector(".x").click();
     const bands = [...sr.querySelectorAll(".vac")].map((band) => band.getBoundingClientRect());
-    check("the vacation is one bar over three days", bands.length === 3 && bands[0].bottom >= bands[1].top - 0.6 && bands[1].bottom >= bands[2].top - 0.6 && sr.querySelectorAll(".vac b").length === 1, bands.map((box) => `${box.top}-${box.bottom}`).join(" "));
+    check("the vacation is one bar over three days", bands.length === 3 && bands[0].bottom >= bands[1].top - 0.6 && bands[1].bottom >= bands[2].top - 0.6 && sr.querySelectorAll(".vac-label").length === 1, bands.map((box) => `${box.top}-${box.bottom}`).join(" "));
     check("its ends are round and its middle is not", sr.querySelectorAll(".vac.first").length === 1 && sr.querySelectorAll(".vac.last").length === 1 && rows()[3].querySelector(".vac.first") && rows()[5].querySelector(".vac.last"));
 
     const main = () => sr.querySelector('.head [role="switch"]');
@@ -202,7 +224,13 @@
     main().click();
     check("it turns the alarm off, and the card says so", same(last(card), { domain: "switch", service: "turn_off", data: { entity_id: IDS.main } }) && main().getAttribute("aria-checked") === "false" && text(".head .s") === "Alarm is off" && text(".box .v") === "No alarm planned" && sr.querySelector(".tl").classList.contains("disabled") && sr.activeElement === main());
     main().click();
+    const before = card.world.calls.length;
     link("Start now").click();
+    check("start now asks for a second tap, and says so", card.world.calls.length === before && link("Tap again to start")?.classList.contains("armed") && text('.root > [aria-live="polite"]') === "Tap again to start");
+    await settle(3100);
+    check("without it the button is back after three seconds", link("Start now") && !link("Tap again to start"));
+    link("Start now").click();
+    link("Tap again to start").click();
     check("start now starts the alarm", card.world.calls.some((call) => call.service === "start" && call.data.device_id === DEVICE) && sr.querySelector(".live") && !link("Start now"));
 
     const ramping = place("ramping", 360);
@@ -212,10 +240,10 @@
     const markBox = rr.querySelector(".bar .now").getBoundingClientRect();
     check("while the light comes on the card says so, with the step and the end", text(".head .s", rr) === "Lights are coming on" && text(".live .s", rr) === "Step 3 of 5 · off at 08:03", text(".live .s", rr));
     check("the bar shows how far the light is", markBox.left > barBox.left && markBox.left < barBox.left + barBox.width * 0.2 && /linear-gradient/.test(rr.querySelector(".bar-in span").style.background), `${markBox.left - barBox.left}/${barBox.width}`);
-    check("Snooze and Turn off are there, big enough to hit half asleep", same(buttons().map((button) => button.textContent), ["Snooze", "Turn off"]) && buttons().every((button) => button.getBoundingClientRect().height >= 44));
+    check("Snooze and Turn off are there, big enough to hit half asleep", same(buttons().map((button) => button.textContent), ["Snooze", "Turn offLights off for today"]) && buttons()[1].getAttribute("aria-label") === "Turn off, Lights off for today" && /coming days too/.test(text(".hint", rr)) && buttons().every((button) => button.getBoundingClientRect().height >= 44));
     check("the now mark is inside today's light", (() => { const mark = rr.querySelector(".track .now").getBoundingClientRect(); const light = rr.querySelector(".row.today .blk").getBoundingClientRect(); return mark.left >= light.left && mark.right <= light.right; })());
     buttons()[0].click();
-    check("Snooze calls snooze, and only Turn off is left", ramping.world.calls[0].service === "snooze" && ramping.world.calls[0].data.device_id === DEVICE && same(buttons().map((button) => button.textContent), ["Turn off"]) && /Snoozed until 07:28/.test(text(".head .s", rr)), text(".head .s", rr));
+    check("Snooze calls snooze, and only Turn off is left", ramping.world.calls[0].service === "snooze" && ramping.world.calls[0].data.device_id === DEVICE && buttons().length === 1 && buttons()[0].querySelector("span").textContent === "Turn off" && /Snoozed until 07:28/.test(text(".head .s", rr)), text(".head .s", rr));
     buttons()[0].click();
     check("Turn off calls stop, and the week is back", ramping.world.calls[1].service === "stop" && !rr.querySelector(".live") && rr.querySelector(".hero"));
 
@@ -226,8 +254,8 @@
 
     const away = place("away", 360);
     const ar = away.shadowRoot;
-    check("in a vacation every day is under the bar, and the next alarm is after it", ar.querySelectorAll(".vac").length === 7 && text(".head .s", ar) === "Vacation through 23 December" && text(".box .k", ar) === "Thursday 24 December" && /^13d \d+h$/.test(ar.querySelectorAll(".box .v")[1].textContent), `${text(".box .k", ar)} ${ar.querySelectorAll(".box .v")[1]?.textContent}`);
-    check("a vacation over the whole week is still one bar with two ends", ar.querySelectorAll(".vac.last").length === 1 && ar.querySelectorAll(".vac.first").length === 1 && ar.querySelectorAll(".vac b").length === 1);
+    check("in a vacation every day is under the bar, and the next alarm is after it", ar.querySelectorAll(".vac").length === 7 && text(".head .s", ar) === "Vacation through 23 December" && text(".box .k", ar) === "Thursday 24 December" && /^13d \d+h$/.test(ar.querySelectorAll('.box .v [aria-hidden="true"]')[0].textContent), text(".box .k", ar));
+    check("a vacation over the whole week is still one bar with two ends", ar.querySelectorAll(".vac.last").length === 1 && ar.querySelectorAll(".vac.first").length === 1 && ar.querySelectorAll(".vac-label").length === 1);
     const ahead = place("vacation", 360);
     check("past today and a vacation from Wednesday", ahead.shadowRoot.querySelector(".row.today.past") && ahead.shadowRoot.querySelectorAll(".vac").length === 5 && ahead.shadowRoot.querySelectorAll(".vac.first").length === 1);
 
@@ -235,7 +263,7 @@
     const sunRows = [...sunrise.shadowRoot.querySelectorAll("button.row")];
     const sunBlock = sunRows[0].querySelector(".blk");
     check("a ramp that leads ends at the wake time", /Brightening, 30m/.test(text(".key", sunrise.shadowRoot)) && !/Stays on/.test(text(".key", sunrise.shadowRoot)) && sunBlock.firstChild.getBoundingClientRect().width > sunBlock.getBoundingClientRect().width * 0.45);
-    check("the time until the light counts to the start of the ramp", sunrise.shadowRoot.querySelectorAll(".box .v")[1].textContent === "35m");
+    check("the time until the light counts to the start of the ramp", sunrise.shadowRoot.querySelector('.box .v [aria-hidden="true"]').textContent === "35m");
     check("a one-off time on a day that is off is marked", text(".tag", sunRows[2]) === "One-off" && text(".m b", sunRows[2]) === "08:00" && /only this date/.test(sunRows[2].getAttribute("aria-label")));
 
     const nobody = place("nobody", 360);
@@ -276,7 +304,7 @@
 
     const dutch = place("week", 360, { world: { language: "nl", timeFormat: "12" } });
     const dr = dutch.shadowRoot;
-    check("the language and the 12-hour clock follow the profile", text(".head .t", dr) === "Wakker worden" && text(".tag", dr) === "-2 u" && /Overgeslagen/.test(dr.textContent) && /Vakantie t\/m 23 dec/.test(dr.textContent) && /a\.?m\.?/i.test(text(".ticks", dr)) && text(".box .k", dr) === "vandaag", `${text(".tag", dr)} ${text(".ticks", dr)}`);
+    check("the language and the 12-hour clock follow the profile", text(".head .t", dr) === "Slaapkamer" && text(".tag", dr) === "-2 u" && /Overgeslagen/.test(dr.textContent) && /Vakantie t\/m 23 dec/.test(dr.textContent) && /a\.?m\.?/i.test(text(".ticks", dr)) && text(".box .k", dr) === "vandaag", `${text(".tag", dr)} ${text(".ticks", dr)}`);
 
     const rtlSlot = mount("week", 360, { world: { language: "ar" } });
     rtlSlot.dir = "rtl";
@@ -305,10 +333,169 @@
     editor.hass = card.world.hass();
     editor.addEventListener("config-changed", (event) => { changed = event.detail.config; });
     const haForm = editor.shadowRoot.querySelector("ha-form");
-    check("editor offers the device, the status sensor and the title", haForm.schema.map((item) => item.name).join() === "device_id,entity,title" && haForm.schema[0].selector.device.filter.integration === DOMAIN && haForm.schema[1].selector.entity.filter.integration === DOMAIN);
+    check("editor offers the device, the status sensor and the title", haForm.schema.map((item) => item.name).join() === "device_id,entity,title,days,controls,compact,presets" && haForm.schema[0].selector.device.filter.integration === DOMAIN && haForm.schema[1].selector.entity.filter.integration === DOMAIN);
     check("editor labels are words", haForm.computeLabel({ name: "device_id" }) === "Alarm" && haForm.computeLabel({ name: "entity" }) === "Or its status sensor");
     haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { title: "Bedroom", entity: "" } } }));
     check("editor emits config-changed without empty values", same(changed, { device_id: DEVICE, title: "Bedroom" }), JSON.stringify(changed));
+    check("editor labels the new options in words", haForm.computeLabel({ name: "days" }) === "Days shown" && haForm.computeLabel({ name: "presets" }) === "Quick times for one date" && haForm.computeLabel({ name: "controls" }) === "Controls" && haForm.schema[4].selector.select.options[1].label === "Only snooze and turn off (for a child)" && haForm.schema[6].selector.object.fields.time.label === "Time");
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { days: "14", controls: "snooze_only", compact: true, presets: [{ name: "Early", time: "05:45:00" }] } } }));
+    check("editor gives days as a number and keeps what is set", same(changed, { device_id: DEVICE, title: "Bedroom", days: 14, controls: "snooze_only", compact: true, presets: [{ name: "Early", time: "05:45:00" }] }), JSON.stringify(changed));
+    haForm.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { days: "7", controls: "full", compact: false, presets: [] } } }));
+    check("editor leaves the defaults out of the YAML", same(changed, { device_id: DEVICE, title: "Bedroom" }), JSON.stringify(changed));
+    const dutchEditor = Card.getConfigElement();
+    document.body.append(dutchEditor);
+    dutchEditor.setConfig(base);
+    dutchEditor.hass = makeWorld({ language: "nl" }).hass();
+    const dutchForm = dutchEditor.shadowRoot.querySelector("ha-form");
+    check("editor speaks the user's language", dutchForm.computeLabel({ name: "compact" }) === "Compacte weergave" && dutchForm.schema[3].selector.select.options[1].label === "Twee weken");
+
+    // ---- round 2: test mode, unreachable, mistaps, presets, paging, vacations, child, compact, large text
+    const tapSize = (root) => [...root.querySelectorAll("button")].filter((button) => button.getBoundingClientRect().width)
+      .filter((button) => { const box = button.getBoundingClientRect(); return box.height < 44 || box.width < 44; })
+      .map((button) => `${button.className}:${Math.round(button.getBoundingClientRect().width)}x${Math.round(button.getBoundingClientRect().height)}`);
+
+    const dry = place("dryrun", 360).shadowRoot;
+    check("test mode shows a chip in the head and says the lights stay off", text(".badge", dry) === "Test mode" && text(".head .s", dry) === "In test mode the lights stay off" && text(".live .l2", dry) === "Only for today", text(".head .s", dry));
+    const dryWeek = place("dryweek", 360).shadowRoot;
+    check("before it runs, test mode counts to the start, not to the light", text(".badge", dryWeek) === "Test mode" && /until the alarm starts/.test(text(".hero", dryWeek)), text(".hero", dryWeek));
+    check("without test mode there is no chip", !sr.querySelector(".badge"));
+
+    const gone = place("unreachable", 360);
+    const gr = gone.shadowRoot;
+    check("an alarm that does not answer says so in the warning colour", text(".head .s", gr) === "Alarm not reachable" && gr.querySelector(".head.down") && /Check that the integration is running/.test(text(".warn.big", gr)) && getComputedStyle(gr.querySelector(".head .s")).color !== getComputedStyle(gr.querySelector(".head .t")).color);
+    check("it shows no week it does not know and no switch it cannot read", !gr.querySelector(".tl") && !gr.querySelector('[role="switch"]') && !gr.querySelector(".hero"));
+    const goneLinks = [...gr.querySelectorAll(".foot .link")];
+    goneLinks.forEach((button) => button.click());
+    goneLinks.forEach((button) => button.click());
+    check("its buttons are off, with aria-disabled", goneLinks.length === 2 && goneLinks.every((button) => button.getAttribute("aria-disabled") === "true") && gone.world.calls.length === 0 && !gr.querySelector(".panel"));
+    const half = place("halfway", 360);
+    const hr = half.shadowRoot;
+    hr.querySelectorAll("button.row")[1].click();
+    hr.querySelector('.head [role="switch"]').click();
+    check("with only the status gone the week stays readable, but nothing can be changed", hr.querySelectorAll('button.row[aria-disabled="true"]').length === 7 && !hr.querySelector(".panel") && hr.querySelector('.head [role="switch"]').getAttribute("aria-disabled") === "true" && half.world.calls.length === 0 && !hr.querySelector(".nav"));
+
+    const lamp = place("lamp", 360).shadowRoot;
+    check("lamps that do not respond are named", text(".warn", lamp) === "Bedside lamp left and Ceiling light are not responding", text(".warn", lamp));
+    const oneLamp = mount("week", 360, { world: { scenario: "lamp", language: "nl" } });
+    document.body.append(oneLamp);
+    check("one lamp in Dutch", text(".warn", oneLamp.firstChild.shadowRoot) === "Slaapkamerlamp links reageert niet");
+
+    const offCard = place("off", 360).shadowRoot;
+    check("an alarm that is off says nothing goes off, and when it would", text(".hero .k", offCard) === "Nothing goes off until you turn it on. Turn it on and it wakes you today at 07:15.", text(".hero .k", offCard));
+
+    check("the title is the name of the device", text(".head .t span", sr) === "Bedroom" && text(".head .t", hostile.shadowRoot).includes("<img"));
+
+    const roster = place("roster", 360);
+    const ro = roster.shadowRoot;
+    await settle(60);
+    const rosterRows = () => [...ro.querySelectorAll("button.row")];
+    check("fourteen days", rosterRows().length === 14 && text(".nav .range", ro) === "3 Dec to 16 Dec", text(".nav .range", ro));
+    check("get_schedule is asked for the days in view, as a read with a response", roster.world.reads.length >= 1 && roster.world.reads.every((read) => read.returnResponse === true && read.data.device_id === DEVICE && read.data.days === 14) && roster.world.calls.length === 0, JSON.stringify(roster.world.reads[0]));
+    check("today skipped because nobody was home says so", text(".m", rosterRows()[0]) === "Not home" && /skipped, you weren't home/.test(rosterRows()[0].getAttribute("aria-label")));
+    check("the phone sets a day, and says so", text(".tag", rosterRows()[1]) === "Phone" && text(".m b", rosterRows()[1]) === "06:50" && /from your phone/.test(rosterRows()[1].getAttribute("aria-label")) && /Follows the alarm on your phone/.test(text(".hero", ro)));
+    check("the calendar takes a day out, as get_schedule says", text(".m", rosterRows()[6]) === "Calendar" && /skipped for your calendar/.test(rosterRows()[6].getAttribute("aria-label")), text(".m", rosterRows()[6]));
+    check("a preset time is named after its preset", text(".tag", rosterRows()[4]) === "Early" && text(".m b", rosterRows()[4]) === "05:45");
+    const prev = () => ro.querySelector('[data-focus="prev"]');
+    const next = () => ro.querySelector('[data-focus="next"]');
+    prev().click();
+    check("there is no week before this one", prev().getAttribute("aria-disabled") === "true" && rosterRows()[0].classList.contains("today") && prev().getAttribute("aria-label") === "Previous week");
+    next().click();
+    await settle(60);
+    check("next week moves the window by seven days", text(".d", rosterRows()[0]) === "Thu 10" && !ro.querySelector(".row.today") && roster.world.reads.some((read) => read.data.days === 21), text(".d", rosterRows()[0]));
+    next().click();
+    check("as far as get_schedule looks, and no further", text(".d", rosterRows()[0]) === "Thu 17" && next().getAttribute("aria-disabled") === "true");
+    next().click();
+    check("a page past the end does nothing", text(".d", rosterRows()[0]) === "Thu 17");
+    rosterRows()[2].click();
+    check("a day further ahead opens like any other", ro.querySelector(".panel") && text(".p-title", ro.querySelector(".panel")) === "Saturday 19 December");
+    prev().click();
+    prev().click();
+    check("back to this week, and the panel closed", rosterRows()[0].classList.contains("today") && !ro.querySelector(".panel"));
+
+    const presetCard = place("presets", 360);
+    const pr = presetCard.shadowRoot;
+    await settle(60);
+    pr.querySelectorAll("button.row")[4].click();
+    const pp = () => pr.querySelector(".panel");
+    const sections = () => [...pp().querySelectorAll(".p-sec")];
+    check("the day panel has two blocks: every weekday, and only this date", sections().length === 2 && text(".p-k", sections()[0]) === "Every Monday" && text(".p-k", sections()[1]) === "Only Monday 7 December" && sections()[1].querySelector('input[type="time"]').value === "05:45", sections().map((section) => text(".p-k", section)).join("|"));
+    check("the two time fields say which is which", sections()[0].querySelector("input").getAttribute("aria-label") === "Wake time every Monday" && sections()[1].querySelector("input").getAttribute("aria-label") === "Wake time only on Monday 7 December");
+    check("the day switch is called Every Monday", sections()[0].querySelector('[role="switch"]').getAttribute("aria-label") === "Every Monday");
+    const presetButton = (name) => [...pp().querySelectorAll(".pick")].find((button) => button.firstChild?.textContent === name);
+    check("the presets are there, and the one in use is pressed", presetButton("Early")?.getAttribute("aria-pressed") === "true" && presetButton("Late")?.getAttribute("aria-pressed") === "false" && text(".pt", presetButton("Night")) === "21:15");
+    presetButton("Late").click();
+    check("a preset sets the time for only this date", same(last(presetCard), { domain: DOMAIN, service: "set_exception", data: { device_id: DEVICE, date: "2026-12-07", time: "13:00:00" } }) && text(".m b", pr.querySelectorAll("button.row")[4]) === "13:00", JSON.stringify(last(presetCard)));
+    const own = sections()[1].querySelector("input");
+    own.focus();
+    own.value = "06:05";
+    own.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(650);
+    check("the own time field sets only this date", same(last(presetCard).data, { device_id: DEVICE, date: "2026-12-07", time: "06:05:00" }) && sr !== pr && pp().querySelectorAll("input")[1] === own, JSON.stringify(last(presetCard)));
+    check("every button in the panel is at least 44 by 44", tapSize(pp()).length === 0, tapSize(pp()).join(" "));
+
+    const sunday = place("week", 360);
+    const su = sunday.shadowRoot;
+    su.querySelectorAll("button.row")[3].click();
+    const sundayPanel = su.querySelector(".panel");
+    const once = sundayPanel.querySelectorAll(".p-sec")[1].querySelector("input");
+    check("a day that is off still has a time for only this date", once && once.value === "" && text(".p-k", sundayPanel.querySelectorAll(".p-sec")[1]) === "Only Sunday 6 December");
+    once.focus();
+    once.value = "08:30";
+    once.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle(650);
+    check("which makes a one-off alarm", same(last(sunday).data, { device_id: DEVICE, date: "2026-12-06", time: "08:30:00" }) && text(".tag", su.querySelectorAll("button.row")[3]) === "One-off", JSON.stringify(last(sunday)));
+    su.querySelector(".panel .x").click();
+    check("the whole card has no button under 44 by 44", tapSize(su).length === 0, tapSize(su).join(" "));
+
+    const trips = place("holidays", 360);
+    const tr = trips.shadowRoot;
+    tr.querySelector('[data-focus="vacation"]').click();
+    const items = () => [...tr.querySelectorAll(".vitem")];
+    check("every vacation is in the list as a bar", items().length === 2 && /5 Dec to 6 Dec/.test(items()[0].textContent) && /24 Dec to 3 Jan/.test(items()[1].textContent) && tr.querySelectorAll(".vac-label").length === 1);
+    items()[1].querySelector(".pick").click();
+    check("removing one asks for a second tap", trips.world.calls.length === 0 && items()[1].querySelector(".pick").textContent === "Tap again to remove");
+    items()[1].querySelector(".pick").click();
+    check("and then takes only that one away", same(last(trips), { domain: DOMAIN, service: "clear_vacation", data: { device_id: DEVICE, start: "2026-12-24" } }) && items().length === 1 && /5 Dec to 6 Dec/.test(items()[0].textContent), JSON.stringify(last(trips)));
+    tr.querySelectorAll('.panel.wide input[type="date"]')[0].value = "2026-12-20";
+    tr.querySelectorAll('.panel.wide input[type="date"]')[1].value = "2026-12-22";
+    tr.querySelector('[data-focus="vacation-add"]').click();
+    check("a second one is added beside it", items().length === 2 && trips.world.store.vacations.length === 2);
+
+    const kid = place("kid", 360);
+    const kr = kid.shadowRoot;
+    check("the child's card has no switch, no day panel, no start and no vacation", !kr.querySelector('[role="switch"]') && !kr.querySelector("button.row") && kr.querySelectorAll('[role="listitem"]').length === 7 && !kr.querySelector(".foot") && !kr.querySelector(".nav") && !kr.querySelector(".hint"));
+    check("while it runs only Snooze and Turn off", [...kr.querySelectorAll("button")].map((button) => button.querySelector("span")?.textContent ?? button.textContent).join() === "Snooze,Turn off");
+    kr.querySelector('[role="listitem"]').click();
+    check("a day in the child's card opens nothing", !kr.querySelector(".panel"));
+
+    const small = place("compact", 360);
+    const cr = small.shadowRoot;
+    check("the compact card is a strip of days under the next alarm", cr.querySelectorAll("button.cell").length === 7 && !cr.querySelector(".tl") && !cr.querySelector(".hero") && text(".head .s", cr) === "Next 07:15, today", text(".head .s", cr));
+    cr.querySelectorAll("button.cell")[1].click();
+    check("a day in the strip opens its panel under the strip", cr.querySelector(".panel.below") && cr.querySelector("button.cell").parentElement.nextElementSibling === cr.querySelector(".panel") && text(".p-title", cr) === "Friday 4 December");
+    check("compact fits a phone", cr.querySelector(".root").scrollWidth <= cr.querySelector(".root").clientWidth + 1 && small.getBoundingClientRect().height < 700, small.getBoundingClientRect().height);
+
+    // 200% text, as a phone with large text gives it.
+    document.documentElement.style.fontSize = "200%";
+    const large = place("week", 360);
+    const lr = large.shadowRoot;
+    await settle(60);
+    large._fitTicks();
+    const firstRow = lr.querySelector("button.row");
+    check("large text stacks the rows: the timeline goes under the day", firstRow.querySelector(".track").getBoundingClientRect().top >= firstRow.querySelector(".d").getBoundingClientRect().bottom - 1);
+    const heroBoxes = [...lr.querySelectorAll(".hero .box")].map((box) => box.getBoundingClientRect());
+    check("large text puts the two hero boxes under each other", heroBoxes.length === 2 && heroBoxes[1].top >= heroBoxes[0].bottom);
+    check("the hero values do not break", [...lr.querySelectorAll(".box .v")].every((value) => value.getBoundingClientRect().height < parseFloat(getComputedStyle(value).fontSize) * 1.6));
+    check("no horizontal overflow at 200%", lr.querySelector(".root").scrollWidth <= lr.querySelector(".root").clientWidth + 1);
+    const shown = [...lr.querySelectorAll(".ticks span")].filter((tick) => getComputedStyle(tick).display !== "none").map((tick) => tick.getBoundingClientRect());
+    check("time labels never run into each other", shown.every((box, index) => index === 0 || box.left >= shown[index - 1].right), shown.map((box) => `${Math.round(box.left)}-${Math.round(box.right)}`).join(" "));
+    const vacationLabel = lr.querySelector(".vac-label");
+    check("the vacation label is whole", vacationLabel.scrollWidth <= vacationLabel.clientWidth + 1 && vacationLabel.textContent === "Vacation through 23 Dec");
+    const largeRun = mount("ramping", 360, { world: { language: "de" } });
+    document.body.append(largeRun);
+    const lrr = largeRun.firstChild.shadowRoot;
+    check("Schlummern is whole at 200%", [...lrr.querySelectorAll(".live .btn")].every((button) => button.scrollWidth <= button.clientWidth + 1 && button.getBoundingClientRect().right <= lrr.querySelector(".live").getBoundingClientRect().right));
+    document.documentElement.style.fontSize = "";
 
     const fails = out.filter((result) => !result.ok);
     const pre = document.createElement("pre");
@@ -325,11 +512,25 @@
       document.body.replaceChildren(pre);
     });
   } else if (params.has("one")) {
-    const slot = mount(params.get("one"), Number(params.get("width") || 360));
-    document.body.append(slot);
-    const root = slot.firstChild.shadowRoot;
-    if (params.has("open")) root.querySelectorAll("button.row")[Number(params.get("open"))]?.click();
-    if (params.has("holiday")) root.querySelector(".foot .link")?.click();
+    // Several cards under each other, as on a phone with one card per alarm.
+    const ids = params.get("one").split(",");
+    const titles = params.get("titles")?.split(",") ?? [];
+    const slots = ids.map((id, index) => mount(id, Number(params.get("width") || 360), titles[index] ? { config: { title: titles[index] } } : {}));
+    const column = document.createElement("div");
+    column.style.cssText = "display: grid; gap: 12px;";
+    column.append(...slots);
+    document.body.append(column);
+    await settle(60);
+    const root = slots[0].firstChild.shadowRoot;
+    if (params.has("open")) (root.querySelectorAll("button.row, button.cell")[Number(params.get("open"))])?.click();
+    if (params.has("page")) for (let i = 0; i < Number(params.get("page")); i += 1) root.querySelector('[data-focus="next"]')?.click();
+    if (params.has("holiday")) root.querySelector('.foot .link')?.click();
+    if (params.has("arm")) {
+      root.querySelector(`[data-focus="${params.get("arm")}"]`)?.click();
+      // The screenshot runs on virtual time, which would let the three seconds run out at once.
+      clearTimeout(slots[0].firstChild._armTimer);
+    }
+    await settle(60);
     // For the renderer, which makes the screenshot as tall as the page.
     document.body.dataset.height = String(Math.ceil(document.documentElement.scrollHeight));
   } else {
