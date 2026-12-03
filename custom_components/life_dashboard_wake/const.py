@@ -61,6 +61,8 @@ CONF_CALENDAR: Final = "calendar"
 CONF_CALENDAR_KEYWORD: Final = "calendar_keyword"
 # A timestamp sensor with the next alarm of a phone.
 CONF_PHONE_ALARM: Final = "phone_alarm"
+# The notify services of the Home Assistant app that get a notification with snooze.
+CONF_NOTIFY: Final = "notify_services"
 # Color lights go from deep red by way of orange to warm white in the first half.
 CONF_SUNRISE_COLOR: Final = "sunrise_color"
 
@@ -125,6 +127,7 @@ DEFAULT_OPTIONS: Final[dict[str, Any]] = {
     CONF_CALENDAR_KEYWORD: "",
     CONF_PHONE_ALARM: None,
     CONF_SUNRISE_COLOR: False,
+    CONF_NOTIFY: [],
 }
 
 # A new alarm: 07:00 every day, on from Monday to Friday.
@@ -145,6 +148,8 @@ REASON_OPTIONS: Final = "options"
 REASON_AUTO_OFF: Final = "auto_off"
 REASON_RAMP_DONE: Final = "ramp_done"
 REASON_DISABLED: Final = "disabled"
+# A button on the notification on the phone.
+REASON_NOTIFICATION: Final = "notification"
 
 REASON_PHONE: Final = "phone"
 

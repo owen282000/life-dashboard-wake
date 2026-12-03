@@ -126,8 +126,8 @@ A day that is skipped for another reason, such as the calendar, has a `skipped_r
 | --- | --- |
 | `life_dashboard_wake_started` | The ramp begins. `reason` is `schedule`, `shifted`, `phone` or `service`, `wake_time` the wake moment |
 | `life_dashboard_wake_step` | Each step: `step`, `step_count`, `brightness` in percent, `kelvin`, `hs_color` (the color of a sunrise, or `null`) and `progress` from 0 to 1 |
-| `life_dashboard_wake_snoozed` | A snooze begins |
-| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `light_off`, `disabled` when the main switch went off, or `options` when saving the options ended it |
+| `life_dashboard_wake_snoozed` | A snooze begins. `reason` is `service`, or `notification` for the button on the phone, and `until` when it ends |
+| `life_dashboard_wake_stopped` | Someone ended the wake-up. `reason` is `service`, `notification` for the button on the phone, `light_off`, `disabled` when the main switch went off, or `options` when saving the options ended it |
 | `life_dashboard_wake_finished` | The wake-up ran to its end. `reason` is `auto_off`, or `ramp_done` when the lights stay on |
 | `life_dashboard_wake_skipped` | A morning that would have gone did not. `reason` is `away`, `blocked`, `light_on` or `calendar` |
 

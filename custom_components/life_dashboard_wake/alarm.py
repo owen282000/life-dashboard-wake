@@ -71,6 +71,7 @@ from .const import (
     CONF_END_KELVIN,
     CONF_END_STATE,
     CONF_LIGHTS,
+    CONF_NOTIFY,
     CONF_PHONE_ALARM,
     CONF_PRESENCE,
     CONF_PRESENCE_MODE,
@@ -115,6 +116,7 @@ from .const import (
     STORAGE_VERSION,
     TIMING_FINISH,
 )
+from .notifications import EVENT_NOTIFICATION_ACTION, PhoneNotifier
 from .ramp import Ramp, build_ramp, light_data
 from .schedule import (
     DayException,
@@ -306,6 +308,7 @@ class WakeAlarm:
         self.lead: timedelta = (
             self.ramp.duration if settings[CONF_RAMP_TIMING] == TIMING_FINISH else timedelta(0)
         )
+        self.phone = PhoneNotifier(self, list(settings.get(CONF_NOTIFY) or []))
         self.schedule = Schedule.default()
         self.next: DayPlan | None = None
         self.today: DayPlan | None = None
@@ -409,6 +412,10 @@ class WakeAlarm:
         if self.presence:
             self._unsubs.append(
                 async_track_state_change_event(self.hass, self.presence, self._on_presence)
+            )
+        if self.phone.services:
+            self._unsubs.append(
+                self.hass.bus.async_listen(EVENT_NOTIFICATION_ACTION, self.phone.on_action)
             )
         if self.phone_alarm:
             self._unsubs.append(
@@ -1062,7 +1069,13 @@ class WakeAlarm:
         return True
 
     @callback
-    def async_snooze(self, minutes: float | None = None, context: Context | None = None) -> bool:
+    def async_snooze(
+        self,
+        minutes: float | None = None,
+        context: Context | None = None,
+        *,
+        reason: str = REASON_SERVICE,
+    ) -> bool:
         """Lights off, and on again later. False when no light is on for a run."""
         run = self.run
         if run is None or run.phase == STATUS_SNOOZED:
@@ -1079,8 +1092,9 @@ class WakeAlarm:
         self._unsub_run = async_track_point_in_time(
             self.hass, self._on_snooze_end, run.snooze_until
         )
-        self._fire_run(EVENT_SNOOZED, REASON_SERVICE, run, context, until=_iso(run.snooze_until))
+        self._fire_run(EVENT_SNOOZED, reason, run, context, until=_iso(run.snooze_until))
         self._hand_over(self._run_lights(run))
+        self.phone.clear()
         self._changed()
         return True
 
@@ -1148,6 +1162,8 @@ class WakeAlarm:
             step_count=len(self.ramp.steps),
         )
         self._advance()
+        if self.run is run:
+            self.phone.show()
 
     @callback
     def _advance(self, _scheduled: datetime | None = None) -> None:
@@ -1212,6 +1228,8 @@ class WakeAlarm:
         if (run := self.run) is not None:
             self._leave_snooze(run)
             self._advance()
+            if self.run is run:
+                self.phone.show()
 
     def _leave_snooze(self, run: Run) -> None:
         """Set the ramp that follows a snooze: again in half the time, or where it was."""
@@ -1237,7 +1255,8 @@ class WakeAlarm:
         """
         run = self.run
         assert run is not None
-        if run.phase == STATUS_SNOOZED:
+        snoozed = run.phase == STATUS_SNOOZED
+        if snoozed:
             if run.snooze_until is not None and run.snooze_until > now:
                 self._unsub_run = async_track_point_in_time(
                     self.hass, self._on_snooze_end, run.snooze_until
@@ -1257,6 +1276,9 @@ class WakeAlarm:
             )
             return
         self._advance()
+        if snoozed and self.run is run:
+            # The snooze ended while Home Assistant was down: the notification is back.
+            self.phone.show()
 
     def _end(
         self,
@@ -1277,6 +1299,7 @@ class WakeAlarm:
         if lights_off:
             self._lights_off(self._mine(self._still_on(run) if only_on else lights, ending=True))
         self._fire_run(event, reason, run, context)
+        self.phone.clear()
         self._track_lights()
         self._hand_over(lights)
         self._changed()

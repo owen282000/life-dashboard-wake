@@ -134,6 +134,16 @@
               "snooze": "Minutes the lights stay off.",
               "after_snooze": "Build up again from the first step in half the time, or go straight back to where the lights were."
             }
+          },
+          "notifications": {
+            "name": "Notification on the phone",
+            "description": "While the lights come on, a notification on your phone with Snooze and More: a longer snooze, Switch off and skipping the next wake-up. It goes away when the wake-up ends or snoozes.",
+            "data": {
+              "notify_services": "Send to"
+            },
+            "data_description": {
+              "notify_services": "The notify services of the Home Assistant app on your phones, such as notify.mobile_app_pixel. Leave empty for no notification."
+            }
           }
         }
       },

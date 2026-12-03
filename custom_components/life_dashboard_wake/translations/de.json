@@ -134,6 +134,16 @@
               "snooze": "Minuten, die die Lampen aus bleiben.",
               "after_snooze": "Ab dem ersten Schritt in der halben Zeit neu aufbauen, oder sofort zurück dahin, wo die Lampen waren."
             }
+          },
+          "notifications": {
+            "name": "Benachrichtigung auf dem Telefon",
+            "description": "Während die Lampen angehen, eine Benachrichtigung auf deinem Telefon mit Schlummern und Mehr: länger schlummern, Ausschalten und das nächste Wecken auslassen. Sie verschwindet, wenn das Wecken endet oder schlummert.",
+            "data": {
+              "notify_services": "Senden an"
+            },
+            "data_description": {
+              "notify_services": "Die Notify-Dienste der Home Assistant App auf deinen Telefonen, etwa notify.mobile_app_pixel. Leer lassen für keine Benachrichtigung."
+            }
           }
         }
       },

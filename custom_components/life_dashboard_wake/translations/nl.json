@@ -134,6 +134,16 @@
               "snooze": "Minuten dat de lampen uit blijven.",
               "after_snooze": "Opnieuw opbouwen vanaf de eerste stap in de helft van de tijd, of meteen terug naar waar de lampen stonden."
             }
+          },
+          "notifications": {
+            "name": "Melding op de telefoon",
+            "description": "Terwijl de lampen aangaan een melding op je telefoon met Snooze en Meer: langer snoozen, Uitzetten en de volgende overslaan. Hij verdwijnt als de wekker stopt of snoozet.",
+            "data": {
+              "notify_services": "Sturen naar"
+            },
+            "data_description": {
+              "notify_services": "De notify-services van de Home Assistant-app op je telefoons, zoals notify.mobile_app_pixel. Laat leeg voor geen melding."
+            }
           }
         }
       },

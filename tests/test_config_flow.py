@@ -224,6 +224,7 @@ def _init_input(**changes: Any) -> dict[str, Any]:
         "control_lights": True,
         "snooze": 9,
         "after_snooze": "ramp_again",
+        "notify_services": [],
         **changes,
     }
     shaped: dict[str, Any] = {name: {} for name in SECTIONS}

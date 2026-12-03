@@ -11,6 +11,7 @@ Everything you can set on a wake-up light, from adding it to removing it. The ti
   - [Phone and calendar](#phone-and-calendar)
   - [The lights](#the-lights)
   - [Snooze](#snooze)
+  - [Notification on the phone](#notification-on-the-phone)
   - [Trial mode](#trial-mode)
   - [Driving the lights yourself](#driving-the-lights-yourself)
 - [Name and lights](#name-and-lights)
@@ -29,7 +30,7 @@ A new wake-up light is on right away, at 07:00 from Monday to Friday. Saturday a
 
 ## Configure
 
-Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and trial mode. The rest is folded away in four sections and works as it is for most people. The steps or the curve are on the next page.
+Everything except the name is under **Configure** on the integration. The first page has the lights, how they build up, when that begins, and trial mode. The rest is folded away in five sections and works as it is for most people. The steps or the curve are on the next page.
 
 ### How the light builds up
 
@@ -106,6 +107,14 @@ What **Snooze** on the card or the snooze action does.
 | --- | --- | --- |
 | Snooze length | 9 minutes | How long the lights stay off |
 | After a snooze | Build up again in half the time | Or **Back to where the lights were**, straight away |
+
+### Notification on the phone
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Send to | Empty | The notify services of the Home Assistant app, such as `notify.mobile_app_pixel_8`. While the lights come on, each of these phones gets a notification with Snooze, a longer snooze, Switch off and Skip the next one |
+
+[Notifications on your phone](notifications.md) shows what it looks like on Android and on an iPhone.
 
 ### Trial mode
 
