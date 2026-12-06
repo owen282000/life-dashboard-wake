@@ -37,9 +37,9 @@ The steps for the first public release, 0.3.0, and what changes for every releas
 
 ## The family row in the other repositories
 
-- [ ] Copy `docs/family/wake-dark.png` and `wake-light.png` into `docs/family/` of every Life Dashboard repository that has the row: life-dashboard-ha, the cards, the apps and the stack.
-- [ ] Add the Wake tile at the end of the cards group in each README, linking to this repository, and `Wake` at the end of the line between the `life-dashboard:nav` markers.
-- [ ] Add the `wake` part from `docs/brand/family-card.html` here to `docs/brand/family-card.html` and `render-family.sh` in life-dashboard-ha, so the next render keeps it.
+The "Part of Life Dashboard" row in every Life Dashboard README has a Wake light chip that links here. `docs/brand/render-family.sh` draws it from `docs/brand/family-card.html`, and both are the same in every repository that renders the row.
+
+- [ ] Add `Wake` at the end of the line between the `life-dashboard:nav` markers in each README, linking to this repository.
 
 ## Every later release
 
